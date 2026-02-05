@@ -1,0 +1,104 @@
+<?php
+
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LegalController;
+
+Route::view('/login', 'auth')->middleware('guest')->name('login');
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Public legal pages (dynamiczne z fallback do statycznych)
+Route::get('/regulamin', [LegalController::class, 'terms'])->name('terms');
+Route::get('/polityka-prywatnosci', [LegalController::class, 'privacy'])->name('privacy');
+
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
+
+    Route::view('/attendance', 'attendance')->name('attendance');
+    Route::view('/schedule', 'schedule')->name('schedule');
+    Route::view('/payments', 'payments')->name('payments');
+    Route::view('/messages', 'messages')->name('messages');
+    // Approvals & API
+    Route::get('/approvals', [App\Http\Controllers\ApprovalsController::class, 'index'])->name('approvals');
+    Route::prefix('api')->group(function () {
+        // Approvals
+        Route::get('/approvals', [App\Http\Controllers\ApprovalsController::class, 'getPending']);
+        Route::get('/approvals/active', [App\Http\Controllers\ApprovalsController::class, 'getActive']);
+        Route::post('/approvals/{id}/approve', [App\Http\Controllers\ApprovalsController::class, 'approve']);
+        Route::post('/approvals/{id}/reject', [App\Http\Controllers\ApprovalsController::class, 'reject']);
+        Route::post('/approvals/{id}/role', [App\Http\Controllers\ApprovalsController::class, 'updateRole']);
+        
+        // Schedule / Sessions
+        Route::get('/sessions', [App\Http\Controllers\ScheduleController::class, 'getSessions']);
+        Route::post('/sessions', [App\Http\Controllers\ScheduleController::class, 'store']);
+        Route::delete('/sessions/{id}', [App\Http\Controllers\ScheduleController::class, 'destroy']);
+        
+        // Groups / Class Types
+        Route::get('/groups', [App\Http\Controllers\ClassTypesController::class, 'index']);
+        Route::post('/groups', [App\Http\Controllers\ClassTypesController::class, 'store']);
+        Route::put('/groups/{id}', [App\Http\Controllers\ClassTypesController::class, 'update']);
+        Route::delete('/groups/{id}', [App\Http\Controllers\ClassTypesController::class, 'destroy']);
+        
+        // Group Coaches
+        Route::get('/groups/{id}/coaches', [App\Http\Controllers\ClassTypesController::class, 'getCoaches']);
+        Route::post('/groups/{id}/coaches', [App\Http\Controllers\ClassTypesController::class, 'addCoach']);
+        Route::delete('/groups/{id}/coaches/{uid}', [App\Http\Controllers\ClassTypesController::class, 'removeCoach']);
+        
+        // Group Members (Enrollments)
+        Route::get('/groups/{id}/members', [App\Http\Controllers\ClassTypesController::class, 'getMembers']);
+        Route::post('/groups/{id}/members', [App\Http\Controllers\ClassTypesController::class, 'addMember']);
+        Route::delete('/groups/{id}/members/{aid}', [App\Http\Controllers\ClassTypesController::class, 'removeMember']);
+        
+        // Users listing
+        Route::get('/users', [App\Http\Controllers\UsersController::class, 'index']);
+        
+        // Settings
+        Route::get('/settings', [App\Http\Controllers\SettingsController::class, 'get']);
+        Route::post('/settings', [App\Http\Controllers\SettingsController::class, 'save']);
+        Route::post('/settings/profile', [App\Http\Controllers\SettingsController::class, 'save']);
+        Route::post('/settings/password', [App\Http\Controllers\SettingsController::class, 'changePassword']);
+        
+        // Attendance
+        Route::get('/attendance/sessions', [App\Http\Controllers\AttendanceController::class, 'getSessions']);
+        Route::get('/attendance/sessions/{id}/participants', [App\Http\Controllers\AttendanceController::class, 'getParticipants']);
+        Route::post('/attendance/sessions/{id}', [App\Http\Controllers\AttendanceController::class, 'saveAttendance']);
+        Route::post('/attendance/checkins/set', [App\Http\Controllers\AttendanceController::class, 'setAttendance']);
+        
+        // Messages
+        Route::get('/messages', [App\Http\Controllers\MessagesController::class, 'index']);
+        Route::post('/messages', [App\Http\Controllers\MessagesController::class, 'send']);
+        Route::post('/messages/broadcast', [App\Http\Controllers\MessagesController::class, 'broadcast']);
+        Route::get('/messages/recipients', [App\Http\Controllers\MessagesController::class, 'getRecipients']);
+        Route::patch('/messages/{id}/read', [App\Http\Controllers\MessagesController::class, 'markAsRead']);
+        Route::delete('/messages/{id}', [App\Http\Controllers\MessagesController::class, 'destroy']);
+        
+        // Payments
+        Route::get('/payments/confirmations', [App\Http\Controllers\PaymentsController::class, 'getConfirmations']);
+        Route::post('/payments/confirmations', [App\Http\Controllers\PaymentsController::class, 'uploadConfirmation']);
+        Route::post('/payments/confirmations/{id}/approve', [App\Http\Controllers\PaymentsController::class, 'approveConfirmation']);
+        Route::post('/payments/confirmations/{id}/reject', [App\Http\Controllers\PaymentsController::class, 'rejectConfirmation']);
+        Route::get('/payments/balance', [App\Http\Controllers\PaymentsController::class, 'getBalance']);
+        Route::get('/payments/history', [App\Http\Controllers\PaymentsController::class, 'getHistory']);
+        Route::get('/payments/all-history', [App\Http\Controllers\PaymentsController::class, 'getAllHistory']);
+        Route::post('/payments/topup', [App\Http\Controllers\PaymentsController::class, 'topUp']);
+    });
+
+    Route::view('/class-types', 'class-types')->name('class-types');
+    Route::view('/settings', 'settings')->name('settings');
+    
+    // Legal pages editing (admin only)
+    Route::get('/legal-edit', [LegalController::class, 'editIndex'])->name('legal-edit');
+    Route::prefix('api')->group(function () {
+        Route::get('/legal/{slug}', [LegalController::class, 'getPage']);
+        Route::put('/legal/{slug}', [LegalController::class, 'savePage']);
+    });
+});
+

@@ -1,0 +1,311 @@
+(function(){
+  const C = window.MSC_MESSAGES || {}; if(!C.root) return;
+  const ROOT = C.root.replace(/\/?$/, '/');
+  const NONCE = C.nonce;
+  const isAdmin = (C.isAdmin === 1 || C.isAdmin === '1' || C.isAdmin === true);
+  const list = document.getElementById('msc-msg-list');
+  const status = document.getElementById('msc-msg-status');
+  const itemTpl = document.getElementById('msc-msg-item-tpl');
+  function setStatus(msg, err){ if(!status) return; status.textContent = msg||''; status.className='msc-status'+(err?' msc-error':''); }
+  function api(path, opts){
+    opts = opts||{}; opts.headers = Object.assign({'Accept':'application/json'}, opts.headers||{});
+    // Send nonce for ALL methods to enable cookie auth for GET as well
+    if(NONCE){ opts.headers['X-CSRF-TOKEN'] = NONCE; }
+    if(/POST|PATCH|DELETE/.test(opts.method||'')){
+      if(!(opts.body instanceof FormData)){ opts.headers['Content-Type']='application/json'; }
+    }
+    // Ensure cookies are sent for same-origin
+    if(!opts.credentials) opts.credentials = 'same-origin';
+    return fetch(ROOT+path, opts).then(r=> r.json().catch(()=>({})).then(j=>{ if(!r.ok) throw new Error(j && j.message || (r.status+" "+r.statusText)); return j; }));
+  }
+  let box='inbox';
+  function load(){
+    setStatus('Ładowanie...');
+    removeCompose();
+    api('messages?box='+encodeURIComponent(box))
+      .then(rows=>{ 
+        list.innerHTML=''; 
+        if(!rows || !rows.length) {
+          list.innerHTML = '<div class="msc-msg-empty"><div class="msc-msg-empty-icon">' + (box==='inbox' ? '📭' : '📤') + '</div><p>' + (box==='inbox' ? 'Brak wiadomości w skrzynce odbiorczej' : 'Nie wysłałeś jeszcze żadnych wiadomości') + '</p></div>';
+          setStatus('');
+          return;
+        }
+        rows.forEach(r=> list.appendChild(render(r))); 
+        setStatus(''); 
+      })
+      .catch(e=>{
+        // Nie pokazuj surowych błędów uprawnień – daj łagodny komunikat
+        const msg = (e && /forbidden|403/i.test(e.message||'')) ? 'Brak danych do wyświetlenia.' : (e.message||'Błąd');
+        setStatus(msg, true);
+      });
+  }
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    const now = new Date();
+    const diff = now - d;
+    if (diff < 60000) return 'przed chwilą';
+    if (diff < 3600000) return Math.floor(diff/60000) + ' min temu';
+    if (diff < 86400000) return Math.floor(diff/3600000) + ' godz. temu';
+    return d.toLocaleDateString('pl-PL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+  }
+  function render(r){
+    const n = itemTpl.content.firstElementChild.cloneNode(true);
+    n.dataset.id = r.id;
+    
+    // Dodaj klasę dla przeczytanych wiadomości
+    if(r.read_at && box === 'inbox') {
+      n.classList.add('msc-msg-read');
+    }
+    
+    const subjectEl = n.querySelector('[data-subject]');
+    subjectEl.textContent = r.subject || '(bez tematu)';
+    
+    // Dodaj znacznik przeczytane
+    if(r.read_at && box === 'inbox') {
+      const badge = document.createElement('span');
+      badge.className = 'msc-msg-read-badge';
+      badge.textContent = '✓ Przeczytane';
+      subjectEl.appendChild(badge);
+    }
+    
+    n.querySelector('[data-body]').textContent = r.body || '';
+    const from = r.sender_name || ('Użytkownik #'+r.sender_id);
+    const to   = r.recipient_name || ('Użytkownik #'+r.recipient_id);
+    n.querySelector('[data-meta]').textContent = (box==='inbox'?'Od: '+from:'Do: '+to)+' • '+formatDate(r.created_at);
+    if(box==='sent'){
+      const btn = n.querySelector('[data-act="read"]');
+      if(btn) btn.style.display = 'none';
+    }
+    
+    // Ukryj przycisk "Oznacz jako przeczytane" jeśli już przeczytane
+    if(r.read_at && box === 'inbox') {
+      const readBtn = n.querySelector('[data-act="read"]');
+      if(readBtn) readBtn.style.display = 'none';
+    }
+    
+    return n;
+  }
+  function showConfirmModal(message, onConfirm) {
+    const modal = document.createElement('div');
+    modal.className = 'msc-confirm-modal';
+    modal.innerHTML = `
+      <div class="msc-confirm-box">
+        <div class="msc-confirm-icon">🗑️</div>
+        <h3 class="msc-confirm-title">Potwierdź usunięcie</h3>
+        <p class="msc-confirm-message">${message}</p>
+        <div class="msc-confirm-actions">
+          <button type="button" class="msc-confirm-btn msc-confirm-btn-cancel" data-action="cancel">Anuluj</button>
+          <button type="button" class="msc-confirm-btn msc-confirm-btn-confirm" data-action="confirm">Usuń wiadomość</button>
+        </div>
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal || e.target.matches('[data-action="cancel"]')) {
+        modal.remove();
+      } else if (e.target.matches('[data-action="confirm"]')) {
+        modal.remove();
+        onConfirm();
+      }
+    });
+    
+    // Zamknij na ESC
+    const escHandler = (e) => {
+      if (e.key === 'Escape') {
+        modal.remove();
+        document.removeEventListener('keydown', escHandler);
+      }
+    };
+    document.addEventListener('keydown', escHandler);
+  }
+  
+  document.addEventListener('click', e=>{
+    const it = e.target.closest('.msc-msg-item');
+    if(!it) return;
+    const id = it.dataset.id;
+    if(e.target.matches('[data-act="read"]')){
+      api('messages/'+id+'/read',{method:'PATCH'})
+        .then(()=> load())
+        .catch(function(err){
+          const emsg = (err && err.message) || '';
+          const msg = (/forbidden|403/i.test(emsg)) ? 'Tę czynność może wykonać tylko odbiorca.' : (emsg || 'Błąd');
+          setStatus(msg, true);
+        });
+    } else if(e.target.matches('[data-act="delete"]')){
+      e.preventDefault();
+      showConfirmModal(
+        'Czy na pewno chcesz usunąć tę wiadomość? Ta operacja jest nieodwracalna.',
+        () => {
+          setStatus('Usuwanie...');
+          api('messages/'+id,{method:'DELETE'})
+            .then(()=> { 
+              setStatus('✓ Wiadomość usunięta');
+              load(); 
+            })
+            .catch(function(err){
+              const emsg = (err && err.message) || '';
+              const msg = (/forbidden|403/i.test(emsg)) ? 'Brak uprawnień do usunięcia.' : (emsg || 'Błąd');
+              setStatus(msg, true);
+            });
+        }
+      );
+    }
+  });
+  const tabInbox = document.querySelector('[data-tab="inbox"]');
+  const tabSent  = document.querySelector('[data-tab="sent"]');
+  const tabCompose = document.querySelector('[data-tab="compose"]');
+  const tabBroadcast = document.querySelector('[data-tab="broadcast"]');
+  function syncTabs(){
+    document.querySelectorAll('.msc-msg-tab').forEach(t => t.classList.remove('active'));
+    if(box==='inbox' && tabInbox) tabInbox.classList.add('active');
+    if(box==='sent' && tabSent) tabSent.classList.add('active');
+    if(box==='compose' && tabCompose) tabCompose.classList.add('active');
+    if(box==='broadcast' && tabBroadcast) tabBroadcast.classList.add('active');
+  }
+  function removeCompose(){ const ex = document.querySelector('.msc-msg-compose'); if(ex) ex.remove(); }
+  if(tabInbox) tabInbox.addEventListener('click', ()=>{ box='inbox'; syncTabs(); removeCompose(); load(); });
+  if(tabSent)  tabSent.addEventListener('click',  ()=>{ box='sent';  syncTabs(); removeCompose(); load(); });
+  const bcBtn = document.querySelector('[data-broadcast]');
+  if(bcBtn){ if(!isAdmin){ bcBtn.remove(); } }
+  // Compose / Broadcast tabs
+  if(tabCompose) tabCompose.addEventListener('click', ()=>{ box='compose'; syncTabs(); removeCompose(); openCompose(); setStatus(''); });
+  if(tabBroadcast && isAdmin) tabBroadcast.addEventListener('click', ()=>{ box='broadcast'; syncTabs(); removeCompose(); openBroadcast(); setStatus(''); });
+
+  function openCompose(){
+    // Prevent duplicates
+    if(document.querySelector('.msc-msg-compose')){ document.querySelector('.msc-msg-compose').remove(); }
+    list.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'msc-msg-compose';
+    wrap.innerHTML = `
+      <form class="msc-msg-form" autocomplete="off">
+        <div class="msc-form-group">
+          <label>Odbiorca</label>
+          ${isAdmin ? '<input type="text" placeholder="Szukaj użytkownika..." class="msc-msg-search">' : ''}
+          <select class="msc-msg-recipient">
+            <option value="">Wybierz...</option>
+          </select>
+        </div>
+        <div class="msc-form-group">
+          <label>Temat</label>
+          <input type="text" class="msc-msg-subject" placeholder="Temat wiadomości (opcjonalnie)">
+        </div>
+        <div class="msc-form-group">
+          <label>Treść wiadomości</label>
+          <textarea class="msc-msg-body" placeholder="Napisz swoją wiadomość..." required></textarea>
+        </div>
+        <div class="msc-form-actions">
+          <button type="button" class="msc-btn-cancel" data-cancel>Anuluj</button>
+          <button type="submit" class="msc-btn-send">📤 Wyślij wiadomość</button>
+        </div>
+      </form>`;
+    const host = document.querySelector('.msc-msg-content') || document.querySelector('.msc-msg-shell') || document.body;
+    host.appendChild(wrap);
+    const form = wrap.querySelector('.msc-msg-form');
+    const search = wrap.querySelector('.msc-msg-search');
+    const sel = wrap.querySelector('.msc-msg-recipient');
+    const subject = wrap.querySelector('.msc-msg-subject');
+    const body = wrap.querySelector('.msc-msg-body');
+    const cancel = wrap.querySelector('[data-cancel]');
+    let timer=null;
+    function loadUsers(q){
+      setStatus('Ładowanie użytkowników...');
+      api('messages/recipients'+(q?'?s='+encodeURIComponent(q):''))
+        .then(function(rows){ sel.innerHTML='<option value="">Wybierz...</option>'; (rows||[]).forEach(function(u){ const role = u.role_label ? ' ('+u.role_label+')' : ''; sel.innerHTML += '<option value="'+u.id+'">'+(u.display_name || u.user_login)+role+'</option>'; }); setStatus(''); })
+        .catch(function(e){ setStatus((e && e.message) || 'Błąd', true); });
+    }
+    loadUsers('');
+    if(search){ search.addEventListener('input', ()=>{ clearTimeout(timer); timer=setTimeout(()=> loadUsers(search.value.trim()), 300); }); }
+    cancel && cancel.addEventListener('click', ()=> { wrap.remove(); box='inbox'; syncTabs(); load(); });
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const rid = parseInt(sel && sel.value || '0', 10);
+      if(!rid){ setStatus('Wybierz odbiorcę', true); return; }
+      const payload = { recipient_id: rid, subject: (subject && subject.value || '').trim(), body: (body && body.value || '').trim() };
+      if(!payload.body){ setStatus('Podaj treść', true); return; }
+      setStatus('Wysyłanie...');
+      api('messages',{method:'POST', body: JSON.stringify(payload)})
+        .then(()=>{ 
+          wrap.remove(); 
+          box = 'sent'; 
+          syncTabs(); 
+          load(); 
+          setStatus('✓ Wiadomość wysłana pomyślnie!'); 
+        })
+        .catch(err=> setStatus(err.message||'Błąd', true));
+    });
+  }
+  function openBroadcast(){
+    if(document.querySelector('.msc-msg-compose')){ document.querySelector('.msc-msg-compose').remove(); }
+    const wrap = document.createElement('div'); wrap.className='msc-msg-compose';
+    wrap.innerHTML = ''+
+      '<form class="msc-msg-form" autocomplete="off">'
+      + '<div class="msc-grid-2 msc-bc-layout">'
+      +   '<div class="msc-box msc-bc-box">'
+      +     '<div class="msc-box-head">Odbiorcy</div>'
+      +     '<div class="msc-row"><input type="text" placeholder="Szukaj uczestników..." class="msc-bc-search" aria-label="Szukaj uczestników"></div>'
+      +     '<div class="msc-row msc-bc-toolbar"><div><span class="msc-bc-count">0 zaznaczonych</span></div><div><a href="#" class="msc-link msc-bc-all">Zaznacz wszystkich</a> • <a href="#" class="msc-link msc-bc-none">Odznacz wszystkich</a></div></div>'
+      +     '<div class="msc-row"><div class="msc-bc-recipients"></div></div>'
+      +   '</div>'
+      +   '<div class="msc-box msc-bc-box">'
+      +     '<div class="msc-box-head">Wiadomość</div>'
+      +     '<div class="msc-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="msc-bc-email" checked> <span>Wyślij też e‑mail (tylko zgody)</span></label></div>'
+      +     '<div class="msc-row"><input type="text" class="msc-bc-subject" placeholder="Temat (opcjonalnie)"></div>'
+      +     '<div class="msc-row"><textarea class="msc-bc-body" rows="7" placeholder="Treść wiadomości" required></textarea></div>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="msc-form-actions"><button type="button" class="msc-btn-cancel" data-cancel>Anuluj</button><button type="submit" class="msc-btn-send">📤 Wyślij do wszystkich</button></div>'
+      + '</form>';
+    const host = document.querySelector('.msc-msg-shell') || document.body; host.appendChild(wrap);
+    const form = wrap.querySelector('form'); const search = wrap.querySelector('.msc-bc-search'); const listbox = wrap.querySelector('.msc-bc-recipients'); const subj = wrap.querySelector('.msc-bc-subject'); const body = wrap.querySelector('.msc-bc-body'); const email = wrap.querySelector('.msc-bc-email'); const cancel = wrap.querySelector('[data-cancel]'); const countEl = wrap.querySelector('.msc-bc-count'); const selAll = wrap.querySelector('.msc-bc-all'); const noneAll = wrap.querySelector('.msc-bc-none');
+    let t=null;
+    function updateCount(){ const n = listbox.querySelectorAll('input[type="checkbox"]:checked').length; if(countEl) countEl.textContent = n+ (n===1?' zaznaczony':' zaznaczonych'); }
+    function loadParticipants(q){
+      setStatus('Ładowanie uczestników...');
+      const qs=new URLSearchParams(); qs.set('type','participant'); if(q) qs.set('s',q); qs.set('limit','80');
+      api('users?'+qs.toString())
+        .then(function(rows){
+          listbox.innerHTML='';
+          (rows||[]).forEach(function(u){
+            const item = document.createElement('label');
+            item.className = 'msc-bc-item';
+            item.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:6px 8px;gap:8px;';
+            const name = document.createElement('span');
+            name.className = 'msc-bc-name';
+            name.textContent = (u.display_name||u.user_login)+' ('+u.id+')';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.value = String(u.id);
+            cb.addEventListener('change', function(){ item.classList.toggle('checked', cb.checked); updateCount(); });
+            item.appendChild(name);
+            item.appendChild(cb);
+            listbox.appendChild(item);
+          });
+          setStatus('');
+          updateCount();
+        })
+        .catch(function(e){ setStatus((e && e.message) || 'Błąd', true); });
+    }
+    loadParticipants('');
+    search.addEventListener('input', ()=>{ clearTimeout(t); t=setTimeout(()=> loadParticipants(search.value.trim()), 300); });
+  selAll && selAll.addEventListener('click', function(ev){ ev.preventDefault(); listbox.querySelectorAll('input[type="checkbox"]').forEach(function(cb){ cb.checked=true; const row = cb.closest('.msc-bc-item'); if(row) row.classList.add('checked'); }); updateCount(); });
+  noneAll && noneAll.addEventListener('click', function(ev){ ev.preventDefault(); listbox.querySelectorAll('input[type="checkbox"]').forEach(function(cb){ cb.checked=false; const row = cb.closest('.msc-bc-item'); if(row) row.classList.remove('checked'); }); updateCount(); });
+    cancel && cancel.addEventListener('click', ()=> wrap.remove());
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const ids = Array.prototype.slice.call(listbox.querySelectorAll('input[type="checkbox"]:checked')).map(function(cb){ return parseInt(cb.value,10); }).filter(function(n){ return n>0; });
+      if(!ids.length){ setStatus('Wybierz co najmniej jednego odbiorcę', true); return; }
+      const payload={ recipient_ids: ids, subject: (subj.value||'').trim(), body: (body.value||'').trim(), email: !!email.checked };
+      if(!payload.body){ setStatus('Podaj treść', true); return; }
+      setStatus('Wysyłanie...'); api('messages/broadcast',{method:'POST', body: JSON.stringify(payload)})
+        .then(()=>{ wrap.remove(); load(); setStatus('Wysłano'); })
+        .catch(err=> setStatus(err.message||'Błąd', true));
+    });
+  }
+  bcBtn && bcBtn.addEventListener('click', ()=>{ if(isAdmin) openBroadcast(); });
+  try{ document.dispatchEvent(new CustomEvent('msc:view:messages')); }catch(_e){}
+  box='inbox'; syncTabs(); load();
+})();
