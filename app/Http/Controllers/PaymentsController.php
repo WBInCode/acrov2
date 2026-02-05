@@ -89,6 +89,11 @@ class PaymentsController extends Controller
      */
     public function approveConfirmation(Request $request, $id)
     {
+        // Tylko admin/moderator może zatwierdzać płatności
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+        
         $confirmation = PaymentConfirmation::findOrFail($id);
         
         $validated = $request->validate([
@@ -113,6 +118,11 @@ class PaymentsController extends Controller
      */
     public function rejectConfirmation(Request $request, $id)
     {
+        // Tylko admin/moderator może odrzucać płatności
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+        
         $confirmation = PaymentConfirmation::findOrFail($id);
         
         $validated = $request->validate([

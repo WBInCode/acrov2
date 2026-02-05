@@ -127,6 +127,11 @@ class LegalController extends Controller
      */
     public function savePage(Request $request, string $slug)
     {
+        // Tylko admin może edytować strony prawne
+        if (!auth()->user()->isAdmin()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+        
         $validated = $request->validate([
             'title' => 'required|string|max:200',
             'content' => 'required|string',

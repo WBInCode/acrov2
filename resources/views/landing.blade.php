@@ -35,7 +35,14 @@
     
     /* Body styles for landing */
     .msc-landing-body {
-        background: #000;
+        background: linear-gradient(to bottom, 
+            #000 0%, 
+            #0a0a0a 30%, 
+            #050505 60%, 
+            #020202 85%, 
+            #000 100%
+        );
+        background-attachment: fixed;
         margin: 0;
         padding: 0;
         min-height: 100vh;
@@ -523,18 +530,6 @@
         z-index: 2;
     }
     
-    /* Transition gradient before CTA */
-    .msc-cta::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 120px;
-        background: linear-gradient(to bottom, transparent 0%, rgba(212, 175, 55, 0.03) 100%);
-        pointer-events: none;
-    }
-    
     .msc-cta-card {
         width: 100%;
         max-width: 900px;
@@ -637,8 +632,14 @@
 
     /* ========== FOOTER ========== */
     .msc-footer-transition {
-        height: 80px;
-        background: linear-gradient(to bottom, transparent 0%, rgba(212, 175, 55, 0.05) 50%, #020202 100%);
+        height: 120px;
+        background: linear-gradient(to bottom, 
+            transparent 0%, 
+            rgba(212, 175, 55, 0.02) 30%,
+            rgba(212, 175, 55, 0.05) 60%, 
+            rgba(2, 2, 2, 0.5) 80%,
+            #020202 100%
+        );
         position: relative;
         z-index: 1;
     }
@@ -779,6 +780,83 @@
             font-size: 0.85rem;
         }
     }
+    
+    /* ========== SCROLL ANIMATIONS ========== */
+    .msc-reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    
+    .msc-reveal.msc-revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    .msc-reveal-left {
+        opacity: 0;
+        transform: translateX(-50px);
+        transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    
+    .msc-reveal-left.msc-revealed {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    
+    .msc-reveal-right {
+        opacity: 0;
+        transform: translateX(50px);
+        transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    
+    .msc-reveal-right.msc-revealed {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    
+    .msc-reveal-scale {
+        opacity: 0;
+        transform: scale(0.9);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    
+    .msc-reveal-scale.msc-revealed {
+        opacity: 1;
+        transform: scale(1);
+    }
+    
+    /* Staggered delays for cards */
+    .msc-class-card:nth-child(1) { transition-delay: 0.1s; }
+    .msc-class-card:nth-child(2) { transition-delay: 0.2s; }
+    .msc-class-card:nth-child(3) { transition-delay: 0.3s; }
+    .msc-class-card:nth-child(4) { transition-delay: 0.4s; }
+    
+    /* Smooth scroll for nav */
+    html {
+        scroll-behavior: smooth;
+    }
+    
+    /* Nav link hover effect */
+    .msc-l-nav-link {
+        position: relative;
+    }
+    
+    .msc-l-nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: var(--gold);
+        transition: width 0.3s ease, left 0.3s ease;
+    }
+    
+    .msc-l-nav-link:hover::after {
+        width: 100%;
+        left: 0;
+    }
 </style>
 
 <!-- NAV -->
@@ -840,7 +918,7 @@
 
 
 <!-- FEATURES -->
-<section id="about" class="msc-sec">
+<section id="about" class="msc-sec msc-reveal">
     <div class="msc-sec-head">
         <h2 class="msc-sec-title">Dlaczego <span class="msc-l-gold">Acro Clinic</span>?</h2>
         <p class="msc-sec-sub">Tworzymy środowisko, w którym każdy, niezależnie od wieku i poziomu zaawansowania, może bezpiecznie rozwijać swoje umiejętności.</p>
@@ -865,7 +943,7 @@
 </section>
 
 <!-- OFFER -->
-<section id="offer" class="msc-sec">
+<section id="offer" class="msc-sec msc-reveal">
     <div class="msc-sec-head">
         <h2 class="msc-sec-title">Nasza Oferta</h2>
         <p class="msc-sec-sub">Sprawdź dostępne grupy i wybierz odpowiedni poziom.</p>
@@ -874,7 +952,7 @@
         @forelse($classTypes as $type)
         <div class="msc-class-card" style="--card-color: {{ $type->color ?? '#D4AF37' }};">
             <h3 class="msc-class-name">{{ $type->name }}</h3>
-            <div class="msc-class-code">{{ $type->code ?? 'STD' }} &bull; Max {{ $type->capacity }}</div>
+            <div class="msc-class-code">★ {{ $type->icon ?? '✨' }} Profesjonalne treningi ★</div>
             <p class="msc-class-desc">
                 @if($type->description)
                     {{ $type->description }}
@@ -952,4 +1030,235 @@
         </div>
     </div>
 </footer>
+
+<script>
+// Scroll reveal animations
+(function() {
+    const revealElements = document.querySelectorAll('.msc-reveal, .msc-reveal-left, .msc-reveal-right, .msc-reveal-scale, .msc-class-card, .msc-section');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('msc-revealed');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    });
+    
+    revealElements.forEach(el => {
+        if (!el.classList.contains('msc-revealed')) {
+            observer.observe(el);
+        }
+    });
+    
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            
+            const target = document.querySelector(targetId);
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    
+    // Navbar background on scroll
+    const nav = document.querySelector('.msc-l-nav');
+    if (nav) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(0,0,0,0.95)';
+                nav.style.backdropFilter = 'blur(10px)';
+            } else {
+                nav.style.background = 'rgba(10,10,10,0.95)';
+                nav.style.backdropFilter = 'blur(5px)';
+            }
+        });
+    }
+    
+    // Cookie Consent
+    const cookieConsent = document.getElementById('msc-cookie-consent');
+    const cookieAccept = document.getElementById('msc-cookie-accept');
+    const cookieClose = document.getElementById('msc-cookie-close');
+    
+    // Sprawdź czy użytkownik już zaakceptował cookies (localStorage) lub czy był pokazany w tej sesji (sessionStorage)
+    const hasAccepted = localStorage.getItem('cookieConsent');
+    const shownInSession = sessionStorage.getItem('cookieConsentShown');
+    
+    if (cookieConsent && !hasAccepted && !shownInSession) {
+        setTimeout(() => {
+            cookieConsent.classList.add('msc-cookie-show');
+            // Oznacz że został pokazany w tej sesji
+            sessionStorage.setItem('cookieConsentShown', 'true');
+        }, 1000); // Pokazuje się po 1s
+    }
+    
+    function hideCookieConsent() {
+        cookieConsent.classList.remove('msc-cookie-show');
+        // Zapisz trwałą zgodę w localStorage
+        localStorage.setItem('cookieConsent', 'true');
+    }
+    
+    if (cookieAccept) cookieAccept.addEventListener('click', hideCookieConsent);
+    if (cookieClose) cookieClose.addEventListener('click', hideCookieConsent);
+})();
+</script>
+
+<!-- Cookie Consent Popup -->
+<div id="msc-cookie-consent" class="msc-cookie-popup">
+    <button type="button" class="msc-cookie-close" id="msc-cookie-close" aria-label="Zamknij">&times;</button>
+    <div class="msc-cookie-icon">🍪</div>
+    <div class="msc-cookie-content">
+        <h4 class="msc-cookie-title">Ciasteczka</h4>
+        <p class="msc-cookie-text">
+            Ta strona używa plików cookies do zapewnienia prawidłowego działania serwisu oraz analizy ruchu. 
+            Kontynuując przeglądanie, akceptujesz ich użycie.
+        </p>
+        <div class="msc-cookie-actions">
+            <a href="{{ route('privacy') }}" class="msc-cookie-link">Dowiedz się więcej</a>
+            <button type="button" class="msc-cookie-btn" id="msc-cookie-accept">Akceptuję</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Cookie Consent Popup */
+.msc-cookie-popup {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    max-width: 380px;
+    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 16px;
+    padding: 20px;
+    z-index: 9999;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+    opacity: 0;
+    transform: translateY(100px);
+    visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.msc-cookie-popup.msc-cookie-show {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.msc-cookie-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 28px;
+    height: 28px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: #888;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    line-height: 1;
+}
+
+.msc-cookie-close:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.msc-cookie-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    animation: msc-cookie-bounce 1s ease-in-out infinite;
+}
+
+@keyframes msc-cookie-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.msc-cookie-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.msc-cookie-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    margin: 0 0 8px;
+}
+
+.msc-cookie-text {
+    font-size: 0.85rem;
+    color: #888;
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.msc-cookie-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.msc-cookie-link {
+    font-size: 0.8rem;
+    color: #D4AF37;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.msc-cookie-link:hover {
+    color: #F5D76E;
+    text-decoration: underline;
+}
+
+.msc-cookie-btn {
+    padding: 8px 20px;
+    background: linear-gradient(135deg, #D4AF37 0%, #B8962E 100%);
+    border: none;
+    border-radius: 8px;
+    color: #000;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.msc-cookie-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+}
+
+@media (max-width: 480px) {
+    .msc-cookie-popup {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        max-width: none;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+    }
+    
+    .msc-cookie-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+</style>
 @endsection

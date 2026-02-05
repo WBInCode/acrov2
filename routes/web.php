@@ -3,6 +3,7 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\DashboardController;
 
 Route::view('/login', 'auth')->middleware('guest')->name('login');
 
@@ -12,17 +13,16 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/regulamin', [LegalController::class, 'terms'])->name('terms');
 Route::get('/polityka-prywatnosci', [LegalController::class, 'privacy'])->name('privacy');
 
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:3,1');
+Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::view('/attendance', 'attendance')->name('attendance');
+    Route::view('/my-attendance', 'my-attendance')->name('my-attendance');
     Route::view('/schedule', 'schedule')->name('schedule');
     Route::view('/payments', 'payments')->name('payments');
     Route::view('/messages', 'messages')->name('messages');
@@ -38,24 +38,31 @@ Route::middleware('auth')->group(function () {
         
         // Schedule / Sessions
         Route::get('/sessions', [App\Http\Controllers\ScheduleController::class, 'getSessions']);
+        Route::get('/mysessions', [App\Http\Controllers\ScheduleController::class, 'getMySessions']);
         Route::post('/sessions', [App\Http\Controllers\ScheduleController::class, 'store']);
         Route::delete('/sessions/{id}', [App\Http\Controllers\ScheduleController::class, 'destroy']);
         
-        // Groups / Class Types
-        Route::get('/groups', [App\Http\Controllers\ClassTypesController::class, 'index']);
-        Route::post('/groups', [App\Http\Controllers\ClassTypesController::class, 'store']);
-        Route::put('/groups/{id}', [App\Http\Controllers\ClassTypesController::class, 'update']);
-        Route::delete('/groups/{id}', [App\Http\Controllers\ClassTypesController::class, 'destroy']);
+        // Class Types (activity types like "Akrobatyka", "Balet")
+        Route::get('/class-types', [App\Http\Controllers\ClassTypesController::class, 'index']);
+        Route::post('/class-types', [App\Http\Controllers\ClassTypesController::class, 'store']);
+        Route::put('/class-types/{id}', [App\Http\Controllers\ClassTypesController::class, 'update']);
+        Route::delete('/class-types/{id}', [App\Http\Controllers\ClassTypesController::class, 'destroy']);
+        
+        // Groups (specific training groups within a class type)
+        Route::get('/groups', [App\Http\Controllers\GroupsController::class, 'index']);
+        Route::post('/groups', [App\Http\Controllers\GroupsController::class, 'store']);
+        Route::put('/groups/{id}', [App\Http\Controllers\GroupsController::class, 'update']);
+        Route::delete('/groups/{id}', [App\Http\Controllers\GroupsController::class, 'destroy']);
         
         // Group Coaches
-        Route::get('/groups/{id}/coaches', [App\Http\Controllers\ClassTypesController::class, 'getCoaches']);
-        Route::post('/groups/{id}/coaches', [App\Http\Controllers\ClassTypesController::class, 'addCoach']);
-        Route::delete('/groups/{id}/coaches/{uid}', [App\Http\Controllers\ClassTypesController::class, 'removeCoach']);
+        Route::get('/groups/{id}/coaches', [App\Http\Controllers\GroupsController::class, 'getCoaches']);
+        Route::post('/groups/{id}/coaches', [App\Http\Controllers\GroupsController::class, 'addCoach']);
+        Route::delete('/groups/{id}/coaches/{uid}', [App\Http\Controllers\GroupsController::class, 'removeCoach']);
         
         // Group Members (Enrollments)
-        Route::get('/groups/{id}/members', [App\Http\Controllers\ClassTypesController::class, 'getMembers']);
-        Route::post('/groups/{id}/members', [App\Http\Controllers\ClassTypesController::class, 'addMember']);
-        Route::delete('/groups/{id}/members/{aid}', [App\Http\Controllers\ClassTypesController::class, 'removeMember']);
+        Route::get('/groups/{id}/members', [App\Http\Controllers\GroupsController::class, 'getMembers']);
+        Route::post('/groups/{id}/members', [App\Http\Controllers\GroupsController::class, 'addMember']);
+        Route::delete('/groups/{id}/members/{aid}', [App\Http\Controllers\GroupsController::class, 'removeMember']);
         
         // Users listing
         Route::get('/users', [App\Http\Controllers\UsersController::class, 'index']);
@@ -71,12 +78,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/attendance/sessions/{id}/participants', [App\Http\Controllers\AttendanceController::class, 'getParticipants']);
         Route::post('/attendance/sessions/{id}', [App\Http\Controllers\AttendanceController::class, 'saveAttendance']);
         Route::post('/attendance/checkins/set', [App\Http\Controllers\AttendanceController::class, 'setAttendance']);
+        Route::get('/attendance/my-stats', [App\Http\Controllers\AttendanceController::class, 'getMyStats']);
+        Route::get('/attendance/my-history/{groupId}', [App\Http\Controllers\AttendanceController::class, 'getMyHistory']);
         
         // Messages
         Route::get('/messages', [App\Http\Controllers\MessagesController::class, 'index']);
         Route::post('/messages', [App\Http\Controllers\MessagesController::class, 'send']);
         Route::post('/messages/broadcast', [App\Http\Controllers\MessagesController::class, 'broadcast']);
         Route::get('/messages/recipients', [App\Http\Controllers\MessagesController::class, 'getRecipients']);
+        Route::get('/messages/{id}', [App\Http\Controllers\MessagesController::class, 'show'])->where('id', '[0-9]+');
         Route::patch('/messages/{id}/read', [App\Http\Controllers\MessagesController::class, 'markAsRead']);
         Route::delete('/messages/{id}', [App\Http\Controllers\MessagesController::class, 'destroy']);
         
@@ -91,7 +101,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/payments/topup', [App\Http\Controllers\PaymentsController::class, 'topUp']);
     });
 
-    Route::view('/class-types', 'class-types')->name('class-types');
+    Route::view('/class-types', 'class-types-management')->name('class-types');
+    Route::view('/groups', 'groups')->name('groups');
     Route::view('/settings', 'settings')->name('settings');
     
     // Legal pages editing (admin only)

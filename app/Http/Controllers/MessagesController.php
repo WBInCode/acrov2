@@ -23,7 +23,7 @@ class MessagesController extends Controller
                 ->where('messages.sender_id', $userId)
                 ->select(
                     'messages.*',
-                    DB::raw("CONCAT(users.first_name, ' ', users.last_name) as recipient_name")
+                    DB::raw("users.first_name || ' ' || users.last_name as recipient_name")
                 )
                 ->orderBy('messages.created_at', 'desc')
                 ->limit(50)
@@ -35,7 +35,7 @@ class MessagesController extends Controller
                 ->where('messages.recipient_id', $userId)
                 ->select(
                     'messages.*',
-                    DB::raw("COALESCE(CONCAT(users.first_name, ' ', users.last_name), 'System') as sender_name")
+                    DB::raw("COALESCE(users.first_name || ' ' || users.last_name, 'System') as sender_name")
                 )
                 ->orderBy('messages.created_at', 'desc')
                 ->limit(50)
@@ -127,22 +127,30 @@ class MessagesController extends Controller
             $users = $query->limit(50)->get();
         } else {
             // Zwykli użytkownicy widzą:
-            // 1. Trenerzy z ich grup (przez enrollments)
+            // 1. Trenerzy z ich grup (przez enrollments i training_sessions)
             // 2. 1 główny administrator
             
+            // Pobierz ID trenerów z sesji grup, do których należy użytkownik
             $coachIds = \DB::table('enrollments')
-                ->join('training_sessions', 'enrollments.class_type_id', '=', 'training_sessions.class_type_id')
+                ->join('training_sessions', 'enrollments.group_id', '=', 'training_sessions.group_id')
                 ->where('enrollments.user_id', $user->id)
                 ->where('enrollments.is_active', true)
+                ->whereNotNull('training_sessions.coach_id')
                 ->distinct()
                 ->pluck('training_sessions.coach_id')
                 ->filter()
+                ->unique()
                 ->toArray();
             
             $query = User::where(function ($q) use ($coachIds) {
-                $q->whereIn('id', $coachIds)
-                  ->orWhereIn('role', ['admin', 'msc_admin']);
+                $q->whereIn('id', $coachIds);
             })->where('id', '!=', $user->id);
+            
+            // Jeśli nie ma żadnych trenerów, pokaż tylko administratorów
+            if (empty($coachIds)) {
+                $query = User::whereIn('role', ['admin', 'msc_admin'])
+                    ->where('id', '!=', $user->id);
+            }
             
             if ($search) {
                 $query->where(function ($q) use ($search) {
@@ -173,6 +181,34 @@ class MessagesController extends Controller
                 'role_label' => $roleLabel,
             ];
         }));
+    }
+
+    /**
+     * Pobierz pojedynczą wiadomość (do odpowiedzi)
+     */
+    public function show($id)
+    {
+        $userId = auth()->id();
+        
+        // Pobierz wiadomość z danymi nadawcy
+        $message = DB::table('messages')
+            ->leftJoin('users', 'messages.sender_id', '=', 'users.id')
+            ->where('messages.id', $id)
+            ->where(function ($q) use ($userId) {
+                $q->where('messages.sender_id', $userId)
+                  ->orWhere('messages.recipient_id', $userId);
+            })
+            ->select(
+                'messages.*',
+                DB::raw("COALESCE(users.first_name || ' ' || users.last_name, 'System') as sender_name")
+            )
+            ->first();
+        
+        if (!$message) {
+            return response()->json(['error' => 'Wiadomość nie znaleziona'], 404);
+        }
+        
+        return response()->json($message);
     }
 
     /**

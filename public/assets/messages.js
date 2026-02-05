@@ -76,6 +76,9 @@
     if(box==='sent'){
       const btn = n.querySelector('[data-act="read"]');
       if(btn) btn.style.display = 'none';
+      // Ukryj odpowiedz dla wysłanych - nie możemy odpowiadać sami sobie
+      const replyBtn = n.querySelector('[data-act="reply"]');
+      if(replyBtn) replyBtn.style.display = 'none';
     }
     
     // Ukryj przycisk "Oznacz jako przeczytane" jeśli już przeczytane
@@ -122,11 +125,60 @@
     document.addEventListener('keydown', escHandler);
   }
   
+  // Reply functionality - open compose with prefilled data
+  function openReply(originalMessage) {
+    box = 'compose';
+    syncTabs();
+    removeCompose();
+    openCompose({
+      recipientId: originalMessage.senderId,
+      recipientName: originalMessage.senderName,
+      subject: 'Re: ' + (originalMessage.subject || '(bez tematu)'),
+      quoteBody: originalMessage.body
+    });
+    setStatus('');
+  }
+  
   document.addEventListener('click', e=>{
     const it = e.target.closest('.msc-msg-item');
     if(!it) return;
     const id = it.dataset.id;
-    if(e.target.matches('[data-act="read"]')){
+    if(e.target.matches('[data-act="reply"]')){
+      // Get message data for reply
+      const subjectEl = it.querySelector('[data-subject]');
+      const bodyEl = it.querySelector('[data-body]');
+      const metaEl = it.querySelector('[data-meta]');
+      const subject = subjectEl ? subjectEl.textContent.replace('✓ Przeczytane', '').trim() : '';
+      const body = bodyEl ? bodyEl.textContent : '';
+      // Extract sender from meta "Od: Name • date"
+      let senderName = '';
+      if(metaEl) {
+        const metaText = metaEl.textContent;
+        const match = metaText.match(/Od:\s*([^•]+)/);
+        if(match) senderName = match[1].trim();
+      }
+      // We need to fetch the message to get sender_id
+      if (window.mscLoader && typeof window.mscLoader.show === 'function') window.mscLoader.show('Przygotowywanie odpowiedzi...');
+      api('messages/'+id)
+        .then(msg => {
+          if (window.mscLoader && typeof window.mscLoader.hide === 'function') window.mscLoader.hide();
+          if (!msg.sender_id) {
+            if (window.mscNotify) window.mscNotify.error('Nie można pobrać danych nadawcy');
+            return;
+          }
+          openReply({
+            senderId: msg.sender_id,
+            senderName: msg.sender_name || senderName,
+            subject: msg.subject || subject,
+            body: msg.body || body
+          });
+        })
+        .catch((err) => {
+          if (window.mscLoader && typeof window.mscLoader.hide === 'function') window.mscLoader.hide();
+          if (window.mscNotify) window.mscNotify.error('Błąd pobierania wiadomości');
+          console.error('Reply fetch error:', err);
+        });
+    } else if(e.target.matches('[data-act="read"]')){
       api('messages/'+id+'/read',{method:'PATCH'})
         .then(()=> load())
         .catch(function(err){
@@ -174,24 +226,57 @@
   if(tabCompose) tabCompose.addEventListener('click', ()=>{ box='compose'; syncTabs(); removeCompose(); openCompose(); setStatus(''); });
   if(tabBroadcast && isAdmin) tabBroadcast.addEventListener('click', ()=>{ box='broadcast'; syncTabs(); removeCompose(); openBroadcast(); setStatus(''); });
 
-  function openCompose(){
+  function openCompose(prefill){
+    prefill = prefill || {};
+    const isReply = !!(prefill.recipientId && prefill.recipientName);
+    
     // Prevent duplicates
     if(document.querySelector('.msc-msg-compose')){ document.querySelector('.msc-msg-compose').remove(); }
     list.innerHTML = '';
+    
+    // Build quote block if replying
+    let quoteHtml = '';
+    if(prefill.quoteBody) {
+      quoteHtml = `<div class="msc-msg-quote">
+        <div class="msc-msg-quote-header">Oryginalna wiadomość od: ${prefill.recipientName || 'użytkownika'}</div>
+        <div class="msc-msg-quote-body">${prefill.quoteBody.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+      </div>`;
+    }
+    
+    // Build recipient field - readonly if replying
+    let recipientHtml;
+    if (isReply) {
+      recipientHtml = `
+        <div class="msc-form-group">
+          <label>Odbiorca</label>
+          <div class="msc-recipient-locked">
+            <span class="msc-recipient-icon">👤</span>
+            <span class="msc-recipient-name">${prefill.recipientName}</span>
+            <span class="msc-recipient-badge">Odpowiedź</span>
+          </div>
+          <input type="hidden" class="msc-msg-recipient-id" value="${prefill.recipientId}">
+        </div>`;
+    } else {
+      recipientHtml = `
+        <div class="msc-form-group">
+          <label>Odbiorca</label>
+          <div class="msc-recipient-search-wrap">
+            <input type="text" class="msc-recipient-search" placeholder="🔍 Wpisz imię lub nazwisko..." autocomplete="off">
+            <div class="msc-recipient-dropdown"></div>
+          </div>
+          <input type="hidden" class="msc-msg-recipient-id">
+        </div>`;
+    }
+    
     const wrap = document.createElement('div');
     wrap.className = 'msc-msg-compose';
     wrap.innerHTML = `
       <form class="msc-msg-form" autocomplete="off">
-        <div class="msc-form-group">
-          <label>Odbiorca</label>
-          ${isAdmin ? '<input type="text" placeholder="Szukaj użytkownika..." class="msc-msg-search">' : ''}
-          <select class="msc-msg-recipient">
-            <option value="">Wybierz...</option>
-          </select>
-        </div>
+        ${quoteHtml}
+        ${recipientHtml}
         <div class="msc-form-group">
           <label>Temat</label>
-          <input type="text" class="msc-msg-subject" placeholder="Temat wiadomości (opcjonalnie)">
+          <input type="text" class="msc-msg-subject" placeholder="Temat wiadomości (opcjonalnie)" value="${(prefill.subject || '').replace(/"/g, '&quot;')}">
         </div>
         <div class="msc-form-group">
           <label>Treść wiadomości</label>
@@ -205,30 +290,104 @@
     const host = document.querySelector('.msc-msg-content') || document.querySelector('.msc-msg-shell') || document.body;
     host.appendChild(wrap);
     const form = wrap.querySelector('.msc-msg-form');
-    const search = wrap.querySelector('.msc-msg-search');
-    const sel = wrap.querySelector('.msc-msg-recipient');
+    const recipientIdInput = wrap.querySelector('.msc-msg-recipient-id');
     const subject = wrap.querySelector('.msc-msg-subject');
     const body = wrap.querySelector('.msc-msg-body');
     const cancel = wrap.querySelector('[data-cancel]');
-    let timer=null;
-    function loadUsers(q){
+    
+    // New search-based recipient selector (only for non-reply)
+    if (!isReply) {
+      const searchInput = wrap.querySelector('.msc-recipient-search');
+      const dropdown = wrap.querySelector('.msc-recipient-dropdown');
+      let allUsers = [];
+      let searchTimer = null;
+      
+      // Load all users initially
       setStatus('Ładowanie użytkowników...');
-      api('messages/recipients'+(q?'?s='+encodeURIComponent(q):''))
-        .then(function(rows){ sel.innerHTML='<option value="">Wybierz...</option>'; (rows||[]).forEach(function(u){ const role = u.role_label ? ' ('+u.role_label+')' : ''; sel.innerHTML += '<option value="'+u.id+'">'+(u.display_name || u.user_login)+role+'</option>'; }); setStatus(''); })
-        .catch(function(e){ setStatus((e && e.message) || 'Błąd', true); });
+      api('messages/recipients')
+        .then(rows => {
+          allUsers = rows || [];
+          setStatus('');
+        })
+        .catch(e => setStatus((e && e.message) || 'Błąd', true));
+      
+      searchInput.addEventListener('focus', () => {
+        if (allUsers.length > 0) showDropdown(allUsers.slice(0, 10));
+      });
+      
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          const q = searchInput.value.trim().toLowerCase();
+          if (!q) {
+            showDropdown(allUsers.slice(0, 10));
+            return;
+          }
+          const filtered = allUsers.filter(u => {
+            const name = (u.display_name || u.user_login || '').toLowerCase();
+            const email = (u.email || '').toLowerCase();
+            return name.includes(q) || email.includes(q);
+          });
+          showDropdown(filtered);
+        }, 150);
+      });
+      
+      function showDropdown(users) {
+        if (!users.length) {
+          dropdown.innerHTML = '<div class="msc-dropdown-empty">Brak wyników</div>';
+          dropdown.classList.add('msc-dropdown-show');
+          return;
+        }
+        dropdown.innerHTML = users.map(u => {
+          const role = u.role_label ? `<span class="msc-user-role">${u.role_label}</span>` : '';
+          return `<div class="msc-dropdown-item" data-id="${u.id}" data-name="${u.display_name || u.user_login}">
+            <span class="msc-user-avatar">${(u.display_name || u.user_login || '?').charAt(0).toUpperCase()}</span>
+            <div class="msc-user-info">
+              <span class="msc-user-name">${u.display_name || u.user_login}</span>
+              ${role}
+            </div>
+          </div>`;
+        }).join('');
+        dropdown.classList.add('msc-dropdown-show');
+        
+        dropdown.querySelectorAll('.msc-dropdown-item').forEach(item => {
+          item.addEventListener('click', () => {
+            searchInput.value = item.dataset.name;
+            recipientIdInput.value = item.dataset.id;
+            dropdown.classList.remove('msc-dropdown-show');
+            searchInput.classList.add('msc-recipient-selected');
+          });
+        });
+      }
+      
+      document.addEventListener('click', function hideDropdown(e) {
+        if (!wrap.contains(e.target)) {
+          dropdown.classList.remove('msc-dropdown-show');
+        }
+      });
     }
-    loadUsers('');
-    if(search){ search.addEventListener('input', ()=>{ clearTimeout(timer); timer=setTimeout(()=> loadUsers(search.value.trim()), 300); }); }
-    cancel && cancel.addEventListener('click', ()=> { wrap.remove(); box='inbox'; syncTabs(); load(); });
+    
+    cancel && cancel.addEventListener('click', () => { wrap.remove(); box='inbox'; syncTabs(); load(); });
     form.addEventListener('submit', (e)=>{
       e.preventDefault();
-      const rid = parseInt(sel && sel.value || '0', 10);
-      if(!rid){ setStatus('Wybierz odbiorcę', true); return; }
+      const rid = parseInt(recipientIdInput && recipientIdInput.value || '0', 10);
+      if(!rid){ 
+        setStatus('Wybierz odbiorcę', true); 
+        if (window.mscNotify) window.mscNotify.warning('Wybierz odbiorcę wiadomości');
+        return; 
+      }
       const payload = { recipient_id: rid, subject: (subject && subject.value || '').trim(), body: (body && body.value || '').trim() };
-      if(!payload.body){ setStatus('Podaj treść', true); return; }
+      if(!payload.body){ 
+        setStatus('Podaj treść', true); 
+        if (window.mscNotify) window.mscNotify.warning('Wpisz treść wiadomości');
+        return; 
+      }
       setStatus('Wysyłanie...');
+      if (window.mscLoader && typeof window.mscLoader.show === 'function') window.mscLoader.show('Wysyłanie wiadomości...');
       api('messages',{method:'POST', body: JSON.stringify(payload)})
         .then(()=>{ 
+          if (window.mscLoader && typeof window.mscLoader.hide === 'function') window.mscLoader.hide();
+          if (window.mscNotify) window.mscNotify.success('Wiadomość wysłana pomyślnie!');
           wrap.remove(); 
           box = 'sent'; 
           syncTabs(); 
@@ -307,5 +466,53 @@
   }
   bcBtn && bcBtn.addEventListener('click', ()=>{ if(isAdmin) openBroadcast(); });
   try{ document.dispatchEvent(new CustomEvent('msc:view:messages')); }catch(_e){}
-  box='inbox'; syncTabs(); load();
+  
+  // Check URL params for compose presets
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('compose') === '1') {
+    const toId = urlParams.get('to');
+    const subject = urlParams.get('subject') || '';
+    
+    // Fetch recipient name if ID provided
+    if (toId) {
+      api('messages/recipients?s=')
+        .then(recipients => {
+          const recipient = recipients.find(r => String(r.id) === String(toId));
+          if (recipient) {
+            box = 'compose';
+            syncTabs();
+            removeCompose();
+            openCompose({
+              recipientId: parseInt(toId, 10),
+              recipientName: recipient.display_name,
+              subject: decodeURIComponent(subject)
+            });
+            setStatus('');
+          } else {
+            // Recipient not found, open compose anyway
+            box = 'compose';
+            syncTabs();
+            removeCompose();
+            openCompose({ subject: decodeURIComponent(subject) });
+          }
+          // Clean URL
+          window.history.replaceState({}, '', window.location.pathname);
+        })
+        .catch(() => {
+          box = 'compose';
+          syncTabs();
+          removeCompose();
+          openCompose({ subject: decodeURIComponent(subject) });
+          window.history.replaceState({}, '', window.location.pathname);
+        });
+    } else {
+      box = 'compose';
+      syncTabs();
+      removeCompose();
+      openCompose({ subject: decodeURIComponent(subject) });
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  } else {
+    box='inbox'; syncTabs(); load();
+  }
 })();

@@ -1,2 +1,21 @@
 User-agent: *
-Disallow:
+Disallow: /dashboard
+Disallow: /api
+Disallow: /login
+Disallow: /register
+Disallow: /approvals
+Disallow: /attendance
+Disallow: /schedule
+Disallow: /payments
+Disallow: /messages
+Disallow: /settings
+Disallow: /class-types
+Disallow: /legal-edit
+
+# Allow crawling of public pages
+Allow: /
+Allow: /regulamin
+Allow: /polityka-prywatnosci
+
+# Sitemap
+# Sitemap: https://acroclinic.pl/sitemap.xml

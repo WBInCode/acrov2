@@ -51,9 +51,15 @@
         </a>
 
         <a href="{{ url('/class-types') }}" class="msc-widget">
-            <div class="msc-widget-icon">📚</div>
-            <div class="msc-widget-title">Zarządzanie Grupami</div>
-            <div class="msc-widget-desc">Edytuj rozkłady, limity i typy zajęć.</div>
+            <div class="msc-widget-icon">�</div>
+            <div class="msc-widget-title">Typy zajęć</div>
+            <div class="msc-widget-desc">Zarządzaj kategoriami zajęć (Akrobatyka, Balet, itp.).</div>
+        </a>
+
+        <a href="{{ url('/groups') }}" class="msc-widget">
+            <div class="msc-widget-icon">🏋️</div>
+            <div class="msc-widget-title">Grupy treningowe</div>
+            <div class="msc-widget-desc">Dodawaj grupy, przypisuj trenerów i uczestników.</div>
         </a>
     
     <!-- CLIENT VIEW -->
@@ -63,7 +69,17 @@
             <div class="msc-widget-title">Następny Trening</div>
             <div class="msc-widget-desc">
                 Twoje najbliższe zajęcia: <br>
-                <strong style="color: #fff; font-size: 1.1rem; display:block; margin-top:5px;">Poniedziałek, 18:00 (Akrobatyka)</strong>
+                @if($nextSession)
+                    @php
+                        $days = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+                        $dayName = $days[$nextSession->start_time->dayOfWeek];
+                    @endphp
+                    <strong style="color: #fff; font-size: 1.1rem; display:block; margin-top:5px;">
+                        {{ ucfirst($dayName) }}, {{ $nextSession->start_time->format('H:i') }} ({{ $nextSession->group->name ?? 'Zajęcia' }})
+                    </strong>
+                @else
+                    <span style="color: #888; font-size: 0.95rem; display:block; margin-top:5px;">Brak zaplanowanych zajęć</span>
+                @endif
             </div>
         </div>
 

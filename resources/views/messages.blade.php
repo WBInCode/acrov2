@@ -44,6 +44,7 @@
         </div>
         <div class="msc-msg-body" data-body></div>
         <div class="msc-msg-item-actions">
+            <button type="button" class="msc-msg-action-btn msc-reply" data-act="reply">↩️ Odpowiedz</button>
             <button type="button" class="msc-msg-action-btn" data-act="read">✓ Oznacz jako przeczytane</button>
             <button type="button" class="msc-msg-action-btn msc-danger" data-act="delete">🗑 Usuń</button>
         </div>
@@ -220,6 +221,17 @@
     color: #fff;
 }
 
+.msc-msg-action-btn.msc-reply {
+    border-color: rgba(212,175,55,0.4);
+    color: #D4AF37;
+}
+
+.msc-msg-action-btn.msc-reply:hover {
+    background: rgba(212,175,55,0.2);
+    border-color: #D4AF37;
+    color: #ffd700;
+}
+
 .msc-msg-action-btn.msc-danger {
     border-color: rgba(239,68,68,0.4);
 }
@@ -236,6 +248,153 @@
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 12px;
     padding: 24px;
+}
+
+/* Reply quote block */
+.msc-msg-quote {
+    background: rgba(0,0,0,0.3);
+    border-left: 3px solid #D4AF37;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+}
+
+.msc-msg-quote-header {
+    font-size: 0.85rem;
+    color: #D4AF37;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.msc-msg-quote-body {
+    font-size: 0.9rem;
+    color: #888;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+/* Locked recipient for replies */
+.msc-recipient-locked {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(212,175,55,0.05));
+    border: 1px solid rgba(212,175,55,0.3);
+    border-radius: 10px;
+}
+
+.msc-recipient-icon {
+    font-size: 1.5rem;
+}
+
+.msc-recipient-name {
+    flex: 1;
+    color: #fff;
+    font-weight: 500;
+    font-size: 1rem;
+}
+
+.msc-recipient-badge {
+    background: #D4AF37;
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+}
+
+/* New recipient search */
+.msc-recipient-search-wrap {
+    position: relative;
+}
+
+.msc-recipient-search {
+    width: 100%;
+    padding: 14px 18px !important;
+    font-size: 1rem !important;
+}
+
+.msc-recipient-search.msc-recipient-selected {
+    border-color: #D4AF37;
+    background: rgba(212,175,55,0.1);
+}
+
+.msc-recipient-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.msc-recipient-dropdown.msc-dropdown-show {
+    display: block;
+}
+
+.msc-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.msc-dropdown-item:last-child {
+    border-bottom: none;
+}
+
+.msc-dropdown-item:hover {
+    background: rgba(212,175,55,0.1);
+}
+
+.msc-user-avatar {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #D4AF37, #b8963c);
+    color: #000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.msc-user-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.msc-user-info .msc-user-name {
+    color: #fff;
+    font-weight: 500;
+}
+
+.msc-user-role {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+.msc-dropdown-empty {
+    padding: 16px;
+    text-align: center;
+    color: #666;
 }
 
 .msc-msg-compose .msc-msg-form {

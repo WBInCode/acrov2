@@ -18,6 +18,16 @@
         </div>
         <div class="msc-auth-banners" aria-live="polite">
             <!-- dynamic success / warning banners inserted here -->
+            @if(session('error'))
+                <div class="msc-banner msc-banner-error" style="background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; color: #f87171;">
+                    <strong>⚠️</strong> {{ session('error') }}
+                </div>
+            @endif
+            @if(session('message'))
+                <div class="msc-banner msc-banner-info" style="background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.3); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; color: #D4AF37;">
+                    <strong>ℹ️</strong> {{ session('message') }}
+                </div>
+            @endif
         </div>
 
         <nav class="msc-auth-tabs" role="tablist" aria-label="Formularze uwierzytelniania">
@@ -179,7 +189,7 @@
     window.MSC_AUTH = {
         csrf: '{{ csrf_token() }}',
         defaultTab: 'login',
-        branding: { title: "{{ config('app.name') }}", tagline: "Preview Mode", logo: "" },
+        branding: { title: "Acro Dziennik", tagline: "Panel zarządzania", logo: "" },
         i18n: {
             register: "Rejestracja",
             login: "Logowanie",

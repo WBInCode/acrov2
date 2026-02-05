@@ -18,7 +18,7 @@ class AttendanceController extends Controller
     {
         $date = $request->query('date', now()->format('Y-m-d'));
         
-        $sessions = TrainingSession::with(['classType', 'coach'])
+        $sessions = TrainingSession::with(['group.classType', 'coach'])
             ->whereDate('start_time', $date)
             ->where('status', '!=', 'cancelled')
             ->orderBy('start_time')
@@ -26,9 +26,9 @@ class AttendanceController extends Controller
             ->map(function ($session) {
                 return [
                     'id' => $session->id,
-                    'group_id' => $session->class_type_id,
-                    'group_code' => $session->classType->code ?? null,
-                    'group_name' => $session->classType->name ?? 'Zajęcia',
+                    'group_id' => $session->group_id,
+                    'group_code' => $session->group->code ?? null,
+                    'group_name' => $session->group->name ?? 'Zajęcia',
                     'starts_at' => $session->start_time->format('Y-m-d H:i:s'),
                     'ends_at' => $session->end_time->format('Y-m-d H:i:s'),
                     'coach_name' => $session->coach ? $session->coach->full_name : null,
@@ -45,10 +45,10 @@ class AttendanceController extends Controller
      */
     public function getParticipants($sessionId)
     {
-        $session = TrainingSession::with('classType')->findOrFail($sessionId);
+        $session = TrainingSession::with('group')->findOrFail($sessionId);
         
         // Pobierz wszystkich zapisanych do grupy tej sesji
-        $enrollments = Enrollment::where('class_type_id', $session->class_type_id)
+        $enrollments = Enrollment::where('group_id', $session->group_id)
             ->where('is_active', true)
             ->with('user')
             ->get();
@@ -140,4 +140,120 @@ class AttendanceController extends Controller
 
         return response()->json(['success' => true]);
     }
-}
+
+    /**
+     * Pobierz statystyki obecności dla zalogowanego użytkownika
+     * GET /api/attendance/my-stats
+     */
+    public function getMyStats(Request $request)
+    {
+        $userId = auth()->id();
+        
+        // Pobierz grupy użytkownika
+        $enrollments = Enrollment::where('user_id', $userId)
+            ->where('is_active', true)
+            ->with('group.classType')
+            ->get();
+        
+        $stats = [];
+        $overallPresent = 0;
+        $overallTotal = 0;
+        
+        foreach ($enrollments as $enrollment) {
+            $group = $enrollment->group;
+            if (!$group) continue;
+            
+            // Pobierz wszystkie przeszłe sesje tej grupy
+            $sessions = TrainingSession::where('group_id', $group->id)
+                ->where('start_time', '<', now())
+                ->where('status', '!=', 'cancelled')
+                ->count();
+            
+            // Pobierz obecności użytkownika
+            $attendances = Attendance::where('user_id', $userId)
+                ->whereHas('trainingSession', function($q) use ($group) {
+                    $q->where('group_id', $group->id)
+                      ->where('start_time', '<', now())
+                      ->where('status', '!=', 'cancelled');
+                })
+                ->get();
+            
+            $present = $attendances->where('status', 'present')->count();
+            $absent = $attendances->where('status', 'absent')->count();
+            $excused = $attendances->where('status', 'excused')->count();
+            
+            $percentage = $sessions > 0 ? round(($present / $sessions) * 100) : 0;
+            
+            $stats[] = [
+                'group_id' => $group->id,
+                'group_name' => $group->name,
+                'class_type' => $group->classType->name ?? 'Zajęcia',
+                'total_sessions' => $sessions,
+                'present' => $present,
+                'absent' => $absent,
+                'excused' => $excused,
+                'percentage' => $percentage,
+            ];
+            
+            $overallPresent += $present;
+            $overallTotal += $sessions;
+        }
+        
+        $overallPercentage = $overallTotal > 0 ? round(($overallPresent / $overallTotal) * 100) : 0;
+        
+        return response()->json([
+            'stats' => $stats,
+            'overall' => [
+                'present' => $overallPresent,
+                'total' => $overallTotal,
+                'percentage' => $overallPercentage,
+            ],
+        ]);
+    }
+
+    /**
+     * Pobierz szczegółową listę obecności użytkownika dla danej grupy
+     * GET /api/attendance/my-history/{groupId}
+     */
+    public function getMyHistory(Request $request, $groupId)
+    {
+        $userId = auth()->id();
+        
+        // Sprawdź czy użytkownik należy do tej grupy
+        $enrollment = Enrollment::where('user_id', $userId)
+            ->where('group_id', $groupId)
+            ->where('is_active', true)
+            ->first();
+        
+        if (!$enrollment) {
+            return response()->json(['error' => 'Brak dostępu'], 403);
+        }
+        
+        // Pobierz sesje grupy z ostatnich 3 miesięcy
+        $sessions = TrainingSession::where('group_id', $groupId)
+            ->where('start_time', '<', now())
+            ->where('start_time', '>', now()->subMonths(3))
+            ->where('status', '!=', 'cancelled')
+            ->with('coach')
+            ->orderBy('start_time', 'desc')
+            ->get();
+        
+        $history = [];
+        
+        foreach ($sessions as $session) {
+            $attendance = Attendance::where('training_session_id', $session->id)
+                ->where('user_id', $userId)
+                ->first();
+            
+            $history[] = [
+                'session_id' => $session->id,
+                'date' => $session->start_time->format('Y-m-d'),
+                'time' => $session->start_time->format('H:i') . ' - ' . $session->end_time->format('H:i'),
+                'coach_name' => $session->coach ? $session->coach->full_name : null,
+                'coach_id' => $session->coach_id,
+                'status' => $attendance ? $attendance->status : 'unknown',
+            ];
+        }
+        
+        return response()->json($history);
+    }}

@@ -7,7 +7,7 @@
             <span class="ico">🏠</span> <span>Pulpit</span>
         </a>
         
-        <!-- Admin/Trainer Only -->
+        <!-- Admin Only -->
         @if(auth()->user()->role === 'msc_admin' || auth()->user()->role === 'msc_moderator')
             <div class="msc-nav-section">Zarządzanie</div>
             <a href="{{ url('/schedule') }}" class="{{ request()->is('schedule') ? 'active' : '' }}">
@@ -31,11 +31,32 @@
             <a href="{{ url('/settings') }}" class="{{ request()->is('settings') ? 'active' : '' }}">
                 <span class="ico">⚙️</span> <span>Ustawienia</span>
             </a>
+        @elseif(auth()->user()->role === 'coach')
+            <!-- Trainer View - Limited -->
+            <div class="msc-nav-section">Moje Zajęcia</div>
+            <a href="{{ url('/schedule') }}" class="{{ request()->is('schedule') ? 'active' : '' }}">
+                <span class="ico">📅</span> <span>Plan zajęć</span>
+            </a>
+            <a href="{{ url('/attendance') }}" class="{{ request()->is('attendance') ? 'active' : '' }}">
+                <span class="ico">✅</span> <span>Obecności</span>
+            </a>
+            <a href="{{ url('/groups') }}" class="{{ request()->is('groups') ? 'active' : '' }}">
+                <span class="ico">👥</span> <span>Moje Grupy</span>
+            </a>
+            <a href="{{ url('/messages') }}" class="{{ request()->is('messages') ? 'active' : '' }}">
+                <span class="ico">💬</span> <span>Wiadomości</span>
+            </a>
+            <a href="{{ url('/settings') }}" class="{{ request()->is('settings') ? 'active' : '' }}">
+                <span class="ico">👤</span> <span>Moje Konto</span>
+            </a>
         @else
             <!-- Client Links -->
             <div class="msc-nav-section">Mój Profil</div>
             <a href="{{ url('/schedule') }}" class="{{ request()->is('schedule') ? 'active' : '' }}">
                 <span class="ico">🗓️</span> <span>Mój Plan</span>
+            </a>
+            <a href="{{ url('/my-attendance') }}" class="{{ request()->is('my-attendance') ? 'active' : '' }}">
+                <span class="ico">📊</span> <span>Moja Obecność</span>
             </a>
             <a href="{{ url('/payments') }}" class="{{ request()->is('payments') ? 'active' : '' }}">
                 <span class="ico">💳</span> <span>Płatności</span>

@@ -32,7 +32,8 @@
         <div class="msc-pay-filters">
             <div class="msc-filter-group">
                 <label for="filter-search">🔍 Szukaj użytkownika</label>
-                <input type="text" id="filter-search" placeholder="Wpisz imię, nazwisko lub email..." autocomplete="off">
+                <input type="text" id="filter-search" placeholder="Wpisz email, imię lub nazwisko..." autocomplete="off" list="user-suggestions">
+                <datalist id="user-suggestions"></datalist>
             </div>
             <div class="msc-filter-group">
                 <label for="filter-status">Status</label>
@@ -152,12 +153,23 @@
 /* Filters */
 .msc-pay-filters {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: 1fr 1fr 1fr auto;
     gap: 15px;
     padding: 20px;
     background: #0a0a0a;
     border-radius: 8px;
     border: 1px solid #222;
+    align-items: end;
+}
+@media (max-width: 900px) {
+    .msc-pay-filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 600px) {
+    .msc-pay-filters {
+        grid-template-columns: 1fr;
+    }
 }
 .msc-filter-group {
     display: flex;
@@ -177,6 +189,20 @@
     border-radius: 6px;
     color: #fff;
     font-size: 0.9rem;
+}
+.msc-filter-group input:focus,
+.msc-filter-group select:focus {
+    border-color: var(--msc-gold);
+    outline: none;
+}
+/* Datalist suggestions styling */
+#filter-search {
+    position: relative;
+}
+datalist option {
+    background: #111;
+    color: #fff;
+    padding: 8px;
 }
 .msc-filter-group input:focus,
 .msc-filter-group select:focus {
@@ -533,13 +559,22 @@
             const data = await api('payments/all-history');
             allPayments = data;
             
-            // Populate users dropdown
+            // Populate users dropdown and datalist
             const users = [...new Set(data.map(p => JSON.stringify({id: p.user_id, name: p.user_name, email: p.user_email})))].map(s => JSON.parse(s));
             allUsers = users;
             
+            // Dropdown with email first
             if (filterUser) {
                 filterUser.innerHTML = '<option value="">Wszyscy użytkownicy</option>' + 
-                    users.map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join('');
+                    users.map(u => `<option value="${u.id}">${u.email} (${u.name})</option>`).join('');
+            }
+            
+            // Populate datalist for autocomplete
+            const datalist = document.getElementById('user-suggestions');
+            if (datalist) {
+                datalist.innerHTML = users.map(u => 
+                    `<option value="${u.email}">${u.name}</option>`
+                ).join('');
             }
             
             renderFilteredHistory();
@@ -557,10 +592,10 @@
         const userFilter = filterUser ? filterUser.value : '';
         
         let filtered = allPayments.filter(p => {
-            // Search by name or email
+            // Search by email first (priority), then name
             const matchSearch = !searchTerm || 
-                (p.user_name && p.user_name.toLowerCase().includes(searchTerm)) || 
-                (p.user_email && p.user_email.toLowerCase().includes(searchTerm));
+                (p.user_email && p.user_email.toLowerCase().includes(searchTerm)) ||
+                (p.user_name && p.user_name.toLowerCase().includes(searchTerm));
             
             // Filter by status
             const matchStatus = !statusFilter || p.status === statusFilter;

@@ -1,59 +1,205 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Acroclinic - System Zarządzania Szkołą Akrobatyki
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+System do zarządzania szkołą akrobatyki/sportu z funkcjami: rejestracja uczestników, harmonogram zajęć, obecności, płatności i komunikacja.
 
-## About Laravel
+## 🛠️ Wymagania Systemowe
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **PHP** >= 8.2
+- **Composer** >= 2.x
+- **Node.js** >= 18.x
+- **MySQL** >= 8.0 lub **SQLite** (development)
+- Rozszerzenia PHP: `pdo`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Instalacja Lokalna
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Sklonuj repozytorium
 
-## Learning Laravel
+```bash
+git clone https://github.com/WBInCode/Acroclinic-pl.git
+cd Acroclinic-pl
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 2. Zainstaluj zależności
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+composer install
+npm install
+```
 
-## Laravel Sponsors
+### 3. Skonfiguruj środowisko
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-### Premium Partners
+### 4. Skonfiguruj bazę danych
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**Dla SQLite (development):**
+```bash
+touch database/database.sqlite
+```
 
-## Contributing
+**Dla MySQL (production):**  
+Edytuj plik `.env`:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=acroclinic
+DB_USERNAME=twoj_user
+DB_PASSWORD=twoje_haslo
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 5. Uruchom migracje
 
-## Code of Conduct
+```bash
+php artisan migrate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 6. Utwórz link do storage
 
-## Security Vulnerabilities
+```bash
+php artisan storage:link
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 7. Zbuduj assety
 
-## License
+```bash
+npm run build
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 8. Uruchom serwer deweloperski
+
+```bash
+php artisan serve
+```
+
+Aplikacja będzie dostępna pod adresem: `http://localhost:8000`
+
+## 🔧 Komendy Deweloperskie
+
+```bash
+# Uruchom serwer dev z hot reload
+composer dev
+
+# Uruchom testy
+composer test
+
+# Zminifikuj CSS
+npm run minify:css
+
+# Wyczyść cache
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+php artisan cache:clear
+```
+
+## 🌐 Wdrożenie na Hosting (LH.pl)
+
+### Przygotowanie plików
+
+1. Zbuduj assety lokalnie:
+```bash
+npm run build
+npm run minify:css
+```
+
+2. Skonfiguruj `.env` dla produkcji:
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://twoja-domena.pl
+
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_DATABASE=nazwa_bazy_z_panelu
+DB_USERNAME=user_z_panelu
+DB_PASSWORD=haslo_z_panelu
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+```
+
+### Wgrywanie na serwer
+
+1. Wgraj wszystkie pliki przez FTP/SFTP
+2. Ustaw `public/` jako katalog główny domeny
+3. Przez SSH lub phpMyAdmin zaimportuj migracje:
+
+```bash
+# Przez SSH
+php artisan migrate --force
+
+# Lub eksportuj SQL lokalnie
+php artisan migrate:status
+```
+
+4. Ustaw uprawnienia:
+```bash
+chmod -R 775 storage bootstrap/cache
+```
+
+5. Wygeneruj cache dla produkcji:
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+### Ważne uwagi dla LH.pl
+
+- Sprawdź dostępną wersję PHP w panelu (wymaga 8.2+)
+- Symlinki mogą nie działać - rozważ ręczne kopiowanie `storage/app/public` do `public/storage`
+- Skonfiguruj cron dla zadań harmonogramu:
+```
+* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1
+```
+
+## 📁 Struktura Projektu
+
+```
+├── app/
+│   ├── Http/Controllers/    # Kontrolery
+│   ├── Models/              # Modele Eloquent
+│   └── Providers/           # Service Providers
+├── config/                  # Pliki konfiguracyjne
+├── database/
+│   ├── migrations/          # Migracje bazy danych
+│   └── seeders/             # Seedery
+├── public/
+│   ├── assets/              # CSS, JS, obrazy
+│   └── index.php            # Entry point
+├── resources/
+│   ├── css/                 # Źródła CSS (Tailwind)
+│   ├── js/                  # Źródła JS
+│   └── views/               # Szablony Blade
+├── routes/
+│   └── web.php              # Routing aplikacji
+└── storage/                 # Pliki przesłane, logi, cache
+```
+
+## 👥 Role Użytkowników
+
+| Rola | Uprawnienia |
+|------|-------------|
+| `msc_admin` | Pełen dostęp - zarządzanie użytkownikami, grupami, płatnościami |
+| `msc_moderator` | Zarządzanie zajęciami, obecnościami, wiadomościami |
+| `msc_user` | Przeglądanie harmonogramu, płatności, kontakt z trenerami |
+
+## 🔒 Bezpieczeństwo
+
+- Wszystkie hasła są hashowane (bcrypt)
+- CSRF protection na wszystkich formularzach
+- XSS protection przez Blade escaping
+- HTTPS wymuszane w produkcji
+- Autoryzacja na poziomie kontrolerów
+
+## 📄 Licencja
+
+MIT License
+
+## 🤝 Wsparcie
+
+W razie problemów utwórz Issue w repozytorium GitHub.

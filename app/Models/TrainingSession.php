@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 class TrainingSession extends Model
 {
     protected $fillable = [
-        'class_type_id',
+        'group_id',
         'coach_id',
         'start_time',
         'end_time',
@@ -27,11 +27,26 @@ class TrainingSession extends Model
     const STATUS_COMPLETED = 'completed';
 
     /**
-     * Typ zajęć (grupa)
+     * Grupa treningowa
      */
-    public function classType(): BelongsTo
+    public function group(): BelongsTo
     {
-        return $this->belongsTo(ClassType::class);
+        return $this->belongsTo(Group::class);
+    }
+
+    /**
+     * Typ zajęć (przez grupę)
+     */
+    public function classType()
+    {
+        return $this->hasOneThrough(
+            ClassType::class,
+            Group::class,
+            'id',
+            'id',
+            'group_id',
+            'class_type_id'
+        );
     }
 
     /**

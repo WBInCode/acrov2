@@ -71,9 +71,17 @@ class AuthController extends Controller
     // Logout Action
     public function logout(Request $request)
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        // Sprawdź czy użytkownik jest zalogowany
+        if (Auth::check()) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+        
+        // Jeśli to żądanie AJAX, zwróć JSON
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'redirect' => '/login']);
+        }
         
         return redirect('/login');
     }

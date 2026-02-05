@@ -9,7 +9,7 @@ class Enrollment extends Model
 {
     protected $fillable = [
         'user_id',
-        'class_type_id',
+        'group_id',
         'enrolled_at',
         'valid_until',
         'is_active',
@@ -30,11 +30,11 @@ class Enrollment extends Model
     }
 
     /**
-     * Typ zajęć (grupa)
+     * Grupa treningowa
      */
-    public function classType(): BelongsTo
+    public function group(): BelongsTo
     {
-        return $this->belongsTo(ClassType::class);
+        return $this->belongsTo(Group::class);
     }
 
     /**

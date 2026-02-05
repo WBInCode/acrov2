@@ -8,28 +8,42 @@ use Illuminate\Support\Facades\Auth;
 
 class ApprovalsController extends Controller
 {
+    /**
+     * Sprawdź czy użytkownik jest administratorem
+     */
+    private function authorizeAdmin()
+    {
+        if (!auth()->user()->isAdmin()) {
+            abort(403, 'Brak uprawnień administratora.');
+        }
+    }
+
     public function index()
     {
+        $this->authorizeAdmin();
         return view('approvals');
     }
 
     public function getPending()
     {
+        $this->authorizeAdmin();
         $users = User::where('is_active', false)->get();
         return response()->json($users);
     }
 
     public function getActive()
     {
+        $this->authorizeAdmin();
         $users = User::where('is_active', true)->get();
         return response()->json($users);
     }
 
     public function approve($id)
     {
+        $this->authorizeAdmin();
+        
         $user = User::findOrFail($id);
         $user->is_active = true;
-        // Optionally assign role if needed, currently defaults to msc_user on register
         $user->save();
 
         return response()->json(['success' => true]);
@@ -37,19 +51,22 @@ class ApprovalsController extends Controller
 
     public function reject($id)
     {
+        $this->authorizeAdmin();
+        
         $user = User::findOrFail($id);
         $user->delete();
 
         return response()->json(['success' => true]);
     }
     
-    // Role management methods (taken from mock api logic)
-    public function updateRole(Request $request, $id) {
+    public function updateRole(Request $request, $id)
+    {
+        $this->authorizeAdmin();
+        
         $user = User::findOrFail($id);
         
-        // Prevent changing own role for safety if you are the only admin
         if ($user->id === Auth::id()) {
-             return response()->json(['success' => false, 'message' => 'Cannot change your own role.'], 403);
+            return response()->json(['success' => false, 'message' => 'Nie możesz zmienić własnej roli.'], 403);
         }
 
         $request->validate([

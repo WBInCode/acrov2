@@ -12,7 +12,7 @@ class HomeController extends Controller
      */
     public function index()
     {
-        // Get class types for the "Offer" section
+        // Get all class types (activity types like "Akrobatyka", "Balet")
         $classTypes = ClassType::all();
         
         return view('landing', compact('classTypes'));
