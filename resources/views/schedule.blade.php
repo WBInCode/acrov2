@@ -23,7 +23,7 @@
     </form>
     @endif
 
-    <div class="msc-sched-toolbar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+    <div class="msc-sched-toolbar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
         <div style="display:flex;align-items:center;gap:4px;">
             <button type="button" class="msc-btn-outline msc-nav-btn" data-nav="prev" aria-label="Poprzedni">
                 <span class="msc-nav-ico" aria-hidden="true">&lt;</span>
@@ -34,17 +34,15 @@
             </button>
         </div>
         
-        <span style="flex-grow:1;min-width:20px;"></span>
-        
         <!-- Filter by group -->
-        <div style="position:relative;width:180px;flex-shrink:0;">
+        <div style="position:relative;min-width:180px;max-width:220px;flex:1 1 auto;">
             <input type="text" id="msc-filter-group-search" placeholder="Filtruj grupę..." 
                    style="width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;padding:6px 8px;border-radius:4px;font-size:0.9rem;">
             <input type="hidden" id="msc-filter-group">
             <div id="msc-filter-search-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:#1a1a1a;border:1px solid #333;border-top:none;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;z-index:100;"></div>
         </div>
         
-        <div class="msc-mode-switch" role="group" aria-label="Tryb widoku" style="display:flex;flex-shrink:0;">
+        <div class="msc-mode-switch" role="group" aria-label="Tryb widoku" style="display:flex;flex-shrink:0;gap:0;">
             <button type="button" class="msc-btn-outline msc-mode-btn" data-mode="day">Dzień</button>
             <button type="button" class="msc-btn-outline msc-mode-btn msc-active"
                 data-mode="week">Tydzień</button>

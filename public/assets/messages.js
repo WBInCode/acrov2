@@ -92,17 +92,22 @@
   function showConfirmModal(message, onConfirm) {
     const modal = document.createElement('div');
     modal.className = 'msc-confirm-modal';
-    modal.innerHTML = `
-      <div class="msc-confirm-box">
-        <div class="msc-confirm-icon">🗑️</div>
-        <h3 class="msc-confirm-title">Potwierdź usunięcie</h3>
-        <p class="msc-confirm-message">${message}</p>
-        <div class="msc-confirm-actions">
-          <button type="button" class="msc-confirm-btn msc-confirm-btn-cancel" data-action="cancel">Anuluj</button>
-          <button type="button" class="msc-confirm-btn msc-confirm-btn-confirm" data-action="confirm">Usuń wiadomość</button>
-        </div>
+    
+    const box = document.createElement('div');
+    box.className = 'msc-confirm-box';
+    box.innerHTML = `
+      <div class="msc-confirm-icon">🗑️</div>
+      <h3 class="msc-confirm-title">Potwierdź usunięcie</h3>
+      <p class="msc-confirm-message"></p>
+      <div class="msc-confirm-actions">
+        <button type="button" class="msc-confirm-btn msc-confirm-btn-cancel" data-action="cancel">Anuluj</button>
+        <button type="button" class="msc-confirm-btn msc-confirm-btn-confirm" data-action="confirm">Usuń wiadomość</button>
       </div>
     `;
+    
+    // Safely set message content (prevents XSS)
+    box.querySelector('.msc-confirm-message').textContent = message;
+    modal.appendChild(box);
     
     document.body.appendChild(modal);
     

@@ -19,12 +19,14 @@
             <a href="{{ url('/class-types') }}" class="{{ request()->is('class-types') ? 'active' : '' }}">
                 <span class="ico">📚</span> <span>Grupy</span>
             </a>
+            @if(auth()->user()->role === 'msc_admin')
             <a href="{{ url('/payments') }}" class="{{ request()->is('payments') ? 'active' : '' }}">
                 <span class="ico">💳</span> <span>Płatności</span>
             </a>
             <a href="{{ url('/approvals') }}" class="{{ request()->is('approvals') ? 'active' : '' }}">
                 <span class="ico">🧾</span> <span>Rejestracje</span>
             </a>
+            @endif
             <a href="{{ url('/messages') }}" class="{{ request()->is('messages') ? 'active' : '' }}">
                 <span class="ico">✉️</span> <span>Wiadomości</span>
             </a>
@@ -69,12 +71,7 @@
             </a>
         @endif        
         <!-- Admin Only - Legal pages editing -->
-        @if(auth()->user()->role === 'msc_admin')
-            <div class="msc-nav-section">Administracja</div>
-            <a href="{{ url('/legal-edit') }}" class="{{ request()->is('legal-edit') ? 'active' : '' }}">
-                <span class="ico">📄</span> <span>Regulamin / Polityka</span>
-            </a>
-        @endif        
+        <!-- Admin Only - Legal pages editing REMOVED -->        
         <!-- Legal Links -->
         <div class="msc-nav-section" style="margin-top: auto; padding-top: 20px;">Informacje</div>
         <a href="{{ url('/regulamin') }}" style="font-size: 0.85rem; opacity: 0.8;">

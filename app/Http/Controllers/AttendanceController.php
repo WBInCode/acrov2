@@ -240,16 +240,33 @@ class AttendanceController extends Controller
         
         $history = [];
         
+        // Pobierz trenerów grupy (fallback)
+        $groupCoaches = DB::table('group_coaches')
+            ->join('users', 'group_coaches.user_id', '=', 'users.id')
+            ->where('group_coaches.group_id', $groupId)
+            ->get()
+            ->map(function($u) {
+                 return trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? ''));
+            })
+            ->filter()
+            ->implode(', ');
+
         foreach ($sessions as $session) {
             $attendance = Attendance::where('training_session_id', $session->id)
                 ->where('user_id', $userId)
                 ->first();
             
+            $coachName = $session->coach ? $session->coach->full_name : null;
+            // Fallback: jeśli trener to Admin (id 1) lub brak trenera, pokaż trenerów grupy
+            if ((!$session->coach_id || $session->coach_id == 1) && !empty($groupCoaches)) {
+                $coachName = $groupCoaches;
+            }
+
             $history[] = [
                 'session_id' => $session->id,
                 'date' => $session->start_time->format('Y-m-d'),
                 'time' => $session->start_time->format('H:i') . ' - ' . $session->end_time->format('H:i'),
-                'coach_name' => $session->coach ? $session->coach->full_name : null,
+                'coach_name' => $coachName,
                 'coach_id' => $session->coach_id,
                 'status' => $attendance ? $attendance->status : 'unknown',
             ];

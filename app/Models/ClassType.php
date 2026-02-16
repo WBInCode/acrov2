@@ -11,6 +11,7 @@ class ClassType extends Model
         'name',
         'description',
         'icon',
+        'color',
     ];
 
     /**

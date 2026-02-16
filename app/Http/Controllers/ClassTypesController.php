@@ -23,14 +23,14 @@ class ClassTypesController extends Controller
     public function store(Request $request)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator()) {
+        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
         $validated = $request->validate([
             'name' => 'required|string|max:160|unique:class_types',
             'description' => 'nullable|string|max:1000',
-            'icon' => 'nullable|string|max:255',
+            'color' => 'nullable|string|max:20',
         ]);
         
         $classType = ClassType::create($validated);
@@ -44,7 +44,7 @@ class ClassTypesController extends Controller
     public function update(Request $request, $id)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator()) {
+        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -53,7 +53,7 @@ class ClassTypesController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|string|max:160',
             'description' => 'sometimes|nullable|string|max:1000',
-            'icon' => 'sometimes|nullable|string|max:255',
+            'color' => 'sometimes|nullable|string|max:20',
         ]);
         
         $classType->update($validated);

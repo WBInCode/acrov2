@@ -158,7 +158,7 @@
                     </div>
                     <div class="msc-field">
                         <label for="msc-reset-email">E-mail</label>
-                        <input id="msc-reset-email" type="email" required placeholder="name@example.com"
+                        <input id="msc-reset-email" type="email" required placeholder="imie@przyklad.pl"
                             autocomplete="email">
                     </div>
                     <div class="msc-actions">
@@ -178,7 +178,7 @@
                 <span style="margin: 0 8px;">|</span> 
                 <a href="/polityka-prywatnosci" target="_blank" style="color: #f59e0b; text-decoration: none;">Polityka Prywatności</a>
             </p>
-            <p style="margin: 10px 0 0; color: #555; font-size: 0.8rem;">© 2026 MenageSC - System zarządzania klubem sportowym</p>
+            <p style="margin: 10px 0 0; color: #555; font-size: 0.8rem;">© 2026 MenageSC - System zarządzania klubem sportowym | <a href="https://wb-incode.pl" target="_blank" style="color: #f59e0b; text-decoration: none;">Designed by Wb-incode</a></p>
         </footer>
     </div>
 </div>

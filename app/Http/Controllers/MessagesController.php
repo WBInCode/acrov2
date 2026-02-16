@@ -130,15 +130,13 @@ class MessagesController extends Controller
             // 1. Trenerzy z ich grup (przez enrollments i training_sessions)
             // 2. 1 główny administrator
             
-            // Pobierz ID trenerów z sesji grup, do których należy użytkownik
+            // Pobierz ID trenerów z grup, do których należy użytkownik
             $coachIds = \DB::table('enrollments')
-                ->join('training_sessions', 'enrollments.group_id', '=', 'training_sessions.group_id')
+                ->join('group_coaches', 'enrollments.group_id', '=', 'group_coaches.group_id')
                 ->where('enrollments.user_id', $user->id)
                 ->where('enrollments.is_active', true)
-                ->whereNotNull('training_sessions.coach_id')
                 ->distinct()
-                ->pluck('training_sessions.coach_id')
-                ->filter()
+                ->pluck('group_coaches.user_id')
                 ->unique()
                 ->toArray();
             
@@ -168,7 +166,7 @@ class MessagesController extends Controller
             $roleLabel = match($u->role) {
                 'admin', 'msc_admin' => 'Administrator',
                 'coach' => 'Trener',
-                'moderator', 'msc_moderator' => 'Moderator',
+                'moderator', 'msc_moderator' => 'Trener',
                 default => 'Uczestnik',
             };
             

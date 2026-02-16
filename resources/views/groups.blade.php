@@ -237,7 +237,7 @@
     border-radius: 4px;
     border: 1px solid #555;
 }
-.msc-ct-name { font-weight: 600; color: var(--msc-gold); font-size: 1rem; }
+.msc-ct-name { font-weight: 600; color: var(--msc-gold); font-size: 1rem; word-break: break-word; }
 .msc-ct-code {
     background: #2a2a2a;
     padding: 3px 8px;
@@ -245,6 +245,7 @@
     font-size: 0.85rem;
     color: #aaa;
     font-family: 'Courier New', monospace;
+    white-space: nowrap;
 }
 .msc-ct-type {
     background: #2a2a2a;
@@ -252,17 +253,21 @@
     border-radius: 4px;
     font-size: 0.85rem;
     color: #888;
+    white-space: nowrap;
 }
 .msc-ct-cap {
     margin-left: auto;
     font-size: 0.85rem;
     color: #888;
+    white-space: nowrap;
 }
 .msc-ct-description {
     color: #aaa;
     font-size: 0.9rem;
     margin-bottom: 10px;
     line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 .msc-ct-details {
     display: flex;
@@ -344,7 +349,8 @@
 <script>
 window.MSC_CLASS_TYPES = {
     root: '{{ url("/api") }}',
-    nonce: '{{ csrf_token() }}'
+    nonce: '{{ csrf_token() }}',
+    canDelete: {{ auth()->user()->isModerator() ? 'true' : 'false' }}
 };
 </script>
 <script src="{{ asset('assets/groups.js') }}"></script>

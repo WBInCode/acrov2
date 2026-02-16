@@ -93,6 +93,13 @@
     if(coachesEl) loadCoaches(r.id, coachesEl);
     if(membersEl) loadMembers(r.id, membersEl);
     
+    // Permission check
+    if (C.canDelete === false) {
+        const delBtn = node.querySelector('[data-act="delete"]');
+        if(delBtn) delBtn.display = 'none'; // Or remove(), but keeping simple
+        if(delBtn) delBtn.remove();
+    }
+
     return node;
   }
 

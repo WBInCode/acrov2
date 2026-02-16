@@ -17,6 +17,11 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:3,1');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Password Reset Routes
+Route::post('/password/forgot', [App\Http\Controllers\ForgotPasswordController::class, 'sendResetLinkEmail']);
+Route::post('/password/validate', [App\Http\Controllers\ForgotPasswordController::class, 'validateToken']);
+Route::post('/password/complete', [App\Http\Controllers\ForgotPasswordController::class, 'reset']);
+
 Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

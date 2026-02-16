@@ -1025,7 +1025,7 @@
         <div class="msc-foot-bottom">
             <div>&copy; {{ date('Y') }} Acro Clinic. Wszelkie prawa zastrzeżone.</div>
             <div>
-                Designed by <a href="#">WB-Incode</a>
+                Designed by <a href="https://wb-incode.pl" target="_blank" style="color: #D4AF37; font-weight: 600; text-decoration: none;">WB-Incode</a>
             </div>
         </div>
     </div>

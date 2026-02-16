@@ -27,6 +27,8 @@
         @yield('content')
     </div>
     
+    @include('components.cookie-consent')
+    
     <script>
         // Optional refined interactions can go here
     </script>
