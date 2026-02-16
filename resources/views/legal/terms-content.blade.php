@@ -1,5 +1,5 @@
 <h2>1. Postanowienia ogólne</h2>
-<p>Niniejszy Regulamin określa zasady korzystania z systemu MenageSC, prawa i obowiązki Użytkowników oraz Administratora.</p>
+<p>Niniejszy Regulamin określa zasady korzystania z systemu Acroclinic, prawa i obowiązki Użytkowników oraz Administratora.</p>
 <ol>
     <li>Akceptacja Regulaminu jest warunkiem korzystania z serwisu.</li>
     <li>System służy zarządzaniu uczestnictwem w zajęciach sportowych, komunikacji i rozliczeniom.</li>
@@ -8,7 +8,7 @@
 
 <h2>2. Definicje</h2>
 <ol>
-    <li><strong>Serwis</strong> – system informatyczny MenageSC dostępny pod adresem określonym przez Administratora.</li>
+    <li><strong>Serwis</strong> – system informatyczny Acroclinic dostępny pod adresem określonym przez Administratora.</li>
     <li><strong>Użytkownik</strong> – osoba posiadająca konto w Serwisie (uczestnik, trener, administrator).</li>
     <li><strong>Administrator</strong> – podmiot zarządzający Serwisem (Fundacja lub podmiot upoważniony).</li>
     <li><strong>Konto</strong> – zbiór danych i uprawnień przypisanych do Użytkownika w systemie.</li>

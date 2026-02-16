@@ -23,7 +23,7 @@ class MessagesController extends Controller
                 ->where('messages.sender_id', $userId)
                 ->select(
                     'messages.*',
-                    DB::raw("users.first_name || ' ' || users.last_name as recipient_name")
+                    DB::raw("COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '') as recipient_name")
                 )
                 ->orderBy('messages.created_at', 'desc')
                 ->limit(50)
@@ -73,8 +73,14 @@ class MessagesController extends Controller
      */
     public function broadcast(Request $request)
     {
+        // Tylko admin/moderator może wysyłać broadcast
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
         $validated = $request->validate([
             'recipient_ids' => 'required|array',
+            'recipient_ids.*' => 'exists:users,id',
             'subject' => 'nullable|string|max:255',
             'body' => 'required|string',
         ]);

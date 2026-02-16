@@ -76,6 +76,11 @@ class AttendanceController extends Controller
      */
     public function setAttendance(Request $request)
     {
+        // Tylko admin/moderator może zapisywać obecności
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
         $validated = $request->validate([
             'session_id' => 'required|exists:training_sessions,id',
             'athlete_id' => 'required|exists:users,id',
@@ -115,6 +120,11 @@ class AttendanceController extends Controller
      */
     public function saveAttendance(Request $request, $sessionId)
     {
+        // Tylko admin/moderator może zapisywać obecności
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
             'status' => 'required|in:present,absent,excused,none',
@@ -155,6 +165,28 @@ class AttendanceController extends Controller
             ->with('group.classType')
             ->get();
         
+        $groupIds = $enrollments->pluck('group.id')->filter()->unique()->values();
+        
+        // Batch: policz sesje per grupa
+        $sessionCounts = TrainingSession::whereIn('group_id', $groupIds)
+            ->where('start_time', '<', now())
+            ->where('status', '!=', 'cancelled')
+            ->selectRaw('group_id, COUNT(*) as cnt')
+            ->groupBy('group_id')
+            ->pluck('cnt', 'group_id');
+        
+        // Batch: pobierz wszystkie obecności użytkownika
+        $allAttendances = Attendance::where('user_id', $userId)
+            ->whereHas('trainingSession', function($q) use ($groupIds) {
+                $q->whereIn('group_id', $groupIds)
+                  ->where('start_time', '<', now())
+                  ->where('status', '!=', 'cancelled');
+            })
+            ->join('training_sessions', 'attendances.training_session_id', '=', 'training_sessions.id')
+            ->select('attendances.status', 'training_sessions.group_id')
+            ->get()
+            ->groupBy('group_id');
+        
         $stats = [];
         $overallPresent = 0;
         $overallTotal = 0;
@@ -163,24 +195,12 @@ class AttendanceController extends Controller
             $group = $enrollment->group;
             if (!$group) continue;
             
-            // Pobierz wszystkie przeszłe sesje tej grupy
-            $sessions = TrainingSession::where('group_id', $group->id)
-                ->where('start_time', '<', now())
-                ->where('status', '!=', 'cancelled')
-                ->count();
+            $sessions = $sessionCounts[$group->id] ?? 0;
+            $groupAttendances = $allAttendances[$group->id] ?? collect();
             
-            // Pobierz obecności użytkownika
-            $attendances = Attendance::where('user_id', $userId)
-                ->whereHas('trainingSession', function($q) use ($group) {
-                    $q->where('group_id', $group->id)
-                      ->where('start_time', '<', now())
-                      ->where('status', '!=', 'cancelled');
-                })
-                ->get();
-            
-            $present = $attendances->where('status', 'present')->count();
-            $absent = $attendances->where('status', 'absent')->count();
-            $excused = $attendances->where('status', 'excused')->count();
+            $present = $groupAttendances->where('status', 'present')->count();
+            $absent = $groupAttendances->where('status', 'absent')->count();
+            $excused = $groupAttendances->where('status', 'excused')->count();
             
             $percentage = $sessions > 0 ? round(($present / $sessions) * 100) : 0;
             
@@ -251,10 +271,13 @@ class AttendanceController extends Controller
             ->filter()
             ->implode(', ');
 
+        // Batch: pobierz obecności użytkownika dla wszystkich sesji
+        $attendanceMap = Attendance::where('user_id', $userId)
+            ->whereIn('training_session_id', $sessions->pluck('id'))
+            ->pluck('status', 'training_session_id');
+
         foreach ($sessions as $session) {
-            $attendance = Attendance::where('training_session_id', $session->id)
-                ->where('user_id', $userId)
-                ->first();
+            $attendanceStatus = $attendanceMap[$session->id] ?? 'unknown';
             
             $coachName = $session->coach ? $session->coach->full_name : null;
             // Fallback: jeśli trener to Admin (id 1) lub brak trenera, pokaż trenerów grupy
@@ -268,7 +291,7 @@ class AttendanceController extends Controller
                 'time' => $session->start_time->format('H:i') . ' - ' . $session->end_time->format('H:i'),
                 'coach_name' => $coachName,
                 'coach_id' => $session->coach_id,
-                'status' => $attendance ? $attendance->status : 'unknown',
+                'status' => $attendanceStatus,
             ];
         }
         

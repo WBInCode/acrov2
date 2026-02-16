@@ -43,7 +43,6 @@ class GroupsController extends Controller
         }
         
         $validated = $request->validate([
-            'code' => 'required|string|max:40|unique:groups',
             'name' => 'required|string|max:160',
             'color' => 'nullable|string|max:20',
             'capacity' => 'nullable|integer|min:1|max:60',
@@ -53,6 +52,8 @@ class GroupsController extends Controller
         
         $validated['color'] = $validated['color'] ?? '#f59e0b';
         $validated['capacity'] = $validated['capacity'] ?? 15;
+        // Auto-generate code from name
+        $validated['code'] = strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $validated['name']), 0, 10)) . '-' . time() % 10000;
         
         $group = Group::create($validated);
         
@@ -72,7 +73,6 @@ class GroupsController extends Controller
         $group = Group::findOrFail($id);
         
         $validated = $request->validate([
-            'code' => 'sometimes|string|max:40',
             'name' => 'sometimes|string|max:160',
             'color' => 'sometimes|string|max:20',
             'capacity' => 'sometimes|integer|min:1|max:60',

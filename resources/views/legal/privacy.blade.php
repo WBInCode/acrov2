@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Polityka Prywatności - {{ config('app.name', 'MenageSC') }}</title>
+    <title>Polityka Prywatności - {{ config('app.name', 'Acroclinic') }}</title>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -193,7 +193,7 @@
             </div>
 
             <h2>Cel dokumentu</h2>
-            <p>Niniejsza Polityka Prywatności wyjaśnia zasady przetwarzania danych osobowych w systemie MenageSC zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO/GDPR).</p>
+            <p>Niniejsza Polityka Prywatności wyjaśnia zasady przetwarzania danych osobowych w systemie Acroclinic zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO/GDPR).</p>
 
             <h2>Jakie dane przetwarzamy</h2>
             <ol>
@@ -447,7 +447,7 @@
 
         <footer class="msc-legal-footer">
             <p>Ostatnia aktualizacja: 5 lutego 2026</p>
-            <p>© 2026 MenageSC - System zarządzania klubem sportowym</p>
+            <p>© 2026 Acroclinic - System zarządzania klubem sportowym</p>
             <p><a href="/regulamin" style="color: #f59e0b; text-decoration: none;">Regulamin</a> | <a href="/polityka-prywatnosci" style="color: #f59e0b; text-decoration: none;">Polityka Prywatności</a></p>
         </footer>
     </div>

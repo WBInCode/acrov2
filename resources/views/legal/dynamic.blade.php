@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title }} - {{ config('app.name', 'MenageSC') }}</title>
+    <title>{{ $title }} - {{ config('app.name', 'Acroclinic') }}</title>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -140,7 +140,7 @@
             <h1 class="msc-legal-title">{{ $pageType === 'terms' ? '📜' : '🔒' }} {{ $title }}</h1>
             <p class="msc-legal-subtitle">
                 @if($pageType === 'terms')
-                    Zasady korzystania z systemu MenageSC
+                    Zasady korzystania z systemu Acroclinic
                 @else
                     Informacje o przetwarzaniu danych osobowych
                 @endif
@@ -152,7 +152,7 @@
         </div>
 
         <footer class="msc-legal-footer">
-            <p>© {{ date('Y') }} MenageSC - System zarządzania klubem sportowym</p>
+            <p>© {{ date('Y') }} Acroclinic - System zarządzania klubem sportowym</p>
         </footer>
     </div>
 

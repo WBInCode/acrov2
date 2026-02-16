@@ -8,7 +8,7 @@
 </ul>
 
 <h2>Cel dokumentu</h2>
-<p>Niniejsza Polityka Prywatności wyjaśnia zasady przetwarzania danych osobowych w systemie MenageSC zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO/GDPR).</p>
+<p>Niniejsza Polityka Prywatności wyjaśnia zasady przetwarzania danych osobowych w systemie Acroclinic zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO/GDPR).</p>
 
 <h2>Jakie dane przetwarzamy</h2>
 <ol>

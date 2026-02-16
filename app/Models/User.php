@@ -47,9 +47,9 @@ class User extends Authenticatable
         return $this->hasMany(Attendance::class);
     }
 
-    public function payments()
+    public function paymentConfirmations()
     {
-        return $this->hasMany(Payment::class);
+        return $this->hasMany(PaymentConfirmation::class);
     }
     
     public function messagesSent()
@@ -73,9 +73,9 @@ class User extends Authenticatable
     /**
      * Grupy do których user jest zapisany
      */
-    public function classTypes()
+    public function groups()
     {
-        return $this->belongsToMany(ClassType::class, 'enrollments')
+        return $this->belongsToMany(Group::class, 'enrollments')
                     ->withPivot('enrolled_at', 'valid_until', 'is_active')
                     ->withTimestamps();
     }

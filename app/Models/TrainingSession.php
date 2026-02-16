@@ -73,10 +73,10 @@ class TrainingSession extends Model
         return $this->hasManyThrough(
             User::class,
             Enrollment::class,
-            'class_type_id', // FK w enrollments
-            'id',            // FK w users
-            'class_type_id', // LK w training_sessions
-            'user_id'        // LK w enrollments
+            'group_id',    // FK w enrollments
+            'id',          // FK w users
+            'group_id',    // LK w training_sessions
+            'user_id'      // LK w enrollments
         );
     }
 
