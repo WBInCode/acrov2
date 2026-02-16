@@ -1,1264 +1,830 @@
 @extends('layouts.landing')
 
-@section('title', 'Acro Clinic - Szkoła Mistrzów')
+@section('title', 'AcroClinic - Organizacja akrobatyczna')
 
 @section('content')
-<!-- Complete Landing CSS - Self-contained, no external dependencies -->
 <style>
-    /* ========== ROOT VARIABLES ========== */
-    .msc-landing {
-        --gold: #D4AF37;
-        --gold-light: #F5D76E;
-        --gold-dark: #B8962E;
-        --gold-glow: rgba(212, 175, 55, 0.3);
-        --black: #000;
-        --surface: #0a0a0a;
-        --white: #fff;
-        --gray-100: #eee;
-        --gray-300: #aaa;
-        --gray-500: #777;
-        --gray-700: #444;
-    }
-    
-    /* ========== BASE RESET ========== */
-    .msc-landing,
-    .msc-landing * {
-        box-sizing: border-box;
-    }
-    
-    .msc-landing {
-        background: transparent;
-        color: var(--gray-100);
-        font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-        line-height: 1.6;
-    }
-    
-    /* Body styles for landing */
-    .msc-landing-body {
-        background: linear-gradient(to bottom, 
-            #000 0%, 
-            #0a0a0a 30%, 
-            #050505 60%, 
-            #020202 85%, 
-            #000 100%
-        );
-        background-attachment: fixed;
-        margin: 0;
-        padding: 0;
-        min-height: 100vh;
-    }
-    
-    /* ========== TYPOGRAPHY ========== */
-    .msc-landing h1, .msc-landing h2, .msc-landing h3,
-    .msc-landing h4, .msc-landing h5, .msc-landing h6 {
-        font-family: 'Roboto', sans-serif;
-        font-weight: 600;
-        color: var(--white);
-        margin: 0;
-        line-height: 1.2;
-    }
-    
-    .msc-landing p {
-        margin: 0;
-        color: var(--gray-300);
-    }
-    
-    .msc-landing a {
-        text-decoration: none;
-        transition: all 0.3s ease;
-    }
+/* ========== ROOT VARIABLES ========== */
+:root {
+    --gold: #D4AF37;
+    --gold-light: #F5D76E;
+    --gold-dark: #B8962E;
+    --gold-glow: rgba(212, 175, 55, 0.3);
+    --black: #000;
+    --surface: #0a0a0a;
+    --white: #fff;
+    --gray-100: #eee;
+    --gray-300: #aaa;
+    --gray-500: #777;
+    --gray-700: #444;
+}
 
-    /* ========== NAVIGATION ========== */
-    .msc-l-nav {
-        position: fixed;
-        top: 0;
+/* ========== BASE ========== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { 
+    background: linear-gradient(to bottom, #000 0%, #0a0a0a 30%, #050505 60%, #020202 85%, #000 100%);
+    background-attachment: fixed;
+    color: var(--gray-100);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* ========== HEADER ========== */
+.ac-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.95);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+    backdrop-filter: blur(10px);
+}
+
+.ac-header-container {
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ac-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.ac-logo img {
+    height: 48px;
+    width: auto;
+}
+
+.ac-logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.ac-logo-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+}
+
+.ac-logo-tagline {
+    font-size: 11px;
+    color: var(--gray-500);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.ac-nav {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+}
+
+.ac-nav a {
+    color: var(--gray-300);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+}
+
+.ac-nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 0.3s;
+}
+
+.ac-nav a:hover {
+    color: var(--gold);
+}
+
+.ac-nav a:hover::after {
+    width: 100%;
+}
+
+/* Burger menu for mobile */
+.ac-burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.ac-burger span {
+    width: 26px;
+    height: 2px;
+    background: var(--gold);
+    transition: all 0.3s;
+}
+
+@media (max-width: 768px) {
+    .ac-nav {
+        display: none;
+        position: absolute;
+        top: 80px;
         left: 0;
         width: 100%;
-        height: 80px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        background: rgba(0, 0, 0, 0.95);
+        background: rgba(0, 0, 0, 0.98);
+        flex-direction: column;
+        padding: 24px;
         border-bottom: 1px solid rgba(212, 175, 55, 0.15);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
     }
     
-    .msc-nav-container {
-        width: 100%;
-        max-width: 1200px;
-        padding: 0 24px;
+    .ac-nav.active {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
     }
     
-    .msc-l-brand {
+    .ac-burger {
         display: flex;
-        align-items: center;
-        gap: 12px;
     }
-    
-    .msc-l-brand-logo {
-        height: 50px;
-        width: auto;
-        filter: drop-shadow(0 0 8px var(--gold-glow));
-    }
-    
-    .msc-l-brand-name {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: #D4AF37;
-        letter-spacing: 1px;
-        text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
-    }
-    
-    .msc-l-links {
-        display: flex;
-        gap: 40px;
-        align-items: center;
-    }
-    
-    .msc-l-link {
-        position: relative;
-        color: #bbb;
-        font-weight: 500;
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-    
-    .msc-l-link:hover {
-        color: var(--gold);
-    }
-    
-    .msc-l-link::after {
-        content: '';
-        position: absolute;
-        bottom: -5px;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background: var(--gold);
-        transition: width 0.3s;
-    }
-    
-    .msc-l-link:hover::after {
-        width: 100%;
-    }
-    
-    .msc-nav-sep {
-        width: 1px;
-        height: 24px;
-        background: rgba(212, 175, 55, 0.3);
-        margin: 0 10px;
-    }
+}
 
-    /* ========== BUTTONS - CRITICAL FIX ========== */
-    .msc-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        cursor: pointer;
-        font-family: 'Roboto', sans-serif;
-        border: none;
-        transition: all 0.3s ease;
-    }
-    
-    /* Primary Button - Gold BG, Black Text */
-    .msc-btn-primary {
-        background: #D4AF37 !important;
-        color: #000 !important;
-        box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35);
-        border: 2px solid #D4AF37 !important;
-    }
-    
-    .msc-btn-primary:hover {
-        background: #E5C348 !important;
-        transform: translateY(-3px);
-        box-shadow: 0 8px 30px rgba(212, 175, 55, 0.5);
-        color: #000 !important;
-    }
-    
-    /* Outline Button - Gold Border, Gold Text */
-    .msc-btn-outline {
-        background: transparent !important;
-        color: #D4AF37 !important;
-        border: 2px solid #D4AF37 !important;
-    }
-    
-    .msc-btn-outline:hover {
-        background: #D4AF37 !important;
-        color: #000 !important;
-        box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
-    }
+/* ========== HERO SECTION ========== */
+#top {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+}
 
-    /* ========== HERO SECTION ========== */
-    .msc-hero-wrap {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        position: relative;
-        padding: 120px 24px 80px;
-        background: transparent;
-        overflow: hidden;
-    }
-    
-    .msc-hero-content {
-        max-width: 900px;
-        position: relative;
-        z-index: 2;
-        animation: heroFadeIn 1s ease-out;
-    }
-    
-    @keyframes heroFadeIn {
-        from { opacity: 0; transform: translateY(30px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .msc-hero-logo {
-        max-width: 400px;
-        width: 80%;
-        height: auto;
-        margin-bottom: 30px;
-        filter: drop-shadow(0 0 30px var(--gold-glow));
-        animation: logoPulse 3s ease-in-out infinite;
-    }
-    
-    @keyframes logoPulse {
-        0%, 100% { filter: drop-shadow(0 0 30px var(--gold-glow)); }
-        50% { filter: drop-shadow(0 0 50px rgba(212, 175, 55, 0.6)); }
-    }
-    
-    .msc-hero-tagline {
-        font-size: 1.1rem;
-        color: #D4AF37;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 4px;
-        margin-bottom: 20px;
-    }
-    
-    .msc-hero-desc {
-        font-size: clamp(1rem, 1.5vw, 1.2rem);
-        color: #aaa;
-        max-width: 600px;
-        margin: 0 auto 50px;
-        line-height: 1.8;
-    }
-    
-    .msc-hero-buttons {
-        display: flex;
-        gap: 20px;
-        justify-content: center;
-        flex-wrap: wrap;
-        margin-top: 30px;
-    }
-    
-    .msc-hero-btn {
-        height: 56px;
-        min-width: 220px;
-        padding: 0 40px;
-        font-size: 0.9rem;
-        border-radius: 50px;
-        box-sizing: border-box;
-    }
-    
-    .msc-nav-btn {
-        height: 42px;
-        padding: 0 28px;
-        font-size: 0.75rem;
-        border-radius: 8px;
-    }
+.ac-hero-logo {
+    width: 200px;
+    height: 200px;
+    margin-bottom: 40px;
+    filter: drop-shadow(0 0 30px var(--gold-glow));
+}
 
-    /* ========== STATS SECTION - FIXED ========== */
-    .msc-stats-wrap {
-        position: relative;
-        z-index: 5;
-        margin-top: -80px;
-        padding: 0 24px;
-    }
-    
-    .msc-stats {
-        max-width: 1100px;
-        margin: 0 auto;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-around;
-        background: rgba(10, 10, 10, 0.95) !important;
-        border: 1px solid rgba(212, 175, 55, 0.2);
-        border-radius: 20px;
-        box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.8),
-                    0 0 30px rgba(212, 175, 55, 0.05);
-        padding: 50px 30px;
-        gap: 30px;
-        backdrop-filter: blur(10px);
-    }
-    
-    .msc-stat-item {
-        text-align: center;
-        min-width: 150px;
-    }
-    
-    /* FIXED: Using actual colors instead of gradient clip */
-    .msc-stat-val {
-        font-size: 3.5rem;
-        font-weight: 700;
-        color: #D4AF37;
-        margin-bottom: 8px;
-        text-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
-        line-height: 1;
-    }
-    
-    .msc-stat-label {
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        color: #888;
-        font-weight: 500;
-    }
+.ac-hero h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
 
-    /* ========== SECTIONS ========== */
-    .msc-sec {
-        padding: 120px 5%;
-        max-width: 1200px;
-        margin: 0 auto;
-        position: relative;
-        z-index: 2;
-    }
-    
-    .msc-sec-head {
-        text-align: center;
-        margin-bottom: 70px;
-        max-width: 700px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-    
-    .msc-sec-title {
-        font-size: 2.8rem;
-        font-weight: 700;
-        margin: 0 0 20px;
-        color: #fff;
-        letter-spacing: -0.5px;
-    }
-    
-    .msc-sec-sub {
-        color: #999;
-        font-size: 1.1rem;
-        line-height: 1.7;
-    }
-    
-    .msc-l-gold {
-        color: #D4AF37;
-        text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
-    }
+.ac-hero-subtitle {
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--gray-300);
+    margin-bottom: 40px;
+    max-width: 700px;
+}
 
-    /* ========== FEATURES ========== */
-    .msc-feat-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 30px;
-    }
-    
-    .msc-feat-card {
-        padding: 45px 35px;
-        border-radius: 24px;
-        background: linear-gradient(145deg, #0f0f0f 0%, #080808 100%);
-        border: 1px solid rgba(212, 175, 55, 0.1);
-        transition: all 0.4s ease;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .msc-feat-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%);
-        opacity: 0;
-        transition: opacity 0.4s;
-    }
-    
-    .msc-feat-card:hover::before {
-        opacity: 1;
-    }
-    
-    .msc-feat-card:hover {
-        border-color: rgba(212, 175, 55, 0.3);
-        transform: translateY(-8px);
-        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5),
-                    0 0 20px rgba(212, 175, 55, 0.1);
-    }
-    
-    .msc-feat-icon {
-        font-size: 2.5rem;
-        margin-bottom: 25px;
-        display: inline-block;
-    }
-    
-    .msc-feat-title {
-        font-size: 1.4rem;
-        color: #fff;
-        margin-bottom: 15px;
-        font-weight: 600;
-    }
-    
-    .msc-feat-txt {
-        color: #888;
-        font-size: 0.95rem;
-        line-height: 1.7;
-    }
+.ac-cta-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
 
-    /* ========== CLASSES GRID ========== */
-    .msc-classes-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 30px;
+.ac-btn {
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: none;
+    display: inline-block;
+}
+
+.ac-btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--black);
+    box-shadow: 0 4px 20px var(--gold-glow);
+}
+
+.ac-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(212, 175, 55, 0.5);
+}
+
+.ac-btn-outline {
+    background: transparent;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+}
+
+.ac-btn-outline:hover {
+    background: var(--gold);
+    color: var(--black);
+    transform: translateY(-2px);
+}
+
+/* ========== SECTION COMMON ========== */
+.ac-section {
+    max-width: 1200px;
+    margin: 80px auto;
+    padding: 0 24px;
+}
+
+.ac-section-title {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 48px;
+    position: relative;
+    display: inline-block;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.ac-section-title::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+}
+
+/* ========== O NAS ========== */
+.ac-about-card {
+    background: rgba(212, 175, 55, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 16px;
+    padding: 48px;
+    text-align: center;
+}
+
+.ac-about-lead {
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--gray-100);
+    margin-bottom: 32px;
+    font-style: italic;
+}
+
+.ac-checklist {
+    text-align: left;
+    max-width: 800px;
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+}
+
+.ac-checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    transition: background 0.3s;
+}
+
+.ac-checklist-item:hover {
+    background: rgba(212, 175, 55, 0.05);
+}
+
+.ac-check-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--black);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.ac-checklist-text strong {
+    color: var(--gold-light);
+    display: block;
+    margin-bottom: 4px;
+}
+
+/* ========== PROGRAMY ========== */
+.ac-programs-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.ac-programs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.ac-program-card {
+    background: linear-gradient(135deg, rgba(10, 10, 10, 0.8), rgba(20, 20, 20, 0.6));
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+    padding: 32px;
+    min-height: 160px;
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.ac-program-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: 0 8px 30px rgba(212, 175, 55, 0.2);
+}
+
+.ac-program-card h3 {
+    font-size: 20px;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+}
+
+.ac-program-card p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--gray-300);
+}
+
+/* ========== SKLEP ========== */
+.ac-shop {
+    text-align: center;
+}
+
+.ac-shop-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 32px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(245, 215, 110, 0.05));
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.ac-shop-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
+}
+
+.ac-shop-link:hover::before {
+    left: 100%;
+}
+
+.ac-shop-link:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 40px var(--gold-glow);
+    border-color: var(--gold-light);
+}
+
+.ac-shop-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.ac-shop-text {
+    text-align: left;
+}
+
+.ac-shop-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold-light);
+    display: block;
+}
+
+.ac-shop-subtitle {
+    font-size: 14px;
+    color: var(--gray-400);
+}
+
+.ac-shop-arrow {
+    font-size: 28px;
+    color: var(--gold);
+    transition: transform 0.3s;
+}
+
+.ac-shop-link:hover .ac-shop-arrow {
+    transform: translateX(4px);
+}
+
+/* ========== PARTNERZY ========== */
+.ac-partners {
+    text-align: center;
+}
+
+.ac-partner-logo {
+    display: inline-block;
+    padding: 32px;
+    border: 2px dashed var(--gold);
+    border-radius: 12px;
+    transition: all 0.3s;
+}
+
+.ac-partner-logo:hover {
+    transform: translateY(-4px);
+    border-style: solid;
+    box-shadow: 0 8px 30px var(--gold-glow);
+}
+
+.ac-partner-logo img {
+    max-height: 56px;
+    width: auto;
+    display: block;
+}
+
+/* ========== FOOTER ========== */
+.ac-footer {
+    border-top: 1px solid rgba(212, 175, 55, 0.15);
+    background: linear-gradient(to bottom, transparent, rgba(212, 175, 55, 0.03));
+    padding: 40px 24px;
+    margin-top: 120px;
+}
+
+.ac-footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.ac-footer-copy {
+    color: var(--gray-500);
+    font-size: 14px;
+}
+
+.ac-footer-copy .gold {
+    color: var(--gold);
+    font-weight: 600;
+}
+
+.ac-footer-nav {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.ac-footer-nav a {
+    color: var(--gray-400);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s;
+}
+
+.ac-footer-nav a:hover {
+    color: var(--gold);
+}
+
+.ac-footer-nav span {
+    color: var(--gray-700);
+}
+
+.ac-footer-social {
+    display: flex;
+    gap: 12px;
+}
+
+.ac-social-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--gold);
+    transition: all 0.3s;
+    font-size: 20px;
+}
+
+.ac-social-btn:hover {
+    background: var(--gold);
+    color: var(--black);
+    transform: translateY(-2px) rotate(5deg);
+}
+
+/* ========== SCROLL TO TOP ========== */
+.ac-scroll-top {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold), var(--gold-dark));
+    border: none;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--black);
+    font-size: 24px;
+    font-weight: 700;
+    box-shadow: 0 4px 20px var(--gold-glow);
+    transition: all 0.3s;
+    z-index: 999;
+}
+
+.ac-scroll-top.visible {
+    display: flex;
+}
+
+.ac-scroll-top:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(212, 175, 55, 0.5);
+}
+
+.ac-scroll-top:focus {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 2px;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .ac-hero-logo {
+        width: 140px;
+        height: 140px;
     }
     
-    .msc-class-card {
-        border-radius: 24px;
-        padding: 45px;
-        background: linear-gradient(145deg, #0f0f0f 0%, #050505 100%);
-        border: 1px solid rgba(212, 175, 55, 0.1);
-        display: flex;
+    .ac-about-card {
+        padding: 32px 24px;
+    }
+    
+    .ac-programs-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .ac-shop-link {
         flex-direction: column;
-        min-height: 550px;
-        transition: all 0.4s ease;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .msc-class-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 4px;
-        background: linear-gradient(90deg, var(--card-color, #D4AF37), transparent);
-    }
-    
-    .msc-class-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.6),
-                    0 0 30px rgba(212, 175, 55, 0.1);
-        border-color: rgba(212, 175, 55, 0.25);
-    }
-    
-    .msc-class-name {
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 8px;
-        letter-spacing: -0.5px;
-    }
-    
-    .msc-class-code {
-        font-size: 0.7rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        padding: 5px 12px;
-        border-radius: 6px;
-        background: rgba(212, 175, 55, 0.15);
-        color: #D4AF37;
-        display: inline-block;
-        margin-bottom: 25px;
-        align-self: flex-start;
-        border: 1px solid rgba(212, 175, 55, 0.2);
-    }
-    
-    .msc-class-desc {
-        color: #888;
-        font-size: 0.95rem;
-        line-height: 1.8;
-        flex-grow: 1;
-        padding-bottom: 60px;
-        margin-bottom: 0;
-    }
-    
-    /* FIXED: Class button with visible text */
-    .msc-class-btn {
-        display: block;
-        width: 100%;
-        padding: 18px;
-        border-radius: 12px;
-        font-weight: 600;
         text-align: center;
-        background: transparent;
-        color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        transition: all 0.3s;
-        margin-top: auto;
     }
     
-    .msc-class-btn:hover {
-        background: #D4AF37;
-        color: #000;
-        border-color: #D4AF37;
-        box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
-    }
-    
-    /* Empty state */
-    .msc-classes-empty {
-        grid-column: 1 / -1;
+    .ac-shop-text {
         text-align: center;
-        color: #666;
-        padding: 40px;
-        border: 1px dashed #333;
-        border-radius: 12px;
-        background: rgba(10, 10, 10, 0.5);
-    }
-
-    /* ========== CTA SECTION - REDESIGNED ========== */
-    .msc-cta {
-        padding: 80px 5% 120px;
-        position: relative;
-        z-index: 2;
     }
     
-    .msc-cta-card {
-        width: 100%;
-        max-width: 900px;
-        margin: 0 auto;
-        background: linear-gradient(160deg, #111 0%, #080808 100%);
-        border: 1px solid rgba(212, 175, 55, 0.2);
-        border-radius: 32px;
-        padding: 80px 50px;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-        display: flex;
+    .ac-footer-container {
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-    
-    /* Gold glow top accent */
-    .msc-cta-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 200px;
-        height: 3px;
-        background: linear-gradient(90deg, transparent, #D4AF37, transparent);
-        box-shadow: 0 0 40px 10px rgba(212, 175, 55, 0.3);
-        border-radius: 0 0 50% 50%;
-    }
-    
-    /* Decorative corner accents */
-    .msc-cta-card::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 120px;
-        height: 2px;
-        background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent);
-    }
-    
-    .msc-cta-icon {
-        font-size: 4rem;
-        margin-bottom: 25px;
-        display: block;
-        filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.5));
-    }
-    
-    .msc-cta-title {
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #fff;
-        margin-bottom: 15px;
         text-align: center;
     }
-    
-    .msc-cta-desc {
-        font-size: 1.1rem;
-        color: #999;
-        max-width: 500px;
-        margin: 0 auto;
-        line-height: 1.7;
-        text-align: center;
-        padding-bottom: 80px;
-    }
-    
-    .msc-cta-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        background: #D4AF37;
-        color: #000;
-        font-weight: 700;
-        font-size: 1rem;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        padding: 20px 50px;
-        border-radius: 50px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 8px 30px -8px rgba(212, 175, 55, 0.5);
-    }
-    
-    .msc-cta-btn:hover {
-        background: #E5C348;
-        transform: translateY(-4px);
-        box-shadow: 0 12px 40px -8px rgba(212, 175, 55, 0.6);
-        color: #000;
-    }
-    
-    .msc-cta-btn svg {
-        width: 20px;
-        height: 20px;
-        fill: currentColor;
-    }
-
-    /* ========== FOOTER ========== */
-    .msc-footer-transition {
-        height: 120px;
-        background: linear-gradient(to bottom, 
-            transparent 0%, 
-            rgba(212, 175, 55, 0.02) 30%,
-            rgba(212, 175, 55, 0.05) 60%, 
-            rgba(2, 2, 2, 0.5) 80%,
-            #020202 100%
-        );
-        position: relative;
-        z-index: 1;
-    }
-    
-    .msc-footer {
-        background: #020202;
-        border-top: 1px solid rgba(212, 175, 55, 0.1);
-        padding: 90px 0 50px;
-        color: #777;
-        font-size: 0.9rem;
-        position: relative;
-        z-index: 2;
-    }
-    
-    .msc-foot-inner {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 5%;
-    }
-    
-    .msc-foot-grid {
-        display: grid;
-        grid-template-columns: 1.5fr 1fr 1fr 1fr;
-        gap: 60px;
-        margin-bottom: 70px;
-        align-items: start;
-    }
-    
-    .msc-foot-logo {
-        height: 60px;
-        width: auto;
-        margin-bottom: 25px;
-        filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.2));
-    }
-    
-    .msc-foot-title {
-        color: #D4AF37;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-bottom: 25px;
-        display: block;
-    }
-    
-    .msc-foot-link {
-        display: block;
-        color: #777;
-        margin-bottom: 14px;
-        transition: all 0.2s;
-    }
-    
-    .msc-foot-link:hover {
-        color: #fff;
-        padding-left: 8px;
-    }
-    
-    .msc-foot-bottom {
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
-        padding-top: 40px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 20px;
-        color: #555;
-    }
-    
-    .msc-foot-bottom a {
-        color: #D4AF37;
-        font-weight: 600;
-    }
-
-    /* ========== MOBILE RESPONSIVE ========== */
-    @media (max-width: 800px) {
-        .msc-l-nav {
-            height: 70px;
-        }
-        
-        .msc-l-brand-logo {
-            height: 40px;
-        }
-        
-        .msc-l-brand-name {
-            display: none;
-        }
-        
-        .msc-l-links.mobile-hide {
-            display: none;
-        }
-        
-        .msc-stats-wrap {
-            margin-top: 0;
-            padding-top: 40px;
-        }
-        
-        .msc-stats {
-            padding: 30px 20px;
-        }
-        
-        .msc-stat-val {
-            font-size: 2.5rem;
-        }
-        
-        .msc-foot-grid {
-            grid-template-columns: 1fr;
-            gap: 40px;
-        }
-        
-        .msc-hero-logo {
-            max-width: 280px;
-        }
-        
-        .msc-hero-tagline {
-            font-size: 0.9rem;
-            letter-spacing: 2px;
-        }
-        
-        .msc-sec {
-            padding: 80px 5%;
-        }
-        
-        .msc-sec-title {
-            font-size: 2rem;
-        }
-        
-        .msc-cta-card {
-            padding: 60px 25px;
-        }
-        
-        .msc-cta-title {
-            font-size: 1.8rem;
-        }
-        
-        .msc-hero-btn {
-            height: 50px;
-            padding: 0 30px;
-            font-size: 0.85rem;
-        }
-    }
-    
-    /* ========== SCROLL ANIMATIONS ========== */
-    .msc-reveal {
-        opacity: 0;
-        transform: translateY(40px);
-        transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-    
-    .msc-reveal.msc-revealed {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    
-    .msc-reveal-left {
-        opacity: 0;
-        transform: translateX(-50px);
-        transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-    
-    .msc-reveal-left.msc-revealed {
-        opacity: 1;
-        transform: translateX(0);
-    }
-    
-    .msc-reveal-right {
-        opacity: 0;
-        transform: translateX(50px);
-        transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-    
-    .msc-reveal-right.msc-revealed {
-        opacity: 1;
-        transform: translateX(0);
-    }
-    
-    .msc-reveal-scale {
-        opacity: 0;
-        transform: scale(0.9);
-        transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-    
-    .msc-reveal-scale.msc-revealed {
-        opacity: 1;
-        transform: scale(1);
-    }
-    
-    /* Staggered delays for cards */
-    .msc-class-card:nth-child(1) { transition-delay: 0.1s; }
-    .msc-class-card:nth-child(2) { transition-delay: 0.2s; }
-    .msc-class-card:nth-child(3) { transition-delay: 0.3s; }
-    .msc-class-card:nth-child(4) { transition-delay: 0.4s; }
-    
-    /* Smooth scroll for nav */
-    html {
-        scroll-behavior: smooth;
-    }
-    
-    /* Nav link hover effect */
-    .msc-l-nav-link {
-        position: relative;
-    }
-    
-    .msc-l-nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: -2px;
-        left: 50%;
-        width: 0;
-        height: 2px;
-        background: var(--gold);
-        transition: width 0.3s ease, left 0.3s ease;
-    }
-    
-    .msc-l-nav-link:hover::after {
-        width: 100%;
-        left: 0;
-    }
+}
 </style>
 
-<!-- NAV -->
-<nav class="msc-l-nav">
-    <div class="msc-nav-container">
-        <!-- Brand with Logo -->
-        <a href="/" class="msc-l-brand">
-            <img src="{{ asset('assets/logo.png') }}" alt="Acro Clinic" class="msc-l-brand-logo">
-            <span class="msc-l-brand-name">Acro Clinic</span>
+<!-- HEADER -->
+<header class="ac-header" id="header">
+    <div class="ac-header-container">
+        <a href="{{ url('/') }}" class="ac-logo" aria-label="AcroClinic Strona Główna">
+            <img src="{{ asset('10/cropped-acroclinic-1.png') }}" alt="AcroClinic Logo">
+            <div class="ac-logo-text">
+                <span class="ac-logo-name">AcroClinic</span>
+                <span class="ac-logo-tagline">Organizacja akrobatyczna</span>
+            </div>
         </a>
         
-        <!-- Links & Actions -->
-        <div class="msc-l-links mobile-hide">
-            <a href="#about" class="msc-l-link">O Nas</a>
-            <a href="#offer" class="msc-l-link">Oferta</a>
-            <a href="#contact" class="msc-l-link">Kontakt</a>
-            
-            <!-- Separator -->
-            <div class="msc-nav-sep"></div>
-
-            <!-- Login / Panel Button -->
-            @auth
-                <a href="{{ route('dashboard') }}" class="msc-btn msc-btn-primary msc-nav-btn">
-                   Mój Panel
-                </a>
-            @else
-                <a href="{{ route('login') }}" class="msc-btn msc-btn-primary msc-nav-btn">
-                   Mój Panel
-                </a>
-            @endauth
+        <div class="ac-burger" id="burger" onclick="document.getElementById('nav').classList.toggle('active')">
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
-    </div>
-</nav>
-
-<!-- HERO -->
-<header class="msc-hero-wrap">
-    <div class="msc-hero-content">
-        <!-- Main Logo -->
-        <img src="{{ asset('assets/logo.png') }}" alt="Acro Clinic" class="msc-hero-logo">
         
-        <p class="msc-hero-tagline">Profesjonalna Akademia Sportu</p>
-        
-        <p class="msc-hero-desc">
-            Twoje miejsce rozwoju. Akrobatyka, motoryka i balet w standardzie premium. 
-            Dołącz do społeczności, która stawia na jakość i bezpieczeństwo.
-        </p>
-        
-        <div class="msc-hero-buttons">
-            <a href="{{ route('login') }}" class="msc-btn msc-btn-primary msc-hero-btn">
-                Rozpocznij Trening
-            </a>
-            <a href="#offer" class="msc-btn msc-btn-outline msc-hero-btn">
-                Zobacz Ofertę
-            </a>
-        </div>
+        <nav class="ac-nav" id="nav">
+            <a href="{{ url('/dashboard') }}" aria-label="Dziennik">Dziennik</a>
+            <a href="{{ url('/polityka-prywatnosci') }}" aria-label="Polityka prywatności">Polityka prywatności</a>
+            <a href="{{ url('/regulamin') }}" aria-label="Regulamin">Regulamin</a>
+            <a href="#kontakt" aria-label="Kontakt">Kontakt</a>
+        </nav>
     </div>
 </header>
 
-
-
-<!-- FEATURES -->
-<section id="about" class="msc-sec msc-reveal">
-    <div class="msc-sec-head">
-        <h2 class="msc-sec-title">Dlaczego <span class="msc-l-gold">Acro Clinic</span>?</h2>
-        <p class="msc-sec-sub">Tworzymy środowisko, w którym każdy, niezależnie od wieku i poziomu zaawansowania, może bezpiecznie rozwijać swoje umiejętności.</p>
-    </div>
-    <div class="msc-feat-grid">
-        <div class="msc-feat-card">
-            <div class="msc-feat-icon">👟</div>
-            <h3 class="msc-feat-title">Profesjonalny Sprzęt</h3>
-            <p class="msc-feat-txt">Trenujemy na pełnowymiarowych planszach akrobatycznych AirTrack. Bezpieczeństwo i komfort to u nas priorytet.</p>
-        </div>
-        <div class="msc-feat-card">
-            <div class="msc-feat-icon">🎓</div>
-            <h3 class="msc-feat-title">Wykwalifikowana Kadra</h3>
-            <p class="msc-feat-txt">Nasi trenerzy to byli zawodnicy, mistrzowie i absolwenci AWF z wieloletnim doświadczeniem pedagogicznym.</p>
-        </div>
-        <div class="msc-feat-card">
-            <div class="msc-feat-icon">🏆</div>
-            <h3 class="msc-feat-title">Indywidualne Podejście</h3>
-            <p class="msc-feat-txt">Małe grupy treningowe pozwalają nam skupić się na każdym uczestniku i optymalizować tempo rozwoju.</p>
-        </div>
+<!-- HERO -->
+<section id="top" class="ac-hero">
+    <img src="{{ asset('10/acroclinic.png') }}" alt="AcroClinic Logo" class="ac-hero-logo">
+    <h1>Rozumiemy, czujemy, trenujemy.</h1>
+    <p class="ac-hero-subtitle">AcroClinic — pierwszy klub w Polsce w strukturze IMOPEKSIS.</p>
+    <div class="ac-cta-buttons">
+        <a href="#programy" class="ac-btn ac-btn-primary">Zobacz programy</a>
+        <a href="{{ url('/dashboard') }}" class="ac-btn ac-btn-outline">Dołącz</a>
     </div>
 </section>
 
-<!-- OFFER -->
-<section id="offer" class="msc-sec msc-reveal">
-    <div class="msc-sec-head">
-        <h2 class="msc-sec-title">Nasza Oferta</h2>
-        <p class="msc-sec-sub">Sprawdź dostępne grupy i wybierz odpowiedni poziom.</p>
-    </div>
-    <div class="msc-classes-grid">
-        @forelse($classTypes as $type)
-        <div class="msc-class-card" style="--card-color: {{ $type->color ?? '#D4AF37' }};">
-            <h3 class="msc-class-name">{{ $type->name }}</h3>
-            <div class="msc-class-code">★ {{ $type->icon ?? '✨' }} Profesjonalne treningi ★</div>
-            <p class="msc-class-desc">
-                @if($type->description)
-                    {{ $type->description }}
-                @else
-                    Intensywne treningi skupione na technice, sile i precyzji ruchu. 
-                    Program dostosowany do poziomu grupy.
-                @endif
-            </p>
-            <a href="{{ route('login') }}" class="msc-class-btn">Zapisz się</a>
-        </div>
-        @empty
-        <div class="msc-classes-empty">
-            Aktualnie trwa aktualizacja grafiku zajęć.
-        </div>
-        @endforelse
-    </div>
-</section>
-
-<!-- CTA - REDESIGNED -->
-<section class="msc-cta">
-    <div class="msc-cta-card">
-        <span class="msc-cta-icon">🏃‍♂️</span>
-        <h2 class="msc-cta-title">Gotowy na trening?</h2>
-        <p class="msc-cta-desc">
-            Zarejestruj się w systemie, wybierz grupę i dołącz do najlepszych. 
-            Pierwszy trening to dopiero początek Twojej przygody!
+<!-- O NAS -->
+<section class="ac-section" id="o-nas">
+    <h2 class="ac-section-title">Kim jesteśmy</h2>
+    <div class="ac-about-card">
+        <p class="ac-about-lead">
+            Każda z nas ma własną historię — pełną sukcesów, wyzwań i powrotów — i dziś chcemy dzielić się tym doświadczeniem z Waszymi dziećmi, aby mogły wzrastać nie tylko jako sportowcy, ale i jako młodzi, świadomi ludzie.
         </p>
-        <a href="{{ route('login') }}" class="msc-cta-btn">
-            <span>Załóż Konto</span>
-            <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
-        </a>
+        
+        <div class="ac-checklist">
+            <div class="ac-checklist-item">
+                <div class="ac-check-icon">✓</div>
+                <div class="ac-checklist-text">
+                    <strong>Precyzja i doskonałość ruchu</strong>
+                    <span>Metodologia IMOPEKSIS.</span>
+                </div>
+            </div>
+            
+            <div class="ac-checklist-item">
+                <div class="ac-check-icon">✓</div>
+                <div class="ac-checklist-text">
+                    <strong>Psychorozwój i charakter</strong>
+                    <span>Pewność siebie, praca z emocjami.</span>
+                </div>
+            </div>
+            
+            <div class="ac-checklist-item">
+                <div class="ac-check-icon">✓</div>
+                <div class="ac-checklist-text">
+                    <strong>Akrobatyka i taniec na najwyższym poziomie</strong>
+                    <span>Profesjonalne podejście do rozwoju sportowego.</span>
+                </div>
+            </div>
+            
+            <div class="ac-checklist-item">
+                <div class="ac-check-icon">✓</div>
+                <div class="ac-checklist-text">
+                    <strong>Warsztaty i szkolenia</strong>
+                    <span>Stały rozwój i poszerzanie umiejętności.</span>
+                </div>
+            </div>
+            
+            <div class="ac-checklist-item">
+                <div class="ac-check-icon">✓</div>
+                <div class="ac-checklist-text">
+                    <strong>Wsparcie ekspertów</strong>
+                    <span>Psycholodzy, fizjoterapeuci i specjaliści.</span>
+                </div>
+            </div>
+            
+            <div class="ac-checklist-item">
+                <div class="ac-check-icon">✓</div>
+                <div class="ac-checklist-text">
+                    <strong>Pokazy i zawody bez presji wyniku</strong>
+                    <span>Radość z procesu i rozwoju.</span>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<!-- Footer Transition -->
-<div class="msc-footer-transition"></div>
+<!-- PROGRAMY -->
+<section class="ac-section" id="programy">
+    <div class="ac-programs-header">
+        <h2 class="ac-section-title">Programy</h2>
+        <a href="#kontakt" class="ac-btn ac-btn-primary">Zgłoś udział</a>
+    </div>
+    
+    <div class="ac-programs-grid">
+        <article class="ac-program-card">
+            <h3>Warsztaty szkoleniowe</h3>
+            <p>Specjalistyczne zajęcia rozwijające technikę, świadomość ruchu i umiejętność pracy z emocjami. Prowadzone w duchu IMOPEKSIS — bez presji wyniku, z naciskiem na proces i rozwój.</p>
+        </article>
+        
+        <article class="ac-program-card">
+            <h3>Treningi akrobatyki</h3>
+            <p>Precyzja, siła i kontrola ciała. Uczymy krok po kroku, budując pewność siebie i bezpieczeństwo.</p>
+        </article>
+        
+        <article class="ac-program-card">
+            <h3>Treningi Fit Kid</h3>
+            <p>Akrobatyka, taniec i ekspresja sceniczna. Rozwój kondycji, kreatywności i charakteru.</p>
+        </article>
+        
+        <article class="ac-program-card">
+            <h3>Treningi tańca</h3>
+            <p>Od technik podstawowych po choreografie sceniczne. Taniec jako narzędzie rozwoju emocji i wrażliwości.</p>
+        </article>
+        
+        <article class="ac-program-card">
+            <h3>Warsztaty wspierające</h3>
+            <p>Fizjoterapia, psychologia, teatr — dbamy o ciało, emocje i ekspresję artystyczną.</p>
+        </article>
+    </div>
+</section>
+
+<!-- SKLEP -->
+<section class="ac-section ac-shop">
+    <h2 class="ac-section-title">Sklep AcroClinic</h2>
+    <a href="https://acroclinicshop.wb-trade.pl/" target="_blank" rel="noopener" class="ac-shop-link" aria-label="Odwiedź sklep AcroClinic">
+        <div class="ac-shop-icon">🛒</div>
+        <div class="ac-shop-text">
+            <span class="ac-shop-title">Sklep AcroClinic</span>
+            <span class="ac-shop-subtitle">Profesjonalny sprzęt treningowy</span>
+        </div>
+        <div class="ac-shop-arrow">→</div>
+    </a>
+</section>
+
+<!-- PARTNERZY -->
+<section class="ac-section ac-partners">
+    <h2 class="ac-section-title">Partnerzy</h2>
+    <a href="https://wb-partners.pl/" target="_blank" rel="noopener" class="ac-partner-logo" aria-label="WB Partners - Nasz Partner">
+        <img src="{{ asset('10/WB-Partners-Logo.png') }}" alt="WB Partners Logo">
+    </a>
+</section>
 
 <!-- FOOTER -->
-<footer id="contact" class="msc-footer">
-    <div class="msc-foot-inner">
-        <div class="msc-foot-grid">
-            <div>
-                <img src="{{ asset('assets/logo.png') }}" alt="Acro Clinic" class="msc-foot-logo">
-                <h3 style="color: #D4AF37; font-size: 1.4rem; font-weight: 700; margin: 15px 0 12px;">Acro Clinic</h3>
-                <p style="line-height: 1.7; max-width: 320px; color: #777;">
-                    Tworzymy przestrzeń do rozwoju pasji sportowej na najwyższym poziomie. Bezpieczeństwo, profesjonalizm i atmosfera, która motywuje.
-                </p>
-            </div>
-            <div>
-                <span class="msc-foot-title">Kontakt</span>
-                <p style="line-height: 1.7; margin-bottom: 12px; color: #777;">
-                    ul. Kolorowa 24/9<br>
-                    35-235 Rzeszów
-                </p>
-                <a href="mailto:rzeszow@basketballclinic.eu" style="color: #D4AF37; font-weight: 500;">rzeszow@basketballclinic.eu</a>
-            </div>
-            <div>
-                <span class="msc-foot-title">Informacje</span>
-                <a href="{{ route('login') }}" class="msc-foot-link">Panel Klienta</a>
-                <a href="{{ route('login') }}" class="msc-foot-link">Logowanie</a>
-                <a href="{{ route('login') }}#register" class="msc-foot-link">Rejestracja</a>
-            </div>
-            <div>
-                <span class="msc-foot-title">Dokumenty</span>
-                <a href="{{ route('terms') }}" class="msc-foot-link">Regulamin</a>
-                <a href="{{ route('privacy') }}" class="msc-foot-link">Polityka Prywatności</a>
-            </div>
+<footer class="ac-footer" id="kontakt">
+    <div class="ac-footer-container">
+        <div class="ac-footer-copy">
+            © <span class="gold">AcroClinic</span> — Wszystkie prawa zastrzeżone
         </div>
         
-        <div class="msc-foot-bottom">
-            <div>&copy; {{ date('Y') }} Acro Clinic. Wszelkie prawa zastrzeżone.</div>
-            <div>
-                Designed by <a href="https://wb-incode.pl" target="_blank" style="color: #D4AF37; font-weight: 600; text-decoration: none;">WB-Incode</a>
-            </div>
+        <nav class="ac-footer-nav" aria-label="Footer Navigation">
+            <a href="{{ url('/') }}">Start</a>
+            <span>·</span>
+            <a href="{{ url('/dashboard') }}">Dziennik</a>
+            <span>·</span>
+            <a href="{{ url('/polityka-prywatnosci') }}">Polityka prywatności</a>
+            <span>·</span>
+            <a href="{{ url('/regulamin') }}">Regulamin</a>
+            <span>·</span>
+            <a href="#kontakt">Kontakt</a>
+        </nav>
+        
+        <div class="ac-footer-social">
+            <a href="https://www.instagram.com/acro_clinic?igsh=dnAxaGJ6bW9qY3pt&utm_source=qr" target="_blank" rel="noopener" class="ac-social-btn" aria-label="Instagram AcroClinic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/share/1BNXxaviUe/?mibextid=wwXIfr" target="_blank" rel="noopener" class="ac-social-btn" aria-label="Facebook AcroClinic">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
         </div>
     </div>
 </footer>
 
+<!-- SCROLL TO TOP BUTTON -->
+<button class="ac-scroll-top" id="scrollTop" onclick="document.getElementById('top').scrollIntoView({behavior: 'smooth'})" aria-label="Przewiń do góry">
+    ↑
+</button>
+
 <script>
-// Scroll reveal animations
-(function() {
-    const revealElements = document.querySelectorAll('.msc-reveal, .msc-reveal-left, .msc-reveal-right, .msc-reveal-scale, .msc-class-card, .msc-section');
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('msc-revealed');
-                observer.unobserve(entry.target);
+// Scroll to top button visibility
+window.addEventListener('scroll', function() {
+    const scrollTop = document.getElementById('scrollTop');
+    if (window.scrollY > 500) {
+        scrollTop.classList.add('visible');
+    } else {
+        scrollTop.classList.remove('visible');
+    }
+});
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href !== '#') {
+            e.preventDefault();
+            const target = document.querySelector(href);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+                // Close mobile menu if open
+                document.getElementById('nav').classList.remove('active');
             }
-        });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    });
-    
-    revealElements.forEach(el => {
-        if (!el.classList.contains('msc-revealed')) {
-            observer.observe(el);
         }
     });
-    
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-            
-            const target = document.querySelector(targetId);
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    });
-    
-    // Navbar background on scroll
-    const nav = document.querySelector('.msc-l-nav');
-    if (nav) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                nav.style.background = 'rgba(0,0,0,0.95)';
-                nav.style.backdropFilter = 'blur(10px)';
-            } else {
-                nav.style.background = 'rgba(10,10,10,0.95)';
-                nav.style.backdropFilter = 'blur(5px)';
-            }
-        });
-    }
-    
-    // Cookie Consent
-    const cookieConsent = document.getElementById('msc-cookie-consent');
-    const cookieAccept = document.getElementById('msc-cookie-accept');
-    const cookieClose = document.getElementById('msc-cookie-close');
-    
-    // Sprawdź czy użytkownik już zaakceptował cookies (localStorage) lub czy był pokazany w tej sesji (sessionStorage)
-    const hasAccepted = localStorage.getItem('cookieConsent');
-    const shownInSession = sessionStorage.getItem('cookieConsentShown');
-    
-    if (cookieConsent && !hasAccepted && !shownInSession) {
-        setTimeout(() => {
-            cookieConsent.classList.add('msc-cookie-show');
-            // Oznacz że został pokazany w tej sesji
-            sessionStorage.setItem('cookieConsentShown', 'true');
-        }, 1000); // Pokazuje się po 1s
-    }
-    
-    function hideCookieConsent() {
-        cookieConsent.classList.remove('msc-cookie-show');
-        // Zapisz trwałą zgodę w localStorage
-        localStorage.setItem('cookieConsent', 'true');
-    }
-    
-    if (cookieAccept) cookieAccept.addEventListener('click', hideCookieConsent);
-    if (cookieClose) cookieClose.addEventListener('click', hideCookieConsent);
-})();
+});
 </script>
-
-<!-- Cookie Consent Popup -->
-<div id="msc-cookie-consent" class="msc-cookie-popup">
-    <button type="button" class="msc-cookie-close" id="msc-cookie-close" aria-label="Zamknij">&times;</button>
-    <div class="msc-cookie-icon">🍪</div>
-    <div class="msc-cookie-content">
-        <h4 class="msc-cookie-title">Ciasteczka</h4>
-        <p class="msc-cookie-text">
-            Ta strona używa plików cookies do zapewnienia prawidłowego działania serwisu oraz analizy ruchu. 
-            Kontynuując przeglądanie, akceptujesz ich użycie.
-        </p>
-        <div class="msc-cookie-actions">
-            <a href="{{ route('privacy') }}" class="msc-cookie-link">Dowiedz się więcej</a>
-            <button type="button" class="msc-cookie-btn" id="msc-cookie-accept">Akceptuję</button>
-        </div>
-    </div>
-</div>
-
-<style>
-/* Cookie Consent Popup */
-.msc-cookie-popup {
-    position: fixed;
-    bottom: 20px;
-    left: 20px;
-    max-width: 380px;
-    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    border-radius: 16px;
-    padding: 20px;
-    z-index: 9999;
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
-    opacity: 0;
-    transform: translateY(100px);
-    visibility: hidden;
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.msc-cookie-popup.msc-cookie-show {
-    opacity: 1;
-    transform: translateY(0);
-    visibility: visible;
-}
-
-.msc-cookie-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 28px;
-    height: 28px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 6px;
-    color: #888;
-    font-size: 1.2rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    line-height: 1;
-}
-
-.msc-cookie-close:hover {
-    background: rgba(255,255,255,0.1);
-    color: #fff;
-}
-
-.msc-cookie-icon {
-    font-size: 2rem;
-    flex-shrink: 0;
-    animation: msc-cookie-bounce 1s ease-in-out infinite;
-}
-
-@keyframes msc-cookie-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
-}
-
-.msc-cookie-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.msc-cookie-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #fff;
-    margin: 0 0 8px;
-}
-
-.msc-cookie-text {
-    font-size: 0.85rem;
-    color: #888;
-    line-height: 1.5;
-    margin: 0 0 14px;
-}
-
-.msc-cookie-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.msc-cookie-link {
-    font-size: 0.8rem;
-    color: #D4AF37;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.msc-cookie-link:hover {
-    color: #F5D76E;
-    text-decoration: underline;
-}
-
-.msc-cookie-btn {
-    padding: 8px 20px;
-    background: linear-gradient(135deg, #D4AF37 0%, #B8962E 100%);
-    border: none;
-    border-radius: 8px;
-    color: #000;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.msc-cookie-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
-}
-
-@media (max-width: 480px) {
-    .msc-cookie-popup {
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
-        max-width: none;
-        flex-direction: column;
-        text-align: center;
-        gap: 12px;
-    }
-    
-    .msc-cookie-actions {
-        justify-content: center;
-        flex-wrap: wrap;
-    }
-}
-</style>
 @endsection
