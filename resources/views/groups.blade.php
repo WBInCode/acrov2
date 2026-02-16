@@ -3,13 +3,13 @@
 
 @section('content')
 <div class="msc-page-content">
-    <!-- Navigation to Class Types -->
-    <div style="margin-bottom: 20px;">
-        <a href="{{ url('/class-types') }}" class="msc-nav-link" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 16px; border-radius: 6px;">
-            ← Powrót do typów zajęć
-        </a>
-        <p style="margin: 8px 0 0; color: #888; font-size: 0.9rem;">Każda grupa musi być przypisana do typu zajęć. Jeśli nie widzisz typów na liście, najpierw dodaj typ zajęć.</p>
+    <!-- Nawigacja -->
+    <div class="msc-nav-bar">
+        <a href="{{ url('/class-types') }}" class="msc-nav-tab">Typy zajęć</a>
+        <a href="{{ url('/groups') }}" class="msc-nav-tab active">Zarządzanie grupami</a>
     </div>
+    <p style="margin: 0 0 16px; color: #888; font-size: 0.85rem;">Każda grupa musi być przypisana do typu zajęć. Jeśli nie widzisz typów na liście, najpierw dodaj typ w zakładce "Typy zajęć".</p>
+
     <!-- Formularz dodawania -->
     <div class="msc-card" style="margin-bottom: 20px;">
         <h3 style="margin: 0 0 15px; font-size: 1rem; color: var(--msc-gold);">Dodaj nową grupę</h3>
@@ -344,11 +344,37 @@
     background: #2a2a2a;
     border-color: #777;
 }
+
+/* Nav bar */
+.msc-nav-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 12px;
+}
+.msc-nav-tab {
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #aaa;
+    border: 1px solid #333;
+    transition: all 0.2s;
+}
+.msc-nav-tab:hover { color: var(--msc-gold); border-color: var(--msc-gold); }
+.msc-nav-tab.active {
+    background: var(--msc-gold);
+    color: #000;
+    border-color: var(--msc-gold);
+    font-weight: 600;
+}
 </style>
 
 <script>
 window.MSC_CLASS_TYPES = {
-    root: '{{ url("/api") }}',
+    root: '/api/',
     nonce: '{{ csrf_token() }}',
     canDelete: {{ auth()->user()->isModerator() ? 'true' : 'false' }}
 };

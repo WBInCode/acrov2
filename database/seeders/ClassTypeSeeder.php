@@ -12,39 +12,34 @@ class ClassTypeSeeder extends Seeder
         $types = [
             [
                 'name' => 'Akrobatyka',
-                'code' => 'AKR',
-                'color' => '#f59e0b',
-                'capacity' => 12,
+                'description' => 'Zajęcia akrobatyczne dla wszystkich poziomów zaawansowania',
+                'icon' => '🤸',
             ],
             [
                 'name' => 'Gimnastyka Artystyczna',
-                'code' => 'GIM',
-                'color' => '#ec4899',
-                'capacity' => 10,
+                'description' => 'Zajęcia gimnastyki artystycznej z elementami akrobatyki',
+                'icon' => '🤸‍♀️',
             ],
             [
                 'name' => 'Parkour',
-                'code' => 'PKR',
-                'color' => '#10b981',
-                'capacity' => 15,
+                'description' => 'Trening parkour i freerunning',
+                'icon' => '🏃',
             ],
             [
                 'name' => 'Trening Ogólnorozwojowy',
-                'code' => 'TOR',
-                'color' => '#3b82f6',
-                'capacity' => 20,
+                'description' => 'Kompleksowy trening rozwoju fizycznego',
+                'icon' => '💪',
             ],
             [
                 'name' => 'Akrobatyka Zaawansowana',
-                'code' => 'AKR+',
-                'color' => '#d97706',
-                'capacity' => 8,
+                'description' => 'Zaawansowane zajęcia akrobatyczne dla doświadczonych uczestników',
+                'icon' => '⭐',
             ],
         ];
 
         foreach ($types as $type) {
             ClassType::updateOrCreate(
-                ['code' => $type['code']],
+                ['name' => $type['name']],
                 $type
             );
         }

@@ -17,7 +17,10 @@
                 <span class="ico">✅</span> <span>Obecności</span>
             </a>
             <a href="{{ url('/class-types') }}" class="{{ request()->is('class-types') ? 'active' : '' }}">
-                <span class="ico">📚</span> <span>Grupy</span>
+                <span class="ico">📚</span> <span>Typy zajęć</span>
+            </a>
+            <a href="{{ url('/groups') }}" class="{{ request()->is('groups') ? 'active' : '' }}">
+                <span class="ico">👥</span> <span>Grupy</span>
             </a>
             @if(auth()->user()->role === 'msc_admin')
             <a href="{{ url('/payments') }}" class="{{ request()->is('payments') ? 'active' : '' }}">
