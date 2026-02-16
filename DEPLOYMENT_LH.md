@@ -1,11 +1,16 @@
 # Acroclinic.pl — Instrukcja wdrożenia na LH.pl
 
+**Ostatnia aktualizacja:** 16 luty 2026  
+**Wersja projektu:** Laravel 12.48.1 / PHP 8.3.30
+
 ## Wymagania
 
-- Hosting LH.pl z PHP ≥ 8.2 i MySQL/MariaDB
+- Hosting LH.pl z PHP ≥ 8.3 i MySQL/MariaDB
 - Dostęp do cPanel (panel klienta LH.pl)
 - SSH (opcjonalnie, ale zalecane) lub Menedżer plików w cPanel
 - Domena `acroclinic.pl` podpięta do hostingu
+- Composer 2.x
+- Node.js 18+ i npm (do budowania assetów lokalnie)
 
 ---
 
@@ -50,23 +55,37 @@ Skopiuj wygenerowany klucz (zaczyna się od `base64:...`).
 
 ## KROK 3: Przygotowanie pliku .env
 
-1. Skopiuj `.env.production` jako `.env`
+1. Skopiuj `.env.example` jako `.env` (lub użyj `.env.production` jeśli istnieje)
 2. Uzupełnij wartości:
 
 ```env
+APP_NAME="Acroclinic Dziennik"
+APP_ENV=production
 APP_KEY=base64:(KLUCZ Z KROKU 1.3)
+APP_DEBUG=false
 APP_URL=https://acroclinic.pl
 
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
 DB_DATABASE=cpanel_prefix_acroclinic_db
 DB_USERNAME=cpanel_prefix_acroclinic_user
 DB_PASSWORD=TWOJE_HASLO
 
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+
+MAIL_MAILER=smtp
 MAIL_HOST=smtp.lh.pl
 MAIL_PORT=587
 MAIL_USERNAME=kontakt@acroclinic.pl
 MAIL_PASSWORD=HASLO_DO_EMAIL
 MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=kontakt@acroclinic.pl
+MAIL_FROM_NAME="${APP_NAME}"
 ```
+
+> **Uwaga:** Lokalna wersja używa SQLite, ale produkcja **MUSI** używać MySQL/MariaDB!
 
 ---
 
@@ -84,10 +103,21 @@ LH.pl trzyma publiczne pliki w katalogu `public_html/`. Laravel wymaga specjalne
 │   ├── config/
 │   ├── database/
 │   ├── resources/
+│   │   ├── css/
+│   │   ├── js/
+│   │   └── views/
+│   │       ├── landing.blade.php    ← Nowa strona główna
+│   │       ├── layouts/
+│   │       └── ...
 │   ├── routes/
+│   │   ├── web.php
+│   │   └── console.php
 │   ├── storage/
+│   │   ├── app/
+│   │   ├── framework/
+│   │   └── logs/
 │   ├── vendor/
-│   ├── .env
+│   ├── .env                 ← KRYTYCZNY - dane produkcyjne!
 │   ├── .htaccess
 │   ├── artisan
 │   ├── composer.json
@@ -97,13 +127,27 @@ LH.pl trzyma publiczne pliki w katalogu `public_html/`. Laravel wymaga specjalne
     ├── .htaccess
     ├── index.php            ← ZMODYFIKOWANY (patrz niżej)
     ├── favicon.ico
-    ├── hero-bg.png
-    ├── hero-bg.webp
     ├── robots.txt
-    ├── assets/
-    ├── build/
-    └── storage/
+    ├── assets/              ← CSS, JS, obrazy (schedule.js, groups.js, itp.)
+    │   ├── auth.js
+    │   ├── dashboard.js
+    │   ├── groups.js
+    │   ├── schedule.js
+    │   ├── style.css
+    │   ├── bg-net.js
+    │   └── ...
+    ├── 10/                  ← Logo AcroClinic i WB Partners (nowy)
+    │   ├── acroclinic-1.png
+    │   ├── acroclinic-1-1024x834.png
+    │   ├── cropped-acroclinic-1.png
+    │   ├── WB-Partners-Logo.png
+    │   └── ...
+    ├── build/               ← Assety z Vite (manifest.json)
+    │   └── manifest.json
+    └── storage/             ← Symlink do storage/app/public
 ```
+
+> **Ważne:** Folder `public/10/` zawiera loga używane na stronie landing!
 
 ### 4.1 Wgraj pliki przez Menedżer plików lub FTP
 
@@ -273,31 +317,50 @@ echo "Optymalizacja zakończona!";
 
 ---
 
-## KROK 10: Test
+## KROK 10: Test i weryfikacja
 
-1. Wejdź na `https://acroclinic.pl` — powinna wyświetlić się strona landing
-2. Zaloguj się jako admin: `admin@acroclinic.pl` / `Admin123!`
-3. **NATYCHMIAST zmień hasło admina** w Ustawieniach
-4. Przetestuj:
+1. Wejdź na `https://acroclinic.pl` — powinna wyświetlić się **nowa strona landing** z:
+   - Logo AcroClinic w header i hero
+   - Sekcja "Rozumiemy, czujemy, trenujemy"
+   - Sekcja "Kim jesteśmy" z checklistą IMOPEKSIS (2 kolumny)
+   - Programy treningowe (5 kart)
+   - Link do sklepu (acroclinicshop.wb-trade.pl)
+   - WB Partners logo
+   - Footer z social media (Instagram, Facebook)
+   - Przycisk scroll-to-top
+
+2. Kliknij "Dziennik" w menu lub przejdź na `https://acroclinic.pl/dashboard`
+
+3. Zaloguj się jako admin: `admin@acroclinic.pl` / `Admin123!`
+
+4. **NATYCHMIAST zmień hasło admina** w panelu
+
+5. Przetestuj wszystkie funkcje:
    - Logowanie/rejestrację
-   - Typy zajęć i grupy
-   - Plan zajęć
-   - Obecności
-   - Wiadomości
+   - Typy zajęć (ClassTypes)
+   - Grupy i dodawanie trenerów/uczestników
+   - Plan zajęć (Schedule)
+   - Obecności (Attendance)
+   - Wiadomości (Messages)
    - Płatności
+   - Zgłoszenia w grupach (jeśli używane)
 
 ---
 
 ## Konta testowe (po seedowaniu)
 
-| Rola | Email | Hasło |
-|------|-------|-------|
-| Admin | admin@acroclinic.pl | Admin123! |
-| Trener 1 | trener1@acroclinic.pl | Admin123! |
-| Trener 2 | trener2@acroclinic.pl | Admin123! |
-| Uczestnik 1-10 | user1@acroclinic.pl ... user10@acroclinic.pl | Admin123! |
+| Rola | Email | Hasło | Uprawnienia |
+|------|-------|-------|-------------|
+| **Administrator** | admin@acroclinic.pl | Admin123! | Pełny dostęp do systemu |
+| **Moderator (Trener) 1** | trener1@acroclinic.pl | Admin123! | Zarządzanie zajęciami i grupami |
+| **Moderator (Trener) 2** | trener2@acroclinic.pl | Admin123! | Zarządzanie zajęciami i grupami |
+| **Uczestnik 1-10** | user1@acroclinic.pl ... user10@acroclinic.pl | Admin123! | Widok swoich zajęć i obecności |
 
-> **WAŻNE:** Zmień hasła po pierwszym logowaniu!
+> **WAŻNE:**  
+> - Role w systemie: `msc_admin`, `msc_moderator` (trener), `msc_user`
+> - Rola `coach` została usunięta - używaj `msc_moderator`
+> - **Zmień wszystkie hasła po pierwszym logowaniu!**
+> - Usuń konta testowe przed produkcją lub zmień ich hasła na unikalne
 
 ---
 
@@ -331,16 +394,61 @@ chmod -R 775 storage bootstrap/cache
 
 ## Checklist wdrożenia
 
-- [ ] Baza danych utworzona w cPanel
-- [ ] Użytkownik bazy przypisany z uprawnieniami
+- [ ] Baza danych utworzona w cPanel (MySQL/MariaDB)
+- [ ] Użytkownik bazy przypisany z WSZYSTKIMI uprawnieniami
 - [ ] Pliki Laravel w `/home/user/acroclinic/`
 - [ ] Pliki publiczne w `/home/user/public_html/`
-- [ ] `index.php` zmodyfikowany ze ścieżkami
-- [ ] `.env` uzupełniony danymi produkcyjnymi
-- [ ] Uprawnienia `storage/` i `bootstrap/cache/` ustawione
-- [ ] Migracje uruchomione
-- [ ] Seedy uruchomione
-- [ ] Cache zoptymalizowany
-- [ ] SSL włączony
-- [ ] Hasła testowe zmienione
-- [ ] Pliki tymczasowe (migrate.php, optimize.php, link_storage.php) usunięte
+- [ ] Folder `public/10/` z logami wgrany do `public_html/10/`
+- [ ] `index.php` zmodyfikowany ze ścieżkami do `/home/user/acroclinic/`
+- [ ] `.env` uzupełniony danymi produkcyjnymi (APP_NAME, DB, MAIL)
+- [ ] `APP_KEY` wygenerowany i ustawiony
+- [ ] `DB_CONNECTION=mysql` (nie sqlite!)
+- [ ] Uprawnienia `storage/` i `bootstrap/cache/` ustawione na 775
+- [ ] Symlink `public_html/storage` → `acroclinic/storage/app/public`
+- [ ] Migracje uruchomione (`php artisan migrate --force`)
+- [ ] Seedy uruchomione (`php artisan db:seed --force`)
+- [ ] Cache zoptymalizowany (config, route, view)
+- [ ] SSL włączony (Let's Encrypt z cPanel)
+- [ ] Strona landing działa (logo, sekcje, przyciski)
+- [ ] Dashboard działa (logowanie, grupy, zajęcia)
+- [ ] Hasła testowe **ZMIENIONE**
+- [ ] Pliki tymczasowe usunięte (migrate.php, optimize.php, link_storage.php)
+- [ ] Logi `.gitignore` zaktualizowane (storage/logs/*.log nie wgrane)
+
+---
+
+## Ostatnie commity (changelog)
+
+### 2026-02-16 — Commit 1eeb79a
+- Kompletny redesign strony landing z IMOPEKSIS brandingiem
+- Premium black/gold theme z glassmorphism
+- 45 plików graficznych (logo AcroClinic i WB Partners) w `public/10/`
+- Sekcje: Hero, O Nas (2 kolumny), Programy (5 kart), Sklep, Partnerzy
+- Responsywny design z burger menu
+- Canvas bg-net.js animation
+
+### 2026-02-15 — Commit 3303915
+- Usunięcie duplikatu filtra grup w kalendarzu
+- Optymalizacja performance: targeted DOM refresh zamiast full reload
+
+### 2026-02-15 — Commit f1994b9
+- Unifikacja ról: usunięcie martwego kodu `coach`, pozostawienie `msc_moderator`
+- Tagging: wyszukiwanie po emailu + display "Name (email)"
+- Fix: 2 broken group filters → 1 working filter
+
+### 2026-02-15 — Commit 7083d09
+- Groups UI rework: usunięcie "Kod grupy", slider→number input
+- Fix APP_NAME, page titles, branding (Laravel → Acroclinic Dziennik)
+- Fix broken models: TrainingSession::participants, User relationships
+- Authorization + N+1 query fixes
+
+---
+
+## Kontakt i wsparcie
+
+**Projekt:** Acroclinic Dziennik  
+**GitHub:** https://github.com/WBInCode/Acroclinic-pl  
+**Hosting:** LH.pl  
+**Domena:** acroclinic.pl  
+
+W razie problemów sprawdź logi w `storage/logs/laravel.log` lub skontaktuj się z supportem LH.pl.

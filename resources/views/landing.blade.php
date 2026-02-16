@@ -23,12 +23,17 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body { 
-    background: linear-gradient(to bottom, #000 0%, #0a0a0a 30%, #050505 60%, #020202 85%, #000 100%);
-    background-attachment: fixed;
+    background: #000;
     color: var(--gray-100);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
     overflow-x: hidden;
+}
+
+/* Lift all landing content above the bg-net canvas overlay */
+.msc-landing {
+    position: relative;
+    z-index: 1;
 }
 
 /* ========== HEADER ========== */
@@ -64,7 +69,7 @@ body {
 }
 
 .ac-logo img {
-    height: 48px;
+    height: 60px;
     width: auto;
 }
 
@@ -75,7 +80,7 @@ body {
 
 .ac-logo-name {
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 400;
     color: var(--gold);
     line-height: 1;
 }
@@ -172,8 +177,8 @@ body {
 }
 
 .ac-hero-logo {
-    width: 200px;
-    height: 200px;
+    width: 450px;
+    height: auto;
     margin-bottom: 40px;
     filter: drop-shadow(0 0 30px var(--gold-glow));
 }
@@ -204,38 +209,44 @@ body {
 }
 
 .ac-btn {
-    padding: 14px 32px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 600;
+    padding: 12px 36px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 500;
     text-decoration: none;
     transition: all 0.3s;
     cursor: pointer;
-    border: none;
+    border: 1px solid rgba(212, 175, 55, 0.4);
     display: inline-block;
 }
 
 .ac-btn-primary {
-    background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    color: var(--black);
-    box-shadow: 0 4px 20px var(--gold-glow);
+    background: linear-gradient(to bottom, rgba(28, 24, 18, 0.98), rgba(18, 15, 12, 1));
+    color: var(--white);
+    border-color: rgba(212, 175, 55, 0.5);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .ac-btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 30px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: linear-gradient(to bottom, rgba(32, 27, 20, 1), rgba(20, 17, 13, 1));
+    border-color: rgba(212, 175, 55, 0.7);
 }
 
 .ac-btn-outline {
-    background: transparent;
-    border: 2px solid var(--gold);
-    color: var(--gold);
+    background: linear-gradient(to bottom, rgba(22, 19, 15, 0.85), rgba(15, 12, 10, 0.95));
+    border-color: rgba(212, 175, 55, 0.4);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
 
 .ac-btn-outline:hover {
-    background: var(--gold);
-    color: var(--black);
+    background: linear-gradient(to bottom, rgba(28, 24, 18, 0.98), rgba(18, 15, 12, 1));
+    color: var(--white);
+    border-color: rgba(212, 175, 55, 0.6);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 /* ========== SECTION COMMON ========== */
@@ -251,15 +262,15 @@ body {
     text-align: center;
     margin-bottom: 48px;
     position: relative;
-    display: inline-block;
-    left: 50%;
-    transform: translateX(-50%);
+    display: block;
+    width: 100%;
+    padding-bottom: 16px;
 }
 
 .ac-section-title::after {
     content: '';
     position: absolute;
-    bottom: -12px;
+    bottom: 0;
     left: 50%;
     transform: translateX(-50%);
     width: 80px;
@@ -270,11 +281,8 @@ body {
 
 /* ========== O NAS ========== */
 .ac-about-card {
-    background: rgba(212, 175, 55, 0.05);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-radius: 16px;
-    padding: 48px;
+    background: transparent;
+    padding: 48px 24px;
     text-align: center;
 }
 
@@ -288,10 +296,11 @@ body {
 
 .ac-checklist {
     text-align: left;
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
     display: grid;
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 32px;
 }
 
 .ac-checklist-item {
@@ -370,21 +379,29 @@ body {
 
 /* ========== SKLEP ========== */
 .ac-shop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
+}
+
+.ac-shop .ac-section-title {
+    margin-bottom: 32px;
 }
 
 .ac-shop-link {
     display: inline-flex;
     align-items: center;
     gap: 20px;
-    padding: 18px 32px;
-    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(245, 215, 110, 0.05));
-    border: 2px solid var(--gold);
-    border-radius: 16px;
+    padding: 16px 32px;
+    background: linear-gradient(to bottom, rgba(28, 24, 18, 0.98), rgba(18, 15, 12, 1));
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 50px;
     text-decoration: none;
     transition: all 0.3s;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
 .ac-shop-link::before {
@@ -403,9 +420,10 @@ body {
 }
 
 .ac-shop-link:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 12px 40px var(--gold-glow);
-    border-color: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-color: rgba(212, 175, 55, 0.7);
+    background: linear-gradient(to bottom, rgba(32, 27, 20, 1), rgba(20, 17, 13, 1));
 }
 
 .ac-shop-icon {
@@ -417,6 +435,7 @@ body {
     align-items: center;
     justify-content: center;
     font-size: 24px;
+    color: var(--black);
 }
 
 .ac-shop-text {
@@ -424,15 +443,15 @@ body {
 }
 
 .ac-shop-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--gold-light);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
     display: block;
 }
 
 .ac-shop-subtitle {
     font-size: 14px;
-    color: var(--gray-400);
+    color: var(--gray-500);
 }
 
 .ac-shop-arrow {
@@ -447,7 +466,14 @@ body {
 
 /* ========== PARTNERZY ========== */
 .ac-partners {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
+}
+
+.ac-partners .ac-section-title {
+    margin-bottom: 32px;
 }
 
 .ac-partner-logo {
@@ -584,8 +610,8 @@ body {
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
     .ac-hero-logo {
-        width: 140px;
-        height: 140px;
+        width: 280px;
+        height: auto;
     }
     
     .ac-about-card {
@@ -593,6 +619,10 @@ body {
     }
     
     .ac-programs-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .ac-checklist {
         grid-template-columns: 1fr;
     }
     
@@ -616,7 +646,7 @@ body {
 <header class="ac-header" id="header">
     <div class="ac-header-container">
         <a href="{{ url('/') }}" class="ac-logo" aria-label="AcroClinic Strona Główna">
-            <img src="{{ asset('10/cropped-acroclinic-1.png') }}" alt="AcroClinic Logo">
+            <img src="{{ asset('10/acroclinic-1.png') }}" alt="AcroClinic Logo">
             <div class="ac-logo-text">
                 <span class="ac-logo-name">AcroClinic</span>
                 <span class="ac-logo-tagline">Organizacja akrobatyczna</span>
@@ -640,7 +670,7 @@ body {
 
 <!-- HERO -->
 <section id="top" class="ac-hero">
-    <img src="{{ asset('10/acroclinic.png') }}" alt="AcroClinic Logo" class="ac-hero-logo">
+    <img src="{{ asset('10/acroclinic-1-1024x834.png') }}" alt="AcroClinic Logo" class="ac-hero-logo">
     <h1>Rozumiemy, czujemy, trenujemy.</h1>
     <p class="ac-hero-subtitle">AcroClinic — pierwszy klub w Polsce w strukturze IMOPEKSIS.</p>
     <div class="ac-cta-buttons">
@@ -711,8 +741,8 @@ body {
 
 <!-- PROGRAMY -->
 <section class="ac-section" id="programy">
+    <h2 class="ac-section-title">Programy</h2>
     <div class="ac-programs-header">
-        <h2 class="ac-section-title">Programy</h2>
         <a href="#kontakt" class="ac-btn ac-btn-primary">Zgłoś udział</a>
     </div>
     
@@ -748,7 +778,13 @@ body {
 <section class="ac-section ac-shop">
     <h2 class="ac-section-title">Sklep AcroClinic</h2>
     <a href="https://acroclinicshop.wb-trade.pl/" target="_blank" rel="noopener" class="ac-shop-link" aria-label="Odwiedź sklep AcroClinic">
-        <div class="ac-shop-icon">🛒</div>
+        <div class="ac-shop-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+        </div>
         <div class="ac-shop-text">
             <span class="ac-shop-title">Sklep AcroClinic</span>
             <span class="ac-shop-subtitle">Profesjonalny sprzęt treningowy</span>
