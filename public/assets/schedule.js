@@ -10,7 +10,6 @@
   const rangeEl = $('.msc-sched-range');
   const stat = $('#msc-sched-status');
   const topForm = document.getElementById('msc-sched-top-add');
-  let currentFilterGroupId = ''; // '' = all groups
   const modeButtons = document.querySelectorAll('.msc-mode-btn');
   const fmtDayFull = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
   const fmtDayShort = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'numeric' });
@@ -128,11 +127,6 @@
       let rows = await api(endpoint);
       // Odfiltruj anulowane jeśli admin (mysessions już daje tylko scheduled)
       if (CAN_EDIT && Array.isArray(rows)) rows = rows.filter(r => r.status !== 'canceled');
-      
-      // Apply group filter if selected
-      if (currentFilterGroupId && Array.isArray(rows)) {
-        rows = rows.filter(r => String(r.group_id) === String(currentFilterGroupId));
-      }
       
       place(rows || []);
       if (rows && rows.length) {
@@ -719,61 +713,6 @@
     document.addEventListener('click', (e) => {
       if (!groupSearchInput.contains(e.target) && !groupResults.contains(e.target)) {
         groupResults.style.display = 'none';
-      }
-    });
-  }
-  
-  // Group filter search functionality (uses global allGroupsCache)
-  const filterSearchInput = document.getElementById('msc-filter-group-search');
-  const filterHiddenInput = document.getElementById('msc-filter-group');
-  const filterResults = document.getElementById('msc-filter-search-results');
-  
-  if (filterSearchInput && filterHiddenInput && filterResults) {
-    filterSearchInput.addEventListener('input', () => {
-      const query = filterSearchInput.value.trim().toLowerCase();
-      if (!query) {
-        filterResults.style.display = 'none';
-        filterResults.innerHTML = '';
-        filterHiddenInput.value = '';
-        currentFilterGroupId = '';
-        loadData();
-        return;
-      }
-      
-      const filtered = allGroupsCache.filter(g => {
-        const name = (g.name || g.code || '').toLowerCase();
-        return name.includes(query);
-      });
-      
-      if (filtered.length === 0) {
-        filterResults.innerHTML = '<div style="padding:8px;color:#888;">Brak wyników</div>';
-        filterResults.style.display = 'block';
-        return;
-      }
-      
-      filterResults.innerHTML = '<div class="group-result-item" data-group-id="" style="padding:8px;cursor:pointer;color:#aaa;border-bottom:1px solid #2a2a2a;font-style:italic;">Wszystkie grupy</div>' + filtered.map(g => {
-        const name = g.name || g.code || g.id;
-        return `<div class="group-result-item" data-group-id="${g.id}" style="padding:8px;cursor:pointer;color:#fff;border-bottom:1px solid #2a2a2a;">${name}</div>`;
-      }).join('');
-      filterResults.style.display = 'block';
-      
-      filterResults.querySelectorAll('.group-result-item').forEach(item => {
-        item.addEventListener('mouseenter', () => item.style.background = '#2a2a2a');
-        item.addEventListener('mouseleave', () => item.style.background = 'transparent');
-        item.addEventListener('click', () => {
-          const groupId = item.dataset.groupId;
-          filterSearchInput.value = groupId ? item.textContent : '';
-          filterHiddenInput.value = groupId;
-          currentFilterGroupId = groupId;
-          filterResults.style.display = 'none';
-          loadData();
-        });
-      });
-    });
-    
-    document.addEventListener('click', (e) => {
-      if (!filterSearchInput.contains(e.target) && !filterResults.contains(e.target)) {
-        filterResults.style.display = 'none';
       }
     });
   }

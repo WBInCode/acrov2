@@ -34,14 +34,6 @@
             </button>
         </div>
         
-        <!-- Filter by group -->
-        <div style="position:relative;min-width:180px;max-width:220px;flex:1 1 auto;">
-            <input type="text" id="msc-filter-group-search" placeholder="🔍 Filtruj po grupie..." 
-                   style="width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;padding:6px 8px;border-radius:4px;font-size:0.85rem;">
-            <input type="hidden" id="msc-filter-group">
-            <div id="msc-filter-search-results" style="display:none;position:absolute;top:100%;left:0;right:0;background:#1a1a1a;border:1px solid #333;border-top:none;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;z-index:100;"></div>
-        </div>
-        
         <div class="msc-mode-switch" role="group" aria-label="Tryb widoku" style="display:flex;flex-shrink:0;gap:0;">
             <button type="button" class="msc-btn-outline msc-mode-btn" data-mode="day">Dzień</button>
             <button type="button" class="msc-btn-outline msc-mode-btn msc-active"
