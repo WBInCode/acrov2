@@ -23,7 +23,7 @@ class ClassTypesController extends Controller
     public function store(Request $request)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -44,7 +44,7 @@ class ClassTypesController extends Controller
     public function update(Request $request, $id)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         

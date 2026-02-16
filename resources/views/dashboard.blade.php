@@ -25,14 +25,12 @@
     </div>
 
     <!-- ADMIN / MODERATOR / COACH VIEW -->
-    @if(in_array(Auth::user()->role, ['msc_admin', 'msc_moderator', 'coach']))
-        @if(Auth::user()->role !== 'coach')
+    @if(Auth::user()->isModerator())
         <a href="{{ url('/approvals') }}" class="msc-widget">
             <div class="msc-widget-icon">🧾</div>
             <div class="msc-widget-title">Nowe Rejestracje</div>
             <div class="msc-widget-desc">Sprawdź i zatwierdź oczekujących użytkowników.</div>
         </a>
-        @endif
         
         <a href="{{ url('/attendance') }}" class="msc-widget">
             <div class="msc-widget-icon">✅</div>
@@ -40,13 +38,11 @@
             <div class="msc-widget-desc">Szybkie sprawdzanie list obecności na dzisiaj.</div>
         </a>
 
-        @if(Auth::user()->role !== 'coach')
         <a href="{{ url('/payments') }}" class="msc-widget">
             <div class="msc-widget-icon">💳</div>
             <div class="msc-widget-title">Płatności</div>
             <div class="msc-widget-desc">Monitoruj wpłaty i statusy karnetów.</div>
         </a>
-        @endif
 
         <a href="{{ url('/messages') }}" class="msc-widget">
             <div class="msc-widget-icon">✉️</div>

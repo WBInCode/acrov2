@@ -180,14 +180,20 @@
       const uid = e.target.dataset.uid;
       if(uid && confirm('Usunąć trenera z grupy?')){
         api('groups/'+id+'/coaches/'+uid,{method:'DELETE'})
-          .then(()=> load())
+          .then(()=> {
+            const host = row.querySelector('[data-coaches]');
+            if(host) loadCoaches(id, host);
+          })
           .catch(err=> alert(err.message||'Błąd'));
       }
     } else if(e.target.matches('.grp-members .grp-badge')){
       const aid = e.target.dataset.aid;
       if(aid && confirm('Usunąć uczestnika z grupy?')){
         api('groups/'+id+'/members/'+aid,{method:'DELETE'})
-          .then(()=> load())
+          .then(()=> {
+            const host = row.querySelector('[data-members]');
+            if(host) loadMembers(id, host);
+          })
           .catch(err=> alert(err.message||'Błąd'));
       }
     } else if(e.target.matches('[data-act="save-edit"]')){
@@ -236,8 +242,24 @@
       description: editForm.querySelector('[name="description"]').value,
     };
     try {
-      await api('groups/'+groupId, {method:'PUT', body:JSON.stringify(data)});
-      load();
+      const updated = await api('groups/'+groupId, {method:'PUT', body:JSON.stringify(data)});
+      editForm.remove();
+      // Update row data attributes and display inline
+      if(updated){
+        row.dataset.name = updated.name || data.name;
+        row.dataset.color = updated.color || data.color;
+        row.dataset.capacity = updated.capacity || data.capacity;
+        row.dataset.description = updated.description || data.description || '';
+        row.dataset.classTypeId = updated.class_type_id || data.class_type_id;
+        const nameEl = row.querySelector('[data-name]');
+        if(nameEl) nameEl.textContent = updated.name || data.name;
+        const capEl = row.querySelector('[data-capacity]');
+        if(capEl) capEl.textContent = 'max: ' + (updated.capacity || data.capacity);
+        const colorEl = row.querySelector('[data-color]');
+        if(colorEl) colorEl.style.background = updated.color || data.color;
+        const descEl = row.querySelector('[data-description]');
+        if(descEl) descEl.textContent = updated.description || data.description || '';
+      }
     } catch(err){
       alert(err.message||'Błąd zapisu');
     }
@@ -288,7 +310,8 @@
       selectedBox.innerHTML = Array.from(selectedUsers).map(userId => {
         const user = users.find(u => u.id == userId);
         const name = user ? (user.display_name || user.email) : userId;
-        return `<span class="grp-selected-tag">${name}<button type="button" data-user-id="${userId}">×</button></span>`;
+        const label = user && user.email ? name + ' (' + user.email + ')' : name;
+        return `<span class="grp-selected-tag">${label}<button type="button" data-user-id="${userId}">×</button></span>`;
       }).join('');
       selectedBox.querySelectorAll('.grp-selected-tag button').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -303,8 +326,9 @@
       if(!query){ resultsBox.style.display = 'none'; resultsBox.innerHTML = ''; return; }
 
       const filtered = users.filter(u => {
-        const name = (u.display_name || u.first_name || u.last_name || u.email || '').toLowerCase();
-        return name.includes(query);
+        const name = (u.display_name || u.first_name || u.last_name || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        return name.includes(query) || email.includes(query);
       });
 
       if(filtered.length === 0){
@@ -315,8 +339,9 @@
 
       resultsBox.innerHTML = filtered.map(u => {
         const name = u.display_name || u.first_name || u.last_name || u.email || u.id;
+        const label = u.email ? name + ' (' + u.email + ')' : name;
         const isSelected = selectedUsers.has(u.id.toString());
-        return `<div class="grp-search-item" data-user-id="${u.id}"><input type="checkbox" ${isSelected?'checked':''}><span>${name}</span></div>`;
+        return `<div class="grp-search-item" data-user-id="${u.id}"><input type="checkbox" ${isSelected?'checked':''}><span>${label}</span></div>`;
       }).join('');
       resultsBox.style.display = 'block';
 
@@ -351,7 +376,10 @@
           }
         }
         div.remove();
-        load();
+        const coachesHost = row.querySelector('[data-coaches]');
+        const membersHost = row.querySelector('[data-members]');
+        if(type === 'coach' && coachesHost) loadCoaches(groupId, coachesHost);
+        else if(membersHost) loadMembers(groupId, membersHost);
       } catch(err){ alert(err.message||'Błąd'); }
     });
 

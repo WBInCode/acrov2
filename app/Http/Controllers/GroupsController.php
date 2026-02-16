@@ -38,7 +38,7 @@ class GroupsController extends Controller
     public function store(Request $request)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -66,7 +66,7 @@ class GroupsController extends Controller
     public function update(Request $request, $id)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -128,7 +128,7 @@ class GroupsController extends Controller
     public function addCoach(Request $request, $groupId)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -160,7 +160,7 @@ class GroupsController extends Controller
     public function removeCoach($groupId, $userId)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -198,7 +198,7 @@ class GroupsController extends Controller
     public function addMember(Request $request, $groupId)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         
@@ -226,7 +226,7 @@ class GroupsController extends Controller
     public function removeMember($groupId, $athleteId)
     {
         // Autoryzacja
-        if (!auth()->user()->isModerator() && auth()->user()->role !== 'coach') {
+        if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
         

@@ -18,7 +18,7 @@
                 <span class="msc-tab-icon">✏️</span>
                 <span class="msc-tab-label">Nowa wiadomość</span>
             </button>
-            @if(in_array(auth()->user()->role ?? '', ['admin', 'coach', 'moderator', 'msc_admin', 'msc_moderator']))
+            @if(auth()->user()->isModerator())
             <button type="button" class="msc-msg-tab" data-tab="broadcast" data-broadcast>
                 <span class="msc-tab-icon">📢</span>
                 <span class="msc-tab-label">Wyślij do wielu</span>
@@ -786,7 +786,7 @@ button.msc-msg-tab-primary {
     window.MSC_MESSAGES = {
         root: '/api/',
         nonce: '{{ csrf_token() }}',
-        isAdmin: {{ in_array(auth()->user()->role ?? '', ['admin', 'coach', 'moderator', 'msc_admin', 'msc_moderator']) ? '1' : '0' }}
+        isAdmin: {{ auth()->user()->isModerator() ? '1' : '0' }}
     };
 </script>
 <script src="{{ asset('assets/messages.js') }}"></script>

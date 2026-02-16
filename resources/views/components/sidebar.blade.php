@@ -36,24 +36,6 @@
             <a href="{{ url('/settings') }}" class="{{ request()->is('settings') ? 'active' : '' }}">
                 <span class="ico">⚙️</span> <span>Ustawienia</span>
             </a>
-        @elseif(auth()->user()->role === 'coach')
-            <!-- Trainer View - Limited -->
-            <div class="msc-nav-section">Moje Zajęcia</div>
-            <a href="{{ url('/schedule') }}" class="{{ request()->is('schedule') ? 'active' : '' }}">
-                <span class="ico">📅</span> <span>Plan zajęć</span>
-            </a>
-            <a href="{{ url('/attendance') }}" class="{{ request()->is('attendance') ? 'active' : '' }}">
-                <span class="ico">✅</span> <span>Obecności</span>
-            </a>
-            <a href="{{ url('/groups') }}" class="{{ request()->is('groups') ? 'active' : '' }}">
-                <span class="ico">👥</span> <span>Moje Grupy</span>
-            </a>
-            <a href="{{ url('/messages') }}" class="{{ request()->is('messages') ? 'active' : '' }}">
-                <span class="ico">💬</span> <span>Wiadomości</span>
-            </a>
-            <a href="{{ url('/settings') }}" class="{{ request()->is('settings') ? 'active' : '' }}">
-                <span class="ico">👤</span> <span>Moje Konto</span>
-            </a>
         @else
             <!-- Client Links -->
             <div class="msc-nav-section">Mój Profil</div>

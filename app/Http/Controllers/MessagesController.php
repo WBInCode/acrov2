@@ -116,7 +116,7 @@ class MessagesController extends Controller
         $search = $request->query('s', '');
         
         // Sprawdź czy użytkownik jest adminem/trenerem
-        $isAdmin = in_array($user->role, ['admin', 'coach', 'moderator', 'msc_admin', 'msc_moderator']);
+        $isAdmin = $user->isModerator();
         
         if ($isAdmin) {
             // Admini widzą wszystkich użytkowników
@@ -152,7 +152,7 @@ class MessagesController extends Controller
             
             // Jeśli nie ma żadnych trenerów, pokaż tylko administratorów
             if (empty($coachIds)) {
-                $query = User::whereIn('role', ['admin', 'msc_admin'])
+                $query = User::where('role', 'msc_admin')
                     ->where('id', '!=', $user->id);
             }
             
@@ -170,9 +170,8 @@ class MessagesController extends Controller
         return response()->json($users->map(function ($u) {
             $displayName = trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? ''));
             $roleLabel = match($u->role) {
-                'admin', 'msc_admin' => 'Administrator',
-                'coach' => 'Trener',
-                'moderator', 'msc_moderator' => 'Trener',
+                'msc_admin' => 'Administrator',
+                'msc_moderator' => 'Trener',
                 default => 'Uczestnik',
             };
             

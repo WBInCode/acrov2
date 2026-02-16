@@ -10,8 +10,6 @@
   const rangeEl = $('.msc-sched-range');
   const stat = $('#msc-sched-status');
   const topForm = document.getElementById('msc-sched-top-add');
-  const filterGroupSelect = document.getElementById('msc-filter-group');
-  let coachGroupsCache = null;
   let currentFilterGroupId = ''; // '' = all groups
   const modeButtons = document.querySelectorAll('.msc-mode-btn');
   const fmtDayFull = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -598,14 +596,6 @@
     }
   });
 
-  // Filter by group
-  if (filterGroupSelect) {
-    filterGroupSelect.addEventListener('change', e => {
-      currentFilterGroupId = e.target.value;
-      loadData();
-    });
-  }
-
   // Zamknięcie formularza ESC (backup - modal ma własny handler)
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
@@ -624,34 +614,13 @@
     if (grid && grid.isConnected) { loadData(); }
   });
   window.MSC_SCHEDULE_API = { reload: loadData };
-  // --- Top quick-add form (admin/coach) ---
+  // --- Top quick-add form (admin) ---
   if (CAN_EDIT && topForm) {
-    const sel = topForm.querySelector('select[name="group_id"]');
-    const statusEl = topForm.querySelector('[data-status]');
-    // No explicit color input; color derives from class type/group
+    const addStatus = document.getElementById('msc-add-status');
     // prefill date & hours
     try { const d = new Date(); const pad = n => String(n).padStart(2, '0'); topForm.querySelector('input[name="date"]').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; const fh = d.getHours(); const th = (fh + 1) % 24; topForm.querySelector('input[name="from"]').value = pad(fh) + ':00'; topForm.querySelector('input[name="to"]').value = pad(th) + ':00'; } catch { }
-    function loadGroups() {
-      statusEl.textContent = 'Ładowanie typów...';
-      fetch(ROOT + 'groups?role=coach', { headers: { 'X-CSRF-TOKEN': NONCE, 'Accept': 'application/json' } })
-        .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-        .then(list => {
-          coachGroupsCache = list || []; sel.innerHTML = '';
-          if (!coachGroupsCache.length) { sel.innerHTML = '<option value="">Brak typów</option>'; statusEl.textContent = ''; return; }
-          sel.appendChild(new Option('Typ zajęć', ''));
-          coachGroupsCache.forEach(g => sel.appendChild(new Option(g.name, g.id)));
-          statusEl.textContent = '';
-          
-          // Populate filter dropdown too
-          if (filterGroupSelect) {
-            filterGroupSelect.innerHTML = '<option value="">Wszystkie grupy</option>';
-            coachGroupsCache.forEach(g => filterGroupSelect.appendChild(new Option(g.name, g.id)));
-          }
-        })
-        .catch(e => { sel.innerHTML = '<option value="">Błąd</option>'; statusEl.textContent = e.message || 'Błąd'; });
-    }
-    loadGroups();
-    // Keep group selection simple; color is derived server-side
+    // The group search for the top form uses #msc-new-group-search + #msc-new-group (hidden)
+    // which is handled by the text-search section below (allGroupsCache).
     topForm.addEventListener('submit', ev => {
       ev.preventDefault();
       const fd = new FormData(topForm);
@@ -659,98 +628,14 @@
       const date = fd.get('date');
       const from = fd.get('from');
       const to = fd.get('to');
-      if (!group_id || !date || !from || !to) { statusEl.textContent = 'Brak danych.'; return; }
-      if (to <= from) { statusEl.textContent = 'Złe godziny.'; return; }
-      statusEl.textContent = 'Zapisywanie...';
+      if (!group_id || !date || !from || !to) { if(addStatus) addStatus.textContent = 'Wybierz grupę i wypełnij dane.'; return; }
+      if (to <= from) { if(addStatus) addStatus.textContent = 'Godzina końca musi być po starcie.'; return; }
+      if(addStatus) addStatus.textContent = 'Zapisywanie...';
       fetch(ROOT + 'sessions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': NONCE }, body: JSON.stringify({ group_id: Number(group_id), starts_at: `${date} ${from}:00`, ends_at: `${date} ${to}:00`, status: 'scheduled' }) })
         .then(async r => { if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); if (j.message) m = j.message; } catch { } throw new Error(m); } return r.json(); })
-        .then(() => { statusEl.textContent = 'Dodano'; setTimeout(() => { statusEl.textContent = ''; document.dispatchEvent(new CustomEvent('msc:sessions:changed')); }, 150); })
-        .catch(err => statusEl.textContent = err.message || 'Błąd');
+        .then(() => { if(addStatus) addStatus.textContent = '✓ Dodano'; const gs = document.getElementById('msc-new-group-search'); if(gs) gs.value = ''; const gh = document.getElementById('msc-new-group'); if(gh) gh.value = ''; setTimeout(() => { if(addStatus) addStatus.textContent = ''; document.dispatchEvent(new CustomEvent('msc:sessions:changed')); }, 150); })
+        .catch(err => { if(addStatus) addStatus.textContent = err.message || 'Błąd'; });
     });
-
-    // --- Recurring form ---
-    const recForm = document.getElementById('msc-rec-form');
-    if (recForm) {
-      const recSel = recForm.querySelector('select[name="group_id"]');
-      const recStatus = recForm.querySelector('[data-status]');
-      const recDelBtn = recForm.querySelector('[data-rec-delete]');
-      // Prefill dates: from today to +6 weeks, and clamp time from settings
-      try {
-        const d = new Date(); const pad = n => String(n).padStart(2, '0');
-        recForm.querySelector('input[name="date_from"]').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        const e = new Date(d); e.setDate(e.getDate() + 42);
-        recForm.querySelector('input[name="date_to"]').value = `${e.getFullYear()}-${pad(e.getMonth() + 1)}-${pad(e.getDate())}`;
-        const wf = C.workHours && C.workHours.from || '08:00'; const wt = C.workHours && C.workHours.to || '20:00';
-        recForm.querySelector('input[name="from"]').value = wf; recForm.querySelector('input[name="to"]').value = wt;
-      } catch { }
-      // Reuse loaded groups
-      function populateRecGroups() {
-        recSel.innerHTML = '';
-        if (coachGroupsCache && coachGroupsCache.length) {
-          recSel.appendChild(new Option('Typ zajęć', ''));
-          coachGroupsCache.forEach(g => recSel.appendChild(new Option(g.name, g.id)));
-        } else {
-          recSel.appendChild(new Option('Ładowanie...', ''));
-          fetch(ROOT + 'groups?role=coach', { headers: { 'X-CSRF-TOKEN': NONCE, 'Accept': 'application/json' } })
-            .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-            .then(list => { coachGroupsCache = list || []; recSel.innerHTML = ''; recSel.appendChild(new Option('Typ zajęć', '')); coachGroupsCache.forEach(g => recSel.appendChild(new Option(g.name, g.id))); })
-            .catch(() => { recSel.innerHTML = ''; recSel.appendChild(new Option('Błąd', '')); });
-        }
-      }
-      populateRecGroups();
-      recForm.addEventListener('submit', (ev) => {
-        ev.preventDefault();
-        const fd = new FormData(recForm);
-        const group_id = fd.get('group_id');
-        const date_from = fd.get('date_from');
-        const date_to = fd.get('date_to');
-        const weekday = parseInt(fd.get('weekday'), 10);
-        const from = fd.get('from');
-        const to = fd.get('to');
-        if (!group_id || !date_from || !date_to || !weekday || !from || !to) { recStatus.textContent = 'Brak danych.'; return; }
-        if (to <= from) { recStatus.textContent = 'Złe godziny.'; return; }
-        recStatus.textContent = 'Przetwarzanie...';
-        fetch(ROOT + 'sessions/recurring', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': NONCE },
-          body: JSON.stringify({ group_id: Number(group_id), date_from, date_to, weekday: Number(weekday), time_from: from, time_to: to, status: 'scheduled' })
-        }).then(async r => {
-          if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); if (j.message) m = j.message; } catch { } throw new Error(m); }
-          return r.json();
-        }).then(res => {
-          const c = (res && typeof res.created === 'number') ? res.created : 0;
-          recStatus.textContent = c > 0 ? ('Utworzono: ' + c) : 'Brak nowych (istniały).';
-          // refresh grid after brief delay
-          setTimeout(() => { document.dispatchEvent(new CustomEvent('msc:sessions:changed')); }, 150);
-        }).catch(err => { recStatus.textContent = err.message || 'Błąd'; });
-      });
-      // Delete recurring
-      if (recDelBtn) {
-        recDelBtn.addEventListener('click', () => {
-          const fd = new FormData(recForm);
-          const group_id = fd.get('group_id');
-          const date_from = fd.get('date_from');
-          const date_to = fd.get('date_to');
-          const weekday = parseInt(fd.get('weekday'), 10);
-          const from = fd.get('from');
-          if (!group_id || !date_from || !date_to || !weekday || !from) { recStatus.textContent = 'Brak danych.'; return; }
-          uiConfirmModal({ title: 'Usuń cykliczne', message: 'Usunąć wszystkie zajęcia w tej serii?', okLabel: 'Usuń', cancelLabel: 'Anuluj', danger: true }).then(ok => {
-            if (!ok) return;
-            recStatus.textContent = 'Usuwanie...';
-            fetch(ROOT + 'sessions/recurring/delete', {
-              method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': NONCE },
-              body: JSON.stringify({ group_id: Number(group_id), date_from, date_to, weekday: Number(weekday), time_from: from })
-            }).then(async r => {
-              if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); if (j.message) m = j.message; } catch { } throw new Error(m); }
-              return r.json();
-            }).then(res => {
-              const d = (res && typeof res.deleted === 'number') ? res.deleted : 0;
-              recStatus.textContent = 'Usunięto: ' + d;
-              setTimeout(() => { document.dispatchEvent(new CustomEvent('msc:sessions:changed')); }, 150);
-            }).catch(err => { recStatus.textContent = err.message || 'Błąd'; });
-          });
-        });
-      }
-    }
   }
   // Dodatkowy twardy blok dla uczestnika: przechwycenie kliknięć zanim stare cache'owane js je obsłuży
   if (!CAN_EDIT) {
@@ -877,7 +762,7 @@
         item.addEventListener('mouseleave', () => item.style.background = 'transparent');
         item.addEventListener('click', () => {
           const groupId = item.dataset.groupId;
-          filterSearchInput.value = item.textContent;
+          filterSearchInput.value = groupId ? item.textContent : '';
           filterHiddenInput.value = groupId;
           currentFilterGroupId = groupId;
           filterResults.style.display = 'none';

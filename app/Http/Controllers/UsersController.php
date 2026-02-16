@@ -22,9 +22,9 @@ class UsersController extends Controller
         // Filtrowanie po typie (coach = admin/coach, participant = reszta)
         if ($request->has('type')) {
             if ($request->type === 'coach') {
-                $query->whereIn('role', ['admin', 'coach', 'moderator', 'msc_admin', 'msc_moderator']);
+                $query->whereIn('role', ['msc_admin', 'msc_moderator']);
             } else {
-                $query->whereNotIn('role', ['admin', 'coach', 'moderator', 'msc_admin', 'msc_moderator']);
+                $query->whereNotIn('role', ['msc_admin', 'msc_moderator']);
             }
         }
         
@@ -53,7 +53,7 @@ class UsersController extends Controller
                 'user_login' => $user->email,
                 'email' => $user->email,
                 'role' => $user->role ?? 'participant',
-                'is_admin' => in_array($user->role ?? '', ['admin', 'coach', 'moderator', 'msc_admin', 'msc_moderator']),
+                'is_admin' => in_array($user->role ?? '', ['msc_admin', 'msc_moderator']),
             ];
         }));
     }
