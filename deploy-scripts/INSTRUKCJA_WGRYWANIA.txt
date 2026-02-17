@@ -1,0 +1,143 @@
+═══════════════════════════════════════════════════════════════
+  PLIKI DO WGRANIA NA SERWER - PASSWORD RESET FIX
+═══════════════════════════════════════════════════════════════
+
+📅 Data: 17.02.2026
+🎯 Cel: Włączenie wysyłania emaili przy resetowaniu hasła
+
+═══════════════════════════════════════════════════════════════
+  PLIKI APLIKACJI (DO NADPISANIA NA SERWERZE)
+═══════════════════════════════════════════════════════════════
+
+1️⃣  app/Http/Controllers/ForgotPasswordController.php
+   └─ Wgraj do: /public_html/preview/app/Http/Controllers/
+   └─ Zmiana: Wysyła email zamiast logować do pliku
+
+2️⃣  app/Mail/ResetPasswordMail.php
+   └─ Wgraj do: /public_html/preview/app/Mail/
+   └─ NOWY PLIK - klasa Mailable
+
+3️⃣  resources/views/emails/reset-password.blade.php
+   └─ Wgraj do: /public_html/preview/resources/views/emails/
+   └─ NOWY PLIK - szablon HTML emaila
+   └─ UWAGA: Utwórz folder "emails" jeśli nie istnieje!
+
+4️⃣  .env (plik na serwerze - MASZ JUŻ SKONFIGUROWANE! ✅)
+   └─ Plik: /public_html/preview/.env
+   └─ Obecna konfiguracja (POWINNO DZIAŁAĆ):
+   
+   MAIL_MAILER=smtp
+   MAIL_HOST=smtp.lh.pl
+   MAIL_PORT=587
+   MAIL_USERNAME=kontakt@acroclinic.pl
+   MAIL_PASSWORD=uY28UcmlC1avp@HC
+   MAIL_ENCRYPTION=tls
+   MAIL_FROM_ADDRESS="kontakt@acroclinic.pl"
+   MAIL_FROM_NAME="Acroclinic Dziennik"
+
+   📌 Alternatywa (jeśli nie działa):
+   MAIL_HOST=mail-server383307.lh.pl
+   MAIL_PORT=465
+   MAIL_ENCRYPTION=ssl
+
+═══════════════════════════════════════════════════════════════
+  PLIKI POMOCNICZE (DO URUCHOMIENIA NA SERWERZE)
+═══════════════════════════════════════════════════════════════
+
+Wszystkie pliki z folderu deploy-scripts/ wgrywasz do:
+/public_html/preview/
+
+⚠️ UWAGA: Tam gdzie jest index.php (główny folder preview)
+⚠️ NIE DO preview/public/ - u Ciebie public został przeniesiony!
+
+Kolejność wykonania (patrz: README.txt):
+1. ~~symlink.php~~ - POMIŃ! Nie jest potrzebny w Twojej konfiguracji
+2. migrate.php - tylko jeśli jeszcze nie uruchamiałeś
+3. clear.php
+4. optimize.php
+5. test-email.php (opcjonalny)
+
+═══════════════════════════════════════════════════════════════
+  INSTRUKCJA KROK PO KROKU
+═══════════════════════════════════════════════════════════════
+
+ETAP 1: EMAIL - MASZ JUŻ SKONFIGUROWANE! ✅
+─────────────────────────────────
+Email kontakt@acroclinic.pl już istnieje i jest w .env!
+
+Opcjonalnie - sprawdź czy działa:
+1. Wgraj test-email.php do /public_html/preview/
+2. Otwórz: https://preview.acroclinic.pl/test-email.php
+3. Wpisz swój email testowy i wyślij
+4. Sprawdź czy przyszedł email
+5. USUŃ plik test-email.php!
+
+Jeśli test NIE działa - zobacz "Alternatywa" w ETAP 3.
+
+ETAP 2: WGRAJ PLIKI APLIKACJI
+─────────────────────────────────
+1. W cPanel otwórz "Menedżer plików"
+2. Przejdź do /public_html/preview/
+
+3. UTWÓRZ FOLDER emails:
+   - Przejdź do: resources/views/
+   - Kliknij "Nowy folder"
+   - Nazwij: emails
+
+4. WGRAJ ForgotPasswordController.php:
+   - Przejdź do: app/Http/Controllers/
+   - Prześlij plik (nadpisz istniejący)
+
+5. UTWÓRZ FOLDER Mail:
+   - Przejdź do: app/
+   - Kliknij "Nowy folder"
+   - Nazwij: Mail
+
+6. WGRAJ ResetPasswordMail.php:
+   - Przejdź do: app/Mail/
+   - Prześlij plik
+
+7. WGRAJ reset-password.blade.php:
+   - Przejdź do: resources/views/emails/
+   - Prześlij plik
+
+ETAP 3: WYCZYŚĆ I ZOPTYMALIZUJ CACHE
+─────────────────────────────────
+1. Wgraj clear.php do /public_html/preview/
+2. Otwórz: https://preview.acroclinic.pl/clear.php
+3. Zobaczysz checkmarki
+4. USUŃ plik clear.php
+
+5. Wgraj optimize.php do /public_html/preview/
+6. Otwórz: https://preview.acroclinic.pl/optimize.php
+7. Zobaczysz checkmarki
+8. USUŃ plik optimize.php
+
+ETAP 4: TEST PASSWORD RESET!
+─────────────────────────────────
+1. Wejdź na: https://preview.acroclinic.pl
+2. Kliknij "Dziennik" → Zakładka "Zapomniałeś hasła?"
+3. Wpisz swój email (np. admin@acroclinic.pl)
+4. Kliknij "Wyślij link"
+5. Sprawdź skrzynkę email! (też SPAM)
+6. Kliknij link w emailu
+7. Ustaw nowe hasło
+8. ✅ Zaloguj się nowym hasłem
+
+═══════════════════════════════════════════════════════════════
+  ⚠️  CO JEŚLI EMAIL NIE PRZYCHODZI?
+═══════════════════════════════════════════════════════════════
+
+1. Sprawdź folder SPAM
+2. Sprawdź logi: /public_html/preview/storage/logs/laravel.log
+3. Uruchom test-email.php (ETAP 1) i zobacz błąd
+4. Zmień .env na alternatywną konfigurację:
+   MAIL_HOST=mail-server383307.lh.pl
+   MAIL_PORT=465
+   MAIL_ENCRYPTION=ssl
+5. Uruchom clear.php + optimize.php ponownie
+6. Testuj znowu
+
+═══════════════════════════════════════════════════════════════
+
+Good luck! 🚀

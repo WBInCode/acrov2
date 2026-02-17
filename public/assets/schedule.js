@@ -36,9 +36,18 @@
   function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   const CAN_EDIT = CAN_MANAGE === true || CAN_MANAGE === 1; // explicit
-  let viewMode = 'week'; // default start in week view
+  
+  // Auto-switch to day view on mobile devices
+  let viewMode = (window.innerWidth <= 640) ? 'day' : 'week';
   let currentWeekStart = weekStart(new Date());
   let currentDay = new Date(); currentDay.setHours(0, 0, 0, 0);
+
+  // Update active button on init
+  if (modeButtons.length) {
+    modeButtons.forEach(b => {
+      b.classList.toggle('msc-active', b.getAttribute('data-mode') === viewMode);
+    });
+  }
 
   function parseHHMM(s) {
     if (!s || typeof s !== 'string') return { h: 8, m: 0 };

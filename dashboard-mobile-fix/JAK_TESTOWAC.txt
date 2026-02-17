@@ -1,0 +1,133 @@
+═══════════════════════════════════════════════════════════════════════
+   JAK PRZETESTOWAĆ RESPONSIVE DASHBOARD - INSTRUKCJA
+═══════════════════════════════════════════════════════════════════════
+
+WAŻNE: Hamburger menu jest NIEWIDOCZNE na desktopie!
+        Pojawia się TYLKO na ekranach ≤768px (telefony/tablety)
+
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ METODA 1: Chrome DevTools (NAJŁATWIEJSZA)                            │
+└───────────────────────────────────────────────────────────────────────┘
+
+1. Otwórz stronę: http://acroclinic-pl.test/dashboard
+   (lub: https://preview.acroclinic.pl/dashboard)
+
+2. Naciśnij: F12 (lub Ctrl+Shift+I)
+
+3. Naciśnij: Ctrl+Shift+M (Toggle device toolbar)
+   Lub kliknij ikonę telefonu w górnym lewym rogu DevTools
+
+4. Wybierz urządzenie: "iPhone 12 Pro" lub "Responsive"
+
+5. Jeśli wybierasz "Responsive" - ustaw szerokość: 375px
+
+6. ODŚWIEŻ STRONĘ: Ctrl+Shift+R (żeby wyczyścić cache)
+
+7. ✅ SPRAWDŹ:
+   - W lewym górnym rogu powinien być hamburger (☰)
+   - Sidebar powinien być ukryty
+   - Kliknięcie hamburgera wysuwą sidebar z lewej
+   - Content zajmuje całą szerokość
+
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ METODA 2: Zmień rozmiar okna przeglądarki                            │
+└───────────────────────────────────────────────────────────────────────┘
+
+1. Otwórz stronę w Chrome/Edge
+
+2. Zmniejsz szerokość okna przeglądarki do ~400px
+   (przeciągnij prawą krawędź okna w lewo)
+
+3. Odśwież: Ctrl+Shift+R
+
+4. Hamburger powinien się pojawić
+
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ METODA 3: Test na prawdziwym telefonie                               │
+└───────────────────────────────────────────────────────────────────────┘
+
+1. Na telefonie otwórz: https://preview.acroclinic.pl/dashboard
+   (Laragon lokalnie: http://192.168.x.x/dashboard)
+
+2. Zaloguj się
+
+3. Wymuś odświeżenie: przeciągnij palcem od góry w dół
+
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ TROUBLESHOOTING - "Nie widzę hamburgera"                             │
+└───────────────────────────────────────────────────────────────────────┘
+
+❌ Problem: Hamburger nie widoczny na desktop
+   ✅ To normalne! Jest ukryty na ekranach >768px
+
+❌ Problem: Hamburger nie widoczny na telefonie/DevTools mobile
+   ✅ Rozwiązanie:
+      1. Ctrl+Shift+R (wymuś odświeżenie)
+      2. Sprawdź Console (F12 → Console) czy są błędy
+      3. Sprawdź Network czy dashboard.css się załadował
+      4. Wyloguj się i zaloguj ponownie
+
+❌ Problem: Sidebar nadal zajmuje cały ekran
+   ✅ Sprawdź Console czy są błędy JavaScript
+   ✅ Upewnij się że wgrałeś OBA pliki:
+      - dashboard.css
+      - app.blade.php
+
+❌ Problem: Na produkcji nie działa, lokalnie OK
+   ✅ Uruchom na serwerze:
+      https://preview.acroclinic.pl/clear.php
+      https://preview.acroclinic.pl/optimize.php
+   ✅ Wymuś odświeżenie: Ctrl+Shift+R
+   ✅ Sprawdź czy pliki zostały dobrze wgrane (porównaj datę modyfikacji)
+
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ BREAKPOINTY (kiedy zmiany są widoczne)                               │
+└───────────────────────────────────────────────────────────────────────┘
+
+Desktop (>1024px):
+   • Sidebar widoczny na stałe po lewej
+   • Hamburger ukryty
+   • Grid: 3-4 kolumny
+
+Tablet (769-1024px):
+   • Sidebar widoczny na stałe
+   • Hamburger ukryty
+   • Grid: 2-3 kolumny
+
+Mobile (≤768px):
+   • Hamburger WIDOCZNY ☰
+   • Sidebar UKRYTY (wysuwany)
+   • Grid: 1 kolumna
+
+Small phones (≤480px):
+   • Jak mobile ale mniejsze paddingi
+
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ SZYBKI TEST W CHROME                                                 │
+└───────────────────────────────────────────────────────────────────────┘
+
+Krok po kroku:
+
+1. Otwórz: http://acroclinic-pl.test/dashboard
+2. F12
+3. Ctrl+Shift+M
+4. Wybierz "iPhone 12 Pro" z listy
+5. Ctrl+Shift+R
+6. Sprawdź lewy górny róg - powinien być ☰
+7. Kliknij ☰ - sidebar powinien wysunąć się z lewej
+
+
+═══════════════════════════════════════════════════════════════════════
+                    TO POWINNO DZIAŁAĆ! 
+═══════════════════════════════════════════════════════════════════════
+
+Jeśli nadal nie działa:
+• Zrób screenshot Console (F12 → Console)
+• Zrób screenshot Network (F12 → Network → odśwież → filtruj "css")
+• Sprawdź czy dashboard.css ma nową datę modyfikacji

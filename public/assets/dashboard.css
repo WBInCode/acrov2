@@ -287,33 +287,445 @@ body, html {
 }
 
 /* ========================================
-   RESPONSIVE - Mobile
+   HAMBURGER MENU BUTTON
    ======================================== */
-@media (max-width: 768px) {
-    .msc-d-sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        border-right: none;
-        border-bottom: 1px solid var(--msc-border);
+.msc-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 10px;
+    cursor: pointer;
+    z-index: 200;
+}
+
+.msc-hamburger span {
+    width: 25px;
+    height: 3px;
+    background: var(--msc-gold);
+    border-radius: 2px;
+    transition: 0.3s;
+}
+
+/* Sidebar overlay - hidden by default */
+.msc-sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 149;
+}
+.msc-sidebar-overlay.msc-overlay-visible {
+    display: block;
+}
+
+/* ========================================
+   SCHEDULE/CALENDAR MOBILE FIXES
+   ======================================== */
+@media (max-width: 860px) {
+    /* Toolbar stacks vertically on mobile */
+    .msc-sched-toolbar,
+    .msc-theme .msc-sched-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    /* Mode buttons full width */
+    .msc-mode-switch {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .msc-mode-btn {
+        flex: 1 !important;
+        padding: 10px !important;
+        font-size: 0.9rem !important;
+    }
+
+    /* Navigation buttons centered */
+    .msc-sched-toolbar > div:first-child {
+        justify-content: center !important;
+    }
+
+    .msc-sched-range {
+        font-size: 0.9rem !important;
+        padding: 0 10px !important;
+    }
+
+    /* Grid improvements */
+    .msc-sched-wrapper,
+    .msc-theme .msc-sched-wrapper {
+        padding: 8px !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+
+    .msc-sched-grid,
+    .msc-theme .msc-sched-grid {
+        font-size: 0.75rem !important;
+        min-width: 600px !important; /* Force horizontal scroll for week view */
+    }
+
+    /* Smaller grid columns for mobile week view */
+    .msc-sched-row:not(.msc-single-day),
+    .msc-theme .msc-sched-row:not(.msc-single-day) {
+        grid-template-columns: 50px repeat(7, minmax(70px, 1fr)) !important;
+    }
+
+    /* Day view gets full width */
+    .msc-sched-row.msc-single-day,
+    .msc-theme .msc-sched-row.msc-single-day {
+        grid-template-columns: 50px 1fr !important;
+        min-width: auto !important;
+    }
+
+    .msc-sched-row.msc-single-day .msc-sched-grid,
+    .msc-theme .msc-sched-row.msc-single-day .msc-sched-grid {
+        min-width: auto !important;
+    }
+
+    /* Cell heights */
+    .msc-sched-slot,
+    .msc-theme .msc-sched-slot {
+        min-height: 50px !important;
+        height: 50px !important;
+    }
+
+    .msc-sched-head,
+    .msc-theme .msc-sched-head {
+        min-height: 40px !important;
+    }
+
+    /* Header text - abbreviated */
+    .msc-sched-dayhead,
+    .msc-theme .msc-sched-dayhead {
+        font-size: 0.7rem !important;
+        padding: 6px 2px !important;
+        line-height: 1.2 !important;
+    }
+
+    .msc-sched-hour,
+    .msc-theme .msc-sched-hour {
+        font-size: 0.7rem !important;
+        padding: 4px 2px !important;
+    }
+
+    /* Event styling - better touch targets */
+    .msc-sched-event,
+    .msc-theme .msc-sched-event {
+        font-size: 0.65rem !important;
+        padding: 6px 4px !important;
+        line-height: 1.3 !important;
+        min-height: 36px !important;
+    }
+
+    .msc-sched-event strong {
+        font-size: 0.7rem !important;
+    }
+
+    .msc-sched-del {
+        width: 24px !important;
+        height: 24px !important;
+        font-size: 1.2rem !important;
+    }
+
+    /* Top form (admin add session) */
+    #msc-sched-top-add {
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+
+    #msc-sched-top-add input,
+    #msc-sched-top-add button {
+        width: 100% !important;
+        min-width: auto !important;
+    }
+
+    #msc-sched-top-add .msc-btn-primary {
+        padding: 12px !important;
+        font-size: 1rem !important;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Even tighter on small phones */
+    .msc-sched-wrapper,
+    .msc-theme .msc-sched-wrapper {
+        padding: 6px !important;
+    }
+
+    .msc-sched-grid,
+    .msc-theme .msc-sched-grid {
+        font-size: 0.7rem !important;
+        min-width: 550px !important;
+    }
+
+    .msc-sched-row:not(.msc-single-day),
+    .msc-theme .msc-sched-row:not(.msc-single-day) {
+        grid-template-columns: 45px repeat(7, minmax(65px, 1fr)) !important;
+    }
+
+    .msc-sched-row.msc-single-day,
+    .msc-theme .msc-sched-row.msc-single-day {
+        grid-template-columns: 45px 1fr !important;
+    }
+
+    .msc-sched-slot,
+    .msc-theme .msc-sched-slot {
+        min-height: 45px !important;
+        height: 45px !important;
+    }
+
+    .msc-sched-dayhead,
+    .msc-theme .msc-sched-dayhead {
+        font-size: 0.65rem !important;
+        padding: 4px 1px !important;
+    }
+
+    .msc-sched-hour,
+    .msc-theme .msc-sched-hour {
+        font-size: 0.65rem !important;
+        padding: 3px 1px !important;
+    }
+
+    .msc-sched-event,
+    .msc-theme .msc-sched-event {
+        font-size: 0.6rem !important;
+        padding: 4px 3px !important;
+        min-height: 32px !important;
+    }
+
+    .msc-sched-range {
+        font-size: 0.85rem !important;
+    }
+}
+
+/* ========================================
+   RESPONSIVE - Tablet
+   ======================================== */
+@media (max-width: 1024px) {
+    .msc-grid-dashboard {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+        padding: 30px !important;
+        gap: 25px !important;
+    }
+}
+
+/* ========================================
+   RESPONSIVE - Mobile (≤860px)
+   Overrides style.min.css which has breakpoints at 860px and 640px
+   Using !important + high specificity to beat style.min.css
+   ======================================== */
+@media (max-width: 860px) {
+    /* Show hamburger */
+    .msc-hamburger {
+        display: flex !important;
+        position: fixed !important;
+        top: 18px !important;
+        left: 16px !important;
+        z-index: 200 !important;
+    }
+
+    /* Force dashboard to single column, no grid for sidebar */
+    .msc-dashboard,
+    body.msc-has-net .msc-dashboard {
+        display: block !important;
+        grid-template-columns: none !important;
+        margin-left: 0 !important;
     }
     
-    .msc-dashboard {
-        margin-left: 0;
+    /* HIDE sidebar off-screen - override ALL style.min.css rules */
+    .msc-d-sidebar,
+    body .msc-d-sidebar,
+    body.msc-has-net .msc-d-sidebar,
+    .msc-theme-gold .msc-d-sidebar,
+    body.msc-has-net .msc-theme-gold .msc-d-sidebar {
+        position: fixed !important;
+        left: -300px !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 280px !important;
+        height: 100vh !important;
+        min-height: 100vh !important;
+        flex-direction: column !important;
+        overflow-x: visible !important;
+        overflow-y: auto !important;
+        padding: 20px 15px !important;
+        gap: 5px !important;
+        border-right: 1px solid var(--msc-border) !important;
+        border-bottom: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        transition: left 0.3s ease !important;
+        z-index: 150 !important;
+        background: #080808 !important;
     }
     
-    .msc-d-top {
-        padding: 0 20px;
+    /* Show sidebar when toggled */
+    .msc-d-sidebar.msc-sidebar-open,
+    body .msc-d-sidebar.msc-sidebar-open,
+    body.msc-has-net .msc-d-sidebar.msc-sidebar-open,
+    body.msc-has-net .msc-theme-gold .msc-d-sidebar.msc-sidebar-open {
+        left: 0 !important;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.8) !important;
+    }
+
+    /* Fix nav direction back to vertical */
+    .msc-d-nav,
+    body .msc-d-nav {
+        flex-direction: column !important;
+        gap: 5px !important;
+        overflow-x: visible !important;
+        flex: 1 !important;
+        align-items: stretch !important;
+    }
+
+    /* Fix nav links - full text visible */
+    .msc-d-nav a,
+    body .msc-d-nav a {
+        flex: unset !important;
+        padding: 12px 15px !important;
+        font-size: 0.9rem !important;
+        height: auto !important;
+        white-space: normal !important;
+        display: flex !important;
+    }
+
+    /* Fix brand */
+    .msc-d-brand,
+    body .msc-d-brand {
+        font-size: 1.2rem !important;
+        margin-right: 0 !important;
+        white-space: normal !important;
+        flex-shrink: unset !important;
+        padding: 15px 15px 20px !important;
+    }
+
+    /* Fix nav section headers */
+    .msc-nav-section,
+    body .msc-nav-section {
+        display: block !important;
+        font-size: 0.7rem !important;
+        padding: 18px 15px 8px !important;
+    }
+
+    /* Top header bar */
+    .msc-d-top,
+    body .msc-d-top {
+        padding: 0 20px 0 60px !important;
+        height: 70px !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        margin-bottom: 0 !important;
+    }
+
+    .msc-d-top h1,
+    #msc-d-heading {
+        font-size: 1.2rem !important;
+    }
+
+    /* Main content */
+    .msc-d-main,
+    body .msc-d-main,
+    body.msc-has-net .msc-d-main {
+        padding: 0 !important;
+        width: 100% !important;
+    }
+    
+    .msc-d-actions {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+    
+    .msc-user-name {
+        display: none !important;
+    }
+    
+    .msc-logout-text {
+        font-size: 0.85rem !important;
+    }
+    
+    /* Dashboard grid */
+    .msc-grid-dashboard {
+        grid-template-columns: 1fr !important;
+        padding: 20px !important;
+        gap: 20px !important;
+    }
+    
+    /* Welcome card */
+    .msc-welcome-card {
+        flex-direction: column !important;
+        text-align: center !important;
+        gap: 20px !important;
+        padding: 25px !important;
+    }
+    
+    .msc-welcome-text h2 {
+        font-size: 1.5rem !important;
+    }
+    
+    .msc-widget {
+        padding: 25px !important;
+    }
+    
+    .msc-page-content {
+        padding: 20px !important;
+    }
+
+    /* Tiles grid */
+    .msc-d-tiles {
+        grid-template-columns: 1fr !important;
+        gap: 20px !important;
+    }
+}
+
+/* ========================================
+   Extra small phones (≤480px)
+   ======================================== */
+@media (max-width: 480px) {
+    .msc-d-top,
+    body .msc-d-top {
+        padding: 0 15px 0 55px !important;
+        height: 65px !important;
+    }
+    
+    .msc-d-top h1,
+    #msc-d-heading {
+        font-size: 1rem !important;
     }
     
     .msc-grid-dashboard {
-        padding: 20px;
-        gap: 20px;
+        padding: 15px !important;
+        gap: 15px !important;
     }
     
     .msc-welcome-card {
-        flex-direction: column;
-        text-align: center;
-        gap: 20px;
+        padding: 20px !important;
+    }
+    
+    .msc-welcome-text h2 {
+        font-size: 1.3rem !important;
+    }
+    
+    .msc-widget {
+        padding: 20px !important;
+    }
+    
+    .msc-widget-icon {
+        font-size: 1.8rem !important;
+    }
+    
+    .msc-widget-title {
+        font-size: 1.1rem !important;
+    }
+    
+    .msc-page-content {
+        padding: 15px !important;
     }
 }

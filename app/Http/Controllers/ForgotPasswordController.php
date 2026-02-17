@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Mail\ResetPasswordMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Str;
@@ -40,25 +42,22 @@ class ForgotPasswordController extends Controller
             ['token' => Hash::make($token), 'created_at' => now()]
         );
 
-        // Send email (Mocking for now if no mailer, but ideally should use Mail)
-        // Since user mentioned "nie wysyla", and env is usually log, I can try to send it.
-        // But for a robust "fix" without setting up SMTP, I might just log it 
-        // or ensure the "Complete" flow works if they get the link.
-        // Wait, without sending an email they can't get the link. 
-        // PROPOSAL: Since this is local dev (artisan serve), I will use the `log` driver 
-        // and tell the user to check the logs.
-        
-        // Construct link
+        // Construct reset link and send via email
         $link = url("/?login={$request->email}&key={$token}&msc-reset=1");
         
-        // Log it (as per 'log' driver behavior, but explicitly forcing it for visibility)
-        \Log::info("PASSWORD RESET LINK for {$request->email}: {$link}");
-
-        // If we actually want to send it via Mail facade:
-        // Mail::to($request->email)->send(new ResetPasswordNotification($link));
-        // But I don't have the Notification class. 
+        // Send reset email
+        $userName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''));
         
-        return response()->json(['message' => 'Wysłano link resetujący (sprawdź logi serwera w środowisku lokalnym).']);
+        try {
+            Mail::to($request->email)->send(new ResetPasswordMail($link, $userName));
+        } catch (\Exception $e) {
+            \Log::error("Failed to send password reset email to {$request->email}: " . $e->getMessage());
+            return response()->json([
+                'message' => 'Nie udało się wysłać wiadomości e-mail. Spróbuj ponownie później.'
+            ], 500);
+        }
+        
+        return response()->json(['message' => 'Jeśli adres istnieje w systemie – wysłaliśmy link na e-mail.']);
     }
 
     /**

@@ -1,0 +1,180 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║         POPRAWKI RESPONSIVE DLA DASHBOARDU - INSTRUKCJA WGRYWANIA          ║
+║                    Acroclinic.pl - Dashboard Mobile Fix                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+Data: 17.02.2026
+Wersja: Mobile Responsive Fix v1.0
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CO ZOSTAŁO NAPRAWIONE?                                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+✅ Sidebar ukrywa się na mobile (nie nachodzi na content)
+✅ Hamburger menu (3 poziome kreski) do otwierania sidebara
+✅ Ciemne overlay gdy sidebar otwarty
+✅ Grid: 1 kolumna na telefonach (zamiast wąskich 300px)
+✅ Mniejsze paddingi i fonty na małych ekranach
+✅ Ukrycie user name na mobile (oszczędność miejsca)
+✅ Responsywne breakpointy: 1024px, 768px, 480px
+✅ Kalendarz/Plan zajęć - automatyczny widok "Dzień" na mobile
+✅ Kalendarz - mniejsze komórki i lepszy touch na małych ekranach
+✅ Kalendarz - horizontal scroll dla widoku tygodnia
+
+Problem: "Nachodzące elementy, rozjechane elementy" - ROZWIĄZANY
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PLIKI DO WGRANIA (3 PLIKI)                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+📁 W tym folderze (dashboard-mobile-fix/) znajdziesz:
+
+1. dashboard.css          → Zaktualizowany CSS z responsive fixes
+2. app.blade.php          → Layout z hamburger menu i JavaScript
+3. schedule.js            → Kalendarz z auto-switch na widok "Dzień" na mobile
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ INSTRUKCJA KROK PO KROKU                                                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+1️⃣  POŁĄCZ SIĘ PRZEZ FTP/SFTP
+   Host: ftp.lh.pl (lub sftp.lh.pl)
+   Login: serwer383307
+   Hasło: [Twoje hasło do panelu LH.pl]
+
+
+2️⃣  UPLOAD PLIK 1 - dashboard.css
+
+   📂 Przejdź do folderu:
+      /home/platne/serwer383307/public_html/preview/assets/
+
+   📤 Wgraj plik: dashboard.css
+      └─ NADPISZ istniejący plik
+
+
+3️⃣  UPLOAD PLIK 2 - app.blade.php
+
+   📂 Przejdź do folderu:
+      /home/platne/serwer383307/public_html/preview/resources/views/layouts/
+
+   📤 Wgraj plik: app.blade.php
+      └─ NADPISZ istniejący plik
+
+
+3️⃣  UPLOAD PLIK 3 - schedule.js
+
+   📂 Przejdź do folderu:
+      /home/platne/serwer383307/public_html/preview/assets/
+
+   📤 Wgraj plik: schedule.js
+      └─ NADPISZ istniejący plik
+
+
+4️⃣  WYCZYŚĆ CACHE (WAŻNE!)
+
+   📂 Przejdź do głównego folderu preview:
+      /home/platne/serwer383307/public_html/preview/
+
+   🌐 W przeglądarce otwórz:
+      https://preview.acroclinic.pl/clear.php
+      https://preview.acroclinic.pl/optimize.php
+
+   ℹ️  Jeśli nie masz tych plików - możesz pominąć ten krok,
+       ale wtedy Google Chrome może pokazywać starą wersję (ctrl+F5)
+
+
+5️⃣  TEST NA TELEFONIE
+
+   📱 Otwórz na telefonie:
+      https://preview.acroclinic.pl/dashboard
+
+   ✅ Sprawdź:
+      • Czy w lewym górnym rogu jest hamburger (☰)
+      • Czy kliknięcie hamburgera wysuwą sidebar z lewej
+      • Czy elementy nie nachodzą na siebie
+      • Czy wszystko jest czytelne (nie za małe)
+      
+   📅 Sprawdź kalendarz:
+      https://preview.acroclinic.pl/schedule
+      
+   ✅ Sprawdź:
+      • Czy automatycznie włączył się widok "Dzień" (nie "Tydzień")
+      • Czy komórki są czytelne
+      • Czy zajęcia wyświetlają się poprawnie
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PODSUMOWANIE ŚCIEŻEK                                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SERVER PATHS (gdzie wgrać):
+├─ assets/dashboard.css
+│  └─ /home/platne/serwer383307/public_html/preview/assets/dashboard.css
+│
+├─ assets/schedule.js
+│  └─ /home/platne/serwer383307/public_html/preview/assets/schedule.js
+│
+└─ resources/views/layouts/app.blade.php
+   └─ /home/platne/serwer383307/public_html/preview/resources/views/layouts/app.blade.php
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ UWAGI TECHNICZNE                                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+DASHBOARD:
+• Sidebar wysuwany animacją (0.3s ease)
+• Hamburger widoczny tylko na ekranach ≤860px
+• Overlay zamyka sidebar (klik poza menu)
+• Klik na link w menu też zamyka sidebar
+• Grid: desktop 300px → tablet 250px → mobile 1 kolumna
+• Padding: desktop 40px → mobile 20px → small 15px
+• Wszystkie style z !important żeby przebić style.min.css
+
+KALENDARZ/PLAN ZAJĘĆ:
+• Automatyczny switch na widok "Dzień" gdy ekran ≤640px
+• Widok "Tydzień" ma horizontal scroll na mobile
+• Mniejsze komórki: desktop 70px → mobile 50-45px
+• Większe touch targets dla eventów (min 36px)
+• Toolbar w kolumnie na mobile
+• Kompatybilny z istniejącym style.min.css
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ TROUBLESHOOTING                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+❌ Nie widzę zmian po wgraniu?
+   → Wyczyść cache przeglądarki: CTRL+SHIFT+R (Chrome/Edge)
+   → Albo: CTRL+F5 (Firefox)
+   → Uruchom clear.php i optimize.php na serwerze
+
+❌ Hamburger nie działa?
+   → Sprawdź konsole przeglądarki (F12 → Console)
+   → Upewnij się że wgrałeś app.blade.php (zawiera JavaScript)
+
+❌ Sidebar nadal zajmuje cały ekran?
+   → Upewnij się że wgrałeś dashboard.css (zawiera media queries)
+   → Sprawdź czy plik nie został uszkodzony przy uploadzje
+
+❌ Elementy nadal nachodzą?
+   → Wymuś przeładowanie: wyloguj się i zaloguj ponownie
+   → Sprawdź czy na pewno nadpisałeś oba pliki
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ KONTAKT                                                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Jeśli coś nie działa:
+1. Zrób screenshot problemu na telefonie
+2. Sprawdź konsolę przeglądarki (F12)
+3. Opisz dokładnie co widzisz
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                            KONIEC INSTRUKCJI
+═══════════════════════════════════════════════════════════════════════════════

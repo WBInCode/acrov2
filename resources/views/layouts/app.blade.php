@@ -26,6 +26,16 @@
 
     <div class="msc-theme msc-theme-gold" data-admin="1">
         <div class="msc-dashboard">
+            <!-- Hamburger Menu Button -->
+            <button class="msc-hamburger" id="msc-hamburger-btn" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <!-- Sidebar Overlay -->
+            <div class="msc-sidebar-overlay" id="msc-sidebar-overlay"></div>
+            
             @include('components.sidebar')
 
             <main class="msc-d-main">
@@ -51,5 +61,34 @@
 
     <!-- Scripts -->
     @stack('scripts')
+    
+    <!-- Mobile Sidebar Toggle -->
+    <script>
+    (function() {
+        const hamburger = document.getElementById('msc-hamburger-btn');
+        const sidebar = document.querySelector('.msc-d-sidebar');
+        const overlay = document.getElementById('msc-sidebar-overlay');
+        
+        if (!hamburger || !sidebar || !overlay) return;
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('msc-sidebar-open');
+            overlay.classList.toggle('msc-overlay-visible');
+        }
+        
+        hamburger.addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+        
+        // Close sidebar when clicking navigation link on mobile
+        const navLinks = sidebar.querySelectorAll('a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    toggleSidebar();
+                }
+            });
+        });
+    })();
+    </script>
 </body>
 </html>

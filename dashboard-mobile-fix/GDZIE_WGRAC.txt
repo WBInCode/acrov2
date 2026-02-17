@@ -1,0 +1,142 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                      GDZIE WGRAĆ PLIKI - LISTA KONTROLNA                      ║
+║                         preview.acroclinic.pl (LH.pl)                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Data: 17.02.2026
+Wersja: Dashboard + Calendar Mobile Responsive Fix v1.0
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ PLIK 1: dashboard.css                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📂 Lokalny plik:
+   dashboard-mobile-fix/dashboard.css
+
+📤 Wgraj do:
+   /home/platne/serwer383307/public_html/preview/assets/dashboard.css
+
+🔧 Co robi:
+   - Responsive styles dla dashboard (hamburger, sidebar mobile)
+   - Responsive styles dla kalendarza (mniejsze komórki, touch targets)
+   - Media queries: 1024px, 860px, 640px, 480px
+
+✅ Nadpisz istniejący plik
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ PLIK 2: schedule.js                                                        ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📂 Lokalny plik:
+   dashboard-mobile-fix/schedule.js
+
+📤 Wgraj do:
+   /home/platne/serwer383307/public_html/preview/assets/schedule.js
+
+🔧 Co robi:
+   - Automatyczne przełączanie na widok "Dzień" gdy ekran ≤640px
+   - Cała logika kalendarza/planu zajęć
+
+✅ Nadpisz istniejący plik
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ PLIK 3: app.blade.php                                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📂 Lokalny plik:
+   dashboard-mobile-fix/app.blade.php
+
+📤 Wgraj do:
+   /home/platne/serwer383307/public_html/preview/resources/views/layouts/app.blade.php
+
+🔧 Co robi:
+   - Dodaje hamburger button (☰)
+   - Dodaje overlay dla sidebara
+   - JavaScript do toggle sidebara na mobile
+
+✅ Nadpisz istniejący plik
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ PO WGRANIU - WYCZYŚĆ CACHE                                                 ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+1️⃣  Otwórz w przeglądarce:
+    https://preview.acroclinic.pl/clear.php
+    (jeśli masz ten plik w poprzednim deploy)
+
+2️⃣  Otwórz w przeglądarce:
+    https://preview.acroclinic.pl/optimize.php
+    (jeśli masz ten plik w poprzednim deploy)
+
+3️⃣  W przeglądarce wymuś odświeżenie:
+    CTRL + SHIFT + R  (Chrome/Edge/Firefox)
+    lub
+    CMD + SHIFT + R  (Mac)
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ TEST NA TELEFONIE                                                          ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+📱 DASHBOARD:
+   https://preview.acroclinic.pl/dashboard
+
+   Sprawdź:
+   ☑ Hamburger (☰) w lewym górnym rogu
+   ☑ Kliknięcie hamburgera wysuwa sidebar
+   ☑ Brak nachodzących elementów
+   ☑ Wszystko czytelne
+
+📅 KALENDARZ/PLAN ZAJĘĆ:
+   https://preview.acroclinic.pl/schedule
+
+   Sprawdź:
+   ☑ Automatycznie włączył widok "Dzień" (nie "Tydzień")
+   ☑ Komórki czytelne
+   ☑ Zajęcia wyświetlają się poprawnie
+   ☑ Można przełączyć na "Tydzień" (będzie scroll w prawo)
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ SKRÓCONA INSTRUKCJA FTP                                                    ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+Host: ftp.lh.pl (lub sftp.lh.pl)
+User: serwer383307
+Pass: [Twoje hasło do panelu LH.pl]
+
+Struktura:
+/home/platne/serwer383307/public_html/preview/
+├── assets/
+│   ├── dashboard.css     ← WGRAJ TEN
+│   └── schedule.js       ← WGRAJ TEN
+└── resources/
+    └── views/
+        └── layouts/
+            └── app.blade.php ← WGRAJ TEN
+
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ SZYBKA KOPIA-WKLEJ (dla terminala/konsoli na serwerze)                    ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+Jeśli masz SSH do serwera i wgrałeś pliki do /tmp/mobile-fix/:
+
+cd /home/platne/serwer383307/public_html/preview
+cp /tmp/mobile-fix/dashboard.css assets/
+cp /tmp/mobile-fix/schedule.js assets/
+cp /tmp/mobile-fix/app.blade.php resources/views/layouts/
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                                  KONIEC                                        
+═══════════════════════════════════════════════════════════════════════════════
+
+Jeśli masz problemy, sprawdź:
+• INSTRUKCJA.txt - szczegółowa instrukcja
+• JAK_TESTOWAC.txt - jak testować lokalnie w Chrome DevTools
+• README.txt - szybki przegląd zmian
