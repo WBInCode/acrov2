@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="msc-page-content">
-<div class="msc-card" style="margin-bottom:24px;">
+<div class="msc-card">
     <div id="msc-appr-status" class="msc-status" aria-live="polite"></div>
     <table class="msc-table" aria-label="Lista oczekujących">
         <thead>
@@ -22,7 +22,7 @@
 </div>
 
 <div class="msc-card">
-    <h2 class="msc-header" style="margin:0 0 14px; font-size:1.3rem; text-shadow:none;">Aktywni użytkownicy</h2>
+    <h2 class="msc-section-title">Aktywni użytkownicy</h2>
     <div id="msc-active-status" class="msc-status" aria-live="polite"></div>
     <table class="msc-table" aria-label="Lista aktywnych użytkowników">
         <thead>

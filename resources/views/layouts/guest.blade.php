@@ -1,25 +1,18 @@
 <!DOCTYPE html>
-<html class="msc-hard-black msc-abs-black-html">
+<html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Acroclinic Dziennik') }} - Logowanie</title>
+    <title>{{ config('app.name', 'Acroclinic') }} - Logowanie</title>
     
-    <link rel="stylesheet" href="{{ asset('assets/style.css') }}">
-    <script src="{{ asset('assets/bg-net.js') }}"></script>
-    <script src="{{ asset('assets/bg-net-auto.js') }}"></script>
-
-    <style>
-        html.msc-abs-black-html, body.msc-abs-black { color-scheme: only dark !important }
-        html.msc-hard-black, body.msc-hard-black { background: #000 !important; min-height: 100% }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/auth-new.css') }}">
 </head>
-<body class="msc-hard-black msc-abs-black msc-has-net">
-    <div class="msc-modern msc-auth-black msc-auth-theme-gold">
-        @yield('content')
-    </div>
-    
+<body>
+    @yield('content')
     @stack('scripts')
 </body>
 </html>

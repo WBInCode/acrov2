@@ -8,9 +8,9 @@
 
     @if(auth()->user()->role === 'msc_admin' || auth()->user()->role === 'msc_moderator')
     <!-- Admin/Moderator View: Pending confirmations -->
-    <div class="msc-card" style="margin-bottom: 20px;">
+    <div class="msc-card">
         <div class="msc-card-header">
-            <h3 style="margin: 0; font-size: 1rem; color: var(--msc-gold);">🔔 Potwierdzenia oczekujące na weryfikację</h3>
+            <h3 class="msc-section-title">Potwierdzenia oczekujące na weryfikację</h3>
             <div class="msc-pay-tabs">
                 <button type="button" class="msc-pay-tab active" data-status="pending">Oczekujące</button>
                 <button type="button" class="msc-pay-tab" data-status="approved">Zatwierdzone</button>
@@ -18,20 +18,20 @@
             </div>
         </div>
         <div id="msc-admin-confirmations" class="msc-confirmations-list">
-            <p style="color: #888;">Ładowanie...</p>
+            <p class="msc-text-muted">Ładowanie...</p>
         </div>
     </div>
 
     <!-- Admin: All payments history with filters -->
-    <div class="msc-card" style="margin-bottom: 20px;">
+    <div class="msc-card">
         <div class="msc-card-header">
-            <h3 style="margin: 0; font-size: 1rem; color: var(--msc-gold);">📊 Historia wszystkich płatności</h3>
+            <h3 class="msc-section-title">Historia wszystkich płatności</h3>
         </div>
         
         <!-- Filters -->
         <div class="msc-pay-filters">
             <div class="msc-filter-group">
-                <label for="filter-search">🔍 Szukaj użytkownika</label>
+                <label for="filter-search">Szukaj użytkownika</label>
                 <input type="text" id="filter-search" placeholder="Wpisz email, imię lub nazwisko..." autocomplete="off" list="user-suggestions">
                 <datalist id="user-suggestions"></datalist>
             </div>
@@ -50,19 +50,19 @@
                     <option value="">Wszyscy użytkownicy</option>
                 </select>
             </div>
-            <button type="button" id="filter-reset" class="msc-btn-reset">🔄 Resetuj</button>
+            <button type="button" id="filter-reset" class="msc-btn-reset">Resetuj</button>
         </div>
 
-        <div id="msc-all-history" class="msc-history-list" style="margin-top: 20px;">
-            <p style="color: #888;">Ładowanie...</p>
+        <div id="msc-all-history" class="msc-history-list">
+            <p class="msc-text-muted">Ładowanie...</p>
         </div>
     </div>
     @endif
 
     <!-- User's own section - tylko dla zwykłych użytkowników -->
     @if(auth()->user()->role !== 'msc_admin' && auth()->user()->role !== 'msc_moderator')
-    <div class="msc-card" style="margin-bottom: 20px;">
-        <h3 style="margin: 0 0 15px; font-size: 1rem; color: var(--msc-gold);">📤 Wyślij potwierdzenie płatności</h3>
+    <div class="msc-card">
+        <h3 class="msc-section-title">Wyślij potwierdzenie płatności</h3>
         <form id="msc-upload-form" enctype="multipart/form-data">
             <div class="msc-pay-form-grid">
                 <div class="msc-pay-field">
@@ -79,7 +79,7 @@
                 </div>
             </div>
             <div class="msc-pay-actions">
-                <button type="submit" class="msc-btn-gold">📤 Wyślij potwierdzenie</button>
+                <button type="submit" class="msc-btn-gold">Wyślij potwierdzenie</button>
                 <span id="msc-upload-status" class="msc-status"></span>
             </div>
         </form>
@@ -89,335 +89,14 @@
     <!-- User's history - tylko dla zwykłych użytkowników -->
     @if(auth()->user()->role !== 'msc_admin' && auth()->user()->role !== 'msc_moderator')
     <div class="msc-card">
-        <h3 style="margin: 0 0 15px; font-size: 1rem; color: var(--msc-gold);">📋 Moje płatności</h3>
+        <h3 class="msc-section-title">Moje płatności</h3>
         <div id="msc-my-history" class="msc-history-list">
-            <p style="color: #888;">Ładowanie...</p>
+            <p class="msc-text-muted">Ładowanie...</p>
         </div>
     </div>
     @endif
 </div>
 
-<style>
-.msc-status-bar {
-    background: rgba(245, 158, 11, 0.1);
-    border: 1px solid var(--msc-gold);
-    border-radius: 8px;
-    padding: 12px 20px;
-    margin-bottom: 20px;
-    color: #fbbf24;
-}
-.msc-status-bar.error {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: #ef4444;
-    color: #ef4444;
-}
-.msc-status-bar.success {
-    background: rgba(34, 197, 94, 0.1);
-    border-color: #22c55e;
-    color: #22c55e;
-}
-
-.msc-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.msc-pay-tabs {
-    display: flex;
-    gap: 8px;
-}
-.msc-pay-tab {
-    padding: 6px 16px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 6px;
-    color: #999;
-    cursor: pointer;
-    font-size: 0.8rem;
-    transition: all 0.2s;
-}
-.msc-pay-tab:hover {
-    border-color: #555;
-    color: #ccc;
-}
-.msc-pay-tab.active {
-    background: var(--msc-gold);
-    color: #000;
-    border-color: var(--msc-gold);
-}
-
-/* Filters */
-.msc-pay-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr auto;
-    gap: 15px;
-    padding: 20px;
-    background: #0a0a0a;
-    border-radius: 8px;
-    border: 1px solid #222;
-    align-items: end;
-}
-@media (max-width: 900px) {
-    .msc-pay-filters {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-@media (max-width: 600px) {
-    .msc-pay-filters {
-        grid-template-columns: 1fr;
-    }
-}
-.msc-filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.msc-filter-group label {
-    font-size: 0.85rem;
-    color: #888;
-    font-weight: 500;
-}
-.msc-filter-group input,
-.msc-filter-group select {
-    padding: 10px 12px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 6px;
-    color: #fff;
-    font-size: 0.9rem;
-}
-.msc-filter-group input:focus,
-.msc-filter-group select:focus {
-    border-color: var(--msc-gold);
-    outline: none;
-}
-/* Datalist suggestions styling */
-#filter-search {
-    position: relative;
-}
-datalist option {
-    background: #111;
-    color: #fff;
-    padding: 8px;
-}
-.msc-filter-group input:focus,
-.msc-filter-group select:focus {
-    outline: none;
-    border-color: var(--msc-gold);
-}
-.msc-btn-reset {
-    padding: 10px 20px;
-    background: #222;
-    border: 1px solid #444;
-    color: #fff;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    align-self: flex-end;
-    transition: all 0.2s;
-}
-.msc-btn-reset:hover {
-    background: #333;
-    border-color: #666;
-}
-.msc-pay-tab:hover {
-    border-color: #444;
-    color: #fff;
-}
-.msc-pay-tab.active {
-    background: rgba(245, 158, 11, 0.1);
-    border-color: var(--msc-gold);
-    color: var(--msc-gold);
-}
-
-.msc-pay-form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-    margin-bottom: 15px;
-}
-.msc-pay-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.msc-pay-field label {
-    font-size: 0.75rem;
-    color: #aaa;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-.msc-pay-field input[type="number"],
-.msc-pay-field input[type="text"] {
-    padding: 10px 12px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: #fff;
-    font-size: 0.9rem;
-}
-.msc-pay-field input:focus {
-    border-color: var(--msc-gold);
-    outline: none;
-}
-.msc-pay-field input[type="file"] {
-    padding: 8px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: #ccc;
-    font-size: 0.85rem;
-}
-.msc-pay-desc-field {
-    grid-column: 1 / -1;
-}
-.msc-pay-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-.msc-btn-gold {
-    background: #f59e0b !important;
-    color: #000 !important;
-    border: 2px solid #d97706 !important;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.msc-btn-gold:hover {
-    background: #d97706 !important;
-}
-.msc-btn-gold:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-.msc-status {
-    font-size: 0.85rem;
-    color: #888;
-}
-
-/* Confirmation items */
-.msc-confirmations-list,
-.msc-history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.msc-conf-item {
-    background: #111;
-    border: 1px solid #222;
-    border-radius: 10px;
-    padding: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.msc-conf-item:hover {
-    border-color: #333;
-}
-.msc-conf-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-.msc-conf-user {
-    font-weight: 600;
-    color: #fff;
-}
-.msc-conf-amount {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--msc-gold);
-}
-.msc-conf-meta {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    font-size: 0.85rem;
-    color: #888;
-}
-.msc-conf-desc {
-    color: #aaa;
-    font-size: 0.9rem;
-}
-.msc-conf-status {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-.msc-conf-status.pending {
-    background: rgba(245, 158, 11, 0.2);
-    color: #fbbf24;
-}
-.msc-conf-status.approved {
-    background: rgba(34, 197, 94, 0.2);
-    color: #22c55e;
-}
-.msc-conf-status.rejected {
-    background: rgba(239, 68, 68, 0.2);
-    color: #ef4444;
-}
-.msc-conf-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 5px;
-}
-.msc-conf-actions button {
-    padding: 6px 14px;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.msc-btn-approve {
-    background: rgba(34, 197, 94, 0.1);
-    border: 1px solid #22c55e;
-    color: #22c55e;
-}
-.msc-btn-approve:hover {
-    background: #22c55e;
-    color: #fff;
-}
-.msc-btn-reject {
-    background: rgba(239, 68, 68, 0.1);
-    border: 1px solid #ef4444;
-    color: #ef4444;
-}
-.msc-btn-reject:hover {
-    background: #ef4444;
-    color: #fff;
-}
-.msc-btn-view {
-    background: transparent;
-    border: 1px solid #444;
-    color: #ccc;
-}
-.msc-btn-view:hover {
-    border-color: var(--msc-gold);
-    color: var(--msc-gold);
-}
-.msc-conf-note {
-    background: rgba(255,255,255,0.03);
-    padding: 10px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    color: #aaa;
-}
-.msc-conf-note strong {
-    color: #fff;
-}
-</style>
 @endsection
 
 @push('scripts')
@@ -472,13 +151,13 @@ datalist option {
     // Admin: Load confirmations
     async function loadAdminConfirmations() {
         if (!adminList) return;
-        adminList.innerHTML = '<p style="color: #888;">Ładowanie...</p>';
+        adminList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
         
         try {
             const data = await api('payments/confirmations?status=' + currentTab);
             
             if (!data.length) {
-                adminList.innerHTML = '<p style="color: #888;">Brak potwierdzeń w tej kategorii.</p>';
+                adminList.innerHTML = '<p class="msc-text-muted">Brak potwierdzeń w tej kategorii.</p>';
                 return;
             }
             
@@ -487,7 +166,7 @@ datalist option {
                     <div class="msc-conf-header">
                         <div>
                             <span class="msc-conf-user">${c.user_name || 'Nieznany'}</span>
-                            <span style="color:#666; font-size:0.85rem;"> (${c.user_email})</span>
+                            <span class="msc-text-muted"> (${c.user_email})</span>
                         </div>
                         <span class="msc-conf-amount">${parseFloat(c.amount).toFixed(2)} PLN</span>
                     </div>
@@ -508,20 +187,20 @@ datalist option {
                 </div>
             `).join('');
         } catch (e) {
-            adminList.innerHTML = `<p style="color: #ef4444;">Błąd: ${e.message}</p>`;
+            adminList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`;
         }
     }
     
     // User: Load history
     async function loadHistory() {
         if (!historyList) return;
-        historyList.innerHTML = '<p style="color: #888;">Ładowanie...</p>';
+        historyList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
         
         try {
             const data = await api('payments/history');
             
             if (!data.length) {
-                historyList.innerHTML = '<p style="color: #888;">Brak historii płatności.</p>';
+                historyList.innerHTML = '<p class="msc-text-muted">Brak historii płatności.</p>';
                 return;
             }
             
@@ -540,7 +219,7 @@ datalist option {
                 </div>
             `).join('');
         } catch (e) {
-            historyList.innerHTML = `<p style="color: #ef4444;">Błąd: ${e.message}</p>`;
+            historyList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`;
         }
     }
     
@@ -553,7 +232,7 @@ datalist option {
     // Admin: Load all payments history
     async function loadAllHistory() {
         if (!allHistoryList) return;
-        allHistoryList.innerHTML = '<p style="color: #888;">Ładowanie...</p>';
+        allHistoryList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
         
         try {
             const data = await api('payments/all-history');
@@ -579,7 +258,7 @@ datalist option {
             
             renderFilteredHistory();
         } catch (e) {
-            allHistoryList.innerHTML = `<p style="color: #ef4444;">Błąd: ${e.message}</p>`;
+            allHistoryList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`;
         }
     }
     
@@ -607,7 +286,7 @@ datalist option {
         });
         
         if (!filtered.length) {
-            allHistoryList.innerHTML = '<p style="color: #888;">Brak płatności spełniających kryteria.</p>';
+            allHistoryList.innerHTML = '<p class="msc-text-muted">Brak płatności spełniających kryteria.</p>';
             return;
         }
         
@@ -616,7 +295,7 @@ datalist option {
                 <div class="msc-conf-header">
                     <div>
                         <span class="msc-conf-user">${c.user_name || 'Nieznany'}</span>
-                        <span style="color:#666; font-size:0.85rem;"> (${c.user_email})</span>
+                        <span class="msc-text-muted"> (${c.user_email})</span>
                     </div>
                     <span class="msc-conf-amount">${parseFloat(c.amount).toFixed(2)} PLN</span>
                 </div>

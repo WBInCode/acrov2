@@ -1,0 +1,60 @@
+TASKI DO ZMIAN NA STRONIE - AcroClinic.pl
+==========================================
+Źródło: notatki odręczne - "pierwszy klub AKROBATYKI"
+
+
+1. BRANDING / WYGLĄD
+---------------------
+1.1  Czcionka przy logo zmienić na biało
+1.2  Nazwa: "pierwszy klub AKROBATYKI"
+
+
+2. TYPY ZAJĘĆ / SEKCJE NA STRONIE
+----------------------------------
+2.1  Acro (akrobatyka)
+2.2  Fit Kid
+2.3  Taniec (pole/dance?)
+2.4  Warsztaty szkoleniowe → bez słowa "nacisk" (łagodniejsze nazewnictwo)
+2.5  Zajęcia wspierające
+2.6  Kalendarz zajęć (widoczny na stronie)
+
+
+3. INSPIRACJA / REFERENCJE UI
+------------------------------
+3.1  Apka "Structured" - do inspiracji layoutu/UX ✓
+3.2  Apka "Active Now" - do inspiracji layoutu/UX
+
+
+4. DOKUMENTY / FORMALNOŚCI
+--------------------------
+4.1  Sekcja "Formalności" → deklaracje, dokumenty
+     - Możliwość generowania/pobierania dokumentów
+     - Deklaracje uczestnictwa
+
+
+5. PODGLĄD ZAWODNIKA (profil)
+------------------------------
+5.1  Po kliknięciu w zawodnika widać:
+     - Płatności (historia, status)
+     - Zgody (podpisane dokumenty/deklaracje)
+     - Obecność (frekwencja na zajęciach)
+
+
+6. SYSTEM KONT RODZIC → DZIECI
+-------------------------------
+6.1  Rodzic zakłada konto
+6.2  Rodzic tworzy panel dzieci (powiązane profile)
+6.3  Rodzic zarządza dziećmi z jednego konta
+
+
+7. UPRAWNIENIA TRENERÓW
+-----------------------
+7.1  Każdy trener ma dostęp do każdej grupy
+     (nie ograniczać widoczności grup per trener)
+
+
+8. PŁATNOŚCI
+------------
+8.1  Wygenerować płatności dla użytkowników
+8.2  Podać się (przypisać płatność) przy indywidualnym użytkowniku
+     (płatności per osoba, nie per grupa)

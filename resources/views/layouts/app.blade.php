@@ -1,93 +1,73 @@
 <!DOCTYPE html>
-<html class="msc-hard-black msc-abs-black-html" lang="pl">
+<html lang="pl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Acroclinic') }}</title>
     
-    <!-- Preload critical assets -->
-    <link rel="preload" href="{{ asset('assets/style.min.css') }}" as="style">
-    <link rel="preload" href="{{ asset('assets/dashboard.css') }}" as="style">
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Assets -->
-    <link rel="stylesheet" href="{{ asset('assets/style.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/dashboard-v2.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/schedule-new.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/notifications.css') }}">
-    
-    <!-- Neural Bg - deferred for performance -->
-    <script src="{{ asset('assets/bg-net.js') }}" defer></script>
-    <script src="{{ asset('assets/bg-net-auto.js') }}" defer></script>
-    <script src="{{ asset('assets/notifications.js') }}" defer></script>
 </head>
-<body class="msc-hard-black msc-abs-black msc-has-net">
+<body>
+    <div class="app">
+        <!-- Mobile Header -->
+        <button class="mobile-menu-btn" id="msc-hamburger-btn" aria-label="Toggle menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="msc-sidebar-overlay"></div>
+        
+        @include('components.sidebar')
 
-    <div class="msc-theme msc-theme-gold" data-admin="1">
-        <div class="msc-dashboard">
-            <!-- Hamburger Menu Button -->
-            <button class="msc-hamburger" id="msc-hamburger-btn" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            
-            <!-- Sidebar Overlay -->
-            <div class="msc-sidebar-overlay" id="msc-sidebar-overlay"></div>
-            
-            @include('components.sidebar')
-
-            <main class="msc-d-main">
-                <header class="msc-d-top">
-                    <!-- Title Section -->
-                    <h1 id="msc-d-heading">@yield('header', 'Pulpit')</h1>
-                    
-                    <div class="msc-d-actions">
-                        <span class="msc-user-name">{{ Auth::user()->full_name }} ({{ Auth::user()->isAdmin() ? 'Admin' : (Auth::user()->isModerator() ? 'Trener' : 'Uczestnik') }})</span>
-                        <form method="POST" action="{{ route('logout') }}" style="display:inline;">
-                            @csrf
-                            <button type="submit" class="msc-logout-btn" title="Wyloguj się" style="background:none;border:none;cursor:pointer;">
-                                <span class="msc-logout-text">Wyloguj</span>
-                            </button>
-                        </form>
+        <main class="main">
+            <header class="topbar">
+                <h1 class="topbar-title">@yield('header', 'Pulpit')</h1>
+                <div class="topbar-actions">
+                    <div class="topbar-user">
+                        <div class="avatar">{{ substr(Auth::user()->first_name, 0, 1) }}{{ substr(Auth::user()->last_name, 0, 1) }}</div>
+                        <span class="topbar-name">{{ Auth::user()->first_name }}</span>
                     </div>
-                </header>
+                    <form method="POST" action="{{ route('logout') }}" style="display:inline;">
+                        @csrf
+                        <button type="submit" class="btn-logout" title="Wyloguj się">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </header>
 
+            <div class="content">
                 @yield('content')
-            </main>
-        </div>
+            </div>
+        </main>
     </div>
 
-    <!-- Scripts -->
     @stack('scripts')
     
-    <!-- Mobile Sidebar Toggle -->
     <script>
     (function() {
         const hamburger = document.getElementById('msc-hamburger-btn');
-        const sidebar = document.querySelector('.msc-d-sidebar');
+        const sidebar = document.querySelector('.sidebar');
         const overlay = document.getElementById('msc-sidebar-overlay');
-        
         if (!hamburger || !sidebar || !overlay) return;
-        
-        function toggleSidebar() {
-            sidebar.classList.toggle('msc-sidebar-open');
-            overlay.classList.toggle('msc-overlay-visible');
+        function toggle() {
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('visible');
         }
-        
-        hamburger.addEventListener('click', toggleSidebar);
-        overlay.addEventListener('click', toggleSidebar);
-        
-        // Close sidebar when clicking navigation link on mobile
-        const navLinks = sidebar.querySelectorAll('a');
-        navLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                if (window.innerWidth <= 768) {
-                    toggleSidebar();
-                }
-            });
-        });
+        hamburger.addEventListener('click', toggle);
+        overlay.addEventListener('click', toggle);
+        sidebar.querySelectorAll('a').forEach(l => l.addEventListener('click', () => {
+            if (window.innerWidth <= 860) toggle();
+        }));
     })();
     </script>
 </body>

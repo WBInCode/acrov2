@@ -11,8 +11,8 @@
     </div>
 
     <!-- Formularz dodawania nowego typu -->
-    <div class="msc-card" style="margin-bottom: 20px;">
-        <h3 style="margin: 0 0 15px; font-size: 1rem; color: var(--msc-gold);">Dodaj nowy typ zajęć</h3>
+    <div class="msc-card">
+        <h3 class="msc-section-title">Dodaj nowy typ zajęć</h3>
         <form id="msc-type-new" autocomplete="off">
             <div class="msc-type-form-grid">
                 <div class="msc-type-field">
@@ -33,9 +33,9 @@
 
     <!-- Lista typów zajęć -->
     <div class="msc-card">
-        <h3 style="margin: 0 0 15px; font-size: 1rem; color: var(--msc-gold);">Typy zajęć</h3>
+        <h3 class="msc-section-title">Typy zajęć</h3>
         <div id="msc-type-list" aria-live="polite">
-            <p style="color: #888;">Ładowanie...</p>
+            <p class="msc-text-muted">Ładowanie...</p>
         </div>
     </div>
 </div>
@@ -58,7 +58,7 @@
 <!-- Template dla formularza edycji -->
 <template id="msc-type-edit-tpl">
     <div class="msc-type-edit-form">
-        <h4 style="margin: 0 0 12px; color: var(--msc-gold); font-size: 0.95rem;">Edytuj typ zajęć</h4>
+        <h4 class="msc-section-title" style="font-size: 0.95rem;">Edytuj typ zajęć</h4>
         <div class="msc-type-edit-grid">
             <div class="msc-type-field">
                 <label>Nazwa</label>
@@ -76,225 +76,7 @@
     </div>
 </template>
 
-<style>
-/* Nawigacja */
-.msc-nav-bar {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid #333;
-    padding-bottom: 12px;
-}
-.msc-nav-tab {
-    padding: 8px 18px;
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: #aaa;
-    border: 1px solid #333;
-    transition: all 0.2s;
-}
-.msc-nav-tab:hover { color: var(--msc-gold); border-color: var(--msc-gold); }
-.msc-nav-tab.active {
-    background: var(--msc-gold);
-    color: #000;
-    border-color: var(--msc-gold);
-    font-weight: 600;
-}
 
-/* Status */
-.msc-status { font-size: 0.85rem; color: #888; }
-.msc-status.msc-error { color: #ef4444; }
-
-/* Formularz */
-.msc-type-form-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 15px;
-}
-.msc-type-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-.msc-type-field label {
-    font-size: 0.75rem;
-    color: #aaa;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-.msc-type-field input[type="text"],
-.msc-type-field textarea {
-    width: 100%;
-    padding: 10px 12px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: #fff;
-    font-size: 0.9rem;
-    font-family: inherit;
-    box-sizing: border-box;
-    resize: vertical;
-}
-.msc-type-field input:focus,
-.msc-type-field textarea:focus {
-    border-color: var(--msc-gold);
-    outline: none;
-}
-
-/* Formularz akcje */
-.msc-type-form-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-/* Przyciski */
-.msc-btn-gold {
-    background: var(--msc-gold);
-    color: #000;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.msc-btn-gold:hover {
-    background: #e5a00d;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
-}
-
-/* Lista typów */
-#msc-type-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.msc-type-card {
-    background: #1a1a1a;
-    border: 1px solid #333;
-    border-radius: 10px;
-    padding: 16px;
-    overflow: hidden;
-}
-.msc-type-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-}
-.msc-type-name {
-    font-weight: 600;
-    color: var(--msc-gold);
-    font-size: 1.05rem;
-    flex: 1;
-    min-width: 0;
-    word-break: break-word;
-}
-.msc-type-groups-count {
-    background: #2a2a2a;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    color: #888;
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-.msc-type-description {
-    color: #aaa;
-    font-size: 0.88rem;
-    margin-bottom: 12px;
-    line-height: 1.4;
-}
-.msc-type-card-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-/* Przyciski małe */
-.msc-btn-small {
-    padding: 6px 12px;
-    font-size: 0.82rem;
-    border-radius: 6px;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-}
-.msc-btn-gold-outline {
-    background: transparent;
-    border: 1px solid var(--msc-gold);
-    color: var(--msc-gold);
-}
-.msc-btn-gold-outline:hover { background: var(--msc-gold); color: #000; }
-.msc-btn-outline {
-    background: transparent;
-    border: 1px solid #555;
-    color: #aaa;
-}
-.msc-btn-outline:hover { background: #2a2a2a; }
-.msc-btn-danger {
-    background: transparent;
-    border: 1px solid #b91c1c;
-    color: #ef4444;
-}
-.msc-btn-danger:hover { background: #b91c1c; color: #fff; }
-
-/* Formularz edycji - wewnątrz karty */
-.msc-type-edit-form {
-    background: #222;
-    padding: 14px;
-    border-radius: 8px;
-    margin-top: 12px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-}
-.msc-type-edit-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-.msc-type-edit-form .msc-type-field input,
-.msc-type-edit-form .msc-type-field textarea {
-    width: 100%;
-    box-sizing: border-box;
-    max-width: 100%;
-}
-.msc-type-edit-actions {
-    display: flex;
-    gap: 10px;
-}
-.msc-type-edit-actions .msc-btn-gold,
-.msc-type-edit-actions .msc-btn-outline {
-    padding: 8px 16px;
-    font-size: 0.85rem;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-weight: 500;
-}
-.msc-type-edit-actions .msc-btn-gold {
-    background: var(--msc-gold);
-    color: #000;
-    border: none;
-}
-.msc-type-edit-actions .msc-btn-gold:hover {
-    background: #e5a00d;
-}
-.msc-type-edit-actions .msc-btn-outline {
-    background: transparent;
-    border: 1px solid #555;
-    color: #aaa;
-}
-.msc-type-edit-actions .msc-btn-outline:hover {
-    background: #2a2a2a;
-}
-</style>
 
 <script>
 const ROOT = '/api/';
@@ -312,7 +94,7 @@ async function loadTypes() {
         const types = await res.json();
 
         if (types.length === 0) {
-            list.innerHTML = '<p style="color: #888;">Brak typów zajęć. Dodaj pierwszy powyżej.</p>';
+            list.innerHTML = '<p class="msc-text-muted">Brak typów zajęć. Dodaj pierwszy powyżej.</p>';
             return;
         }
 
@@ -338,7 +120,7 @@ async function loadTypes() {
             list.appendChild(clone);
         });
     } catch (err) {
-        list.innerHTML = '<p style="color: #f87171;">Błąd: ' + err.message + '</p>';
+        list.innerHTML = '<p class="msc-text-error">Błąd: ' + err.message + '</p>';
     }
 }
 

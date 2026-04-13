@@ -77,11 +77,11 @@
                         placeholder="Powtórz nowe hasło">
                 </div>
                 
-                <div style="margin-top: 15px;">
+                <div class="msc-settings-pass-actions">
                     <button type="button" class="msc-settings-btn msc-settings-btn-secondary" id="msc-btn-change-pass">
                         Zmień hasło
                     </button>
-                    <span id="msc-pass-status" class="msc-settings-status" style="margin-left: 15px;"></span>
+                    <span id="msc-pass-status" class="msc-settings-status"></span>
                 </div>
             </div>
         </div>
@@ -124,65 +124,7 @@
 </div>
 </div>
 
-<style>
-.msc-profile-info {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 20px;
-    background: rgba(212, 175, 55, 0.05);
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-radius: 12px;
-    margin-bottom: 25px;
-}
-.msc-profile-avatar {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #D4AF37 0%, #B8962E 100%);
-    color: #000;
-    font-weight: 700;
-    font-size: 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-.msc-profile-details h3 {
-    margin: 0 0 5px;
-    font-size: 1.2rem;
-    color: #fff;
-}
-.msc-profile-details p {
-    margin: 0 0 8px;
-    color: #888;
-    font-size: 0.9rem;
-}
-.msc-role-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    background: rgba(212, 175, 55, 0.15);
-    color: #D4AF37;
-    border-radius: 20px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-.msc-settings-btn-secondary {
-    background: transparent;
-    border: 1px solid #444;
-    color: #ccc;
-    padding: 10px 20px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.msc-settings-btn-secondary:hover {
-    border-color: var(--msc-gold);
-    color: var(--msc-gold);
-}
-</style>
+
 @endsection
 
 @push('scripts')
@@ -199,7 +141,8 @@
     function setStatus(el, msg, isError) {
         if (!el) return;
         el.textContent = msg;
-        el.style.color = isError ? '#ef4444' : '#22c55e';
+        el.classList.remove('msc-text-error', 'msc-text-success');
+        el.classList.add(isError ? 'msc-text-error' : 'msc-text-success');
     }
     
     // Save profile

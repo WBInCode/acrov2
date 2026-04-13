@@ -332,7 +332,7 @@
       });
 
       if(filtered.length === 0){
-        resultsBox.innerHTML = '<div class="grp-search-item" style="cursor:default;color:#888;">Brak wyników</div>';
+        resultsBox.innerHTML = '<div class="grp-search-item msc-text-muted" style="cursor:default;">Brak wyników</div>';
         resultsBox.style.display = 'block';
         return;
       }

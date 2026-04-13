@@ -3,18 +3,17 @@
 
 @section('content')
 <div class="msc-page-content">
-<div class="msc-card" style="margin-bottom:16px;">
-    <h2 class="msc-header" style="margin:0 0 12px; font-size:1.35rem; text-shadow:none;">Lista obecności</h2>
+<div class="msc-card">
     <div class="msc-sched-toolbar">
-        <button type="button" class="msc-btn-outline msc-nav-btn" data-att-nav="prev" aria-label="Poprzedni">
-            <span class="msc-nav-ico" aria-hidden="true">&lt;</span>
+        <button type="button" class="sched-nav-btn" data-att-nav="prev" aria-label="Poprzedni">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <span class="msc-att-date" aria-live="polite"></span>
-        <button type="button" class="msc-btn-outline msc-nav-btn" data-att-nav="next" aria-label="Następny">
-            <span class="msc-nav-ico" aria-hidden="true">&gt;</span>
+        <button type="button" class="sched-nav-btn" data-att-nav="next" aria-label="Następny">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
         <span class="msc-spacer"></span>
-        <button type="button" class="msc-btn msc-btn-ghost" data-att-nav="today">Dzisiaj</button>
+        <button type="button" class="sched-today-btn" data-att-nav="today">Dzisiaj</button>
     </div>
 </div>
 <div id="msc-att-status" class="msc-status" aria-live="polite"></div>
@@ -23,9 +22,8 @@
         <!-- JS will populate this -->
     </div>
 </div>
-<div class="msc-card" style="margin-top:12px; padding:10px 14px;">
-    <div style="font-weight:600; font-size:.8rem; margin-bottom:6px; letter-spacing:.5px; text-transform:uppercase;">
-        Legenda statusów</div>
+<div class="msc-card">
+    <div class="msc-legend-title">Legenda statusów</div>
     <div class="msc-att-legend">
         <span><i class="present"></i> Obecny – uczestnik brał udział</span>
         <span><i class="absent"></i> Nieobecny – brak udziału</span>

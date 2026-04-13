@@ -83,6 +83,9 @@
     }
     const head = document.createElement('div'); head.className = 'msc-sched-row msc-sched-head';
     if (viewMode === 'day') head.classList.add('msc-single-day');
+    const cols = '60px repeat(' + days.length + ', 1fr)';
+    head.style.display = 'grid';
+    head.style.gridTemplateColumns = cols;
     head.appendChild(cell('', 'msc-sched-cell msc-sched-timehead'));
     days.forEach(d => {
       const isToday = isoDate(d) === isoDate(new Date());
@@ -93,6 +96,8 @@
     hours.forEach(h => {
       const row = document.createElement('div'); row.className = 'msc-sched-row';
       if (viewMode === 'day') row.classList.add('msc-single-day');
+      row.style.display = 'grid';
+      row.style.gridTemplateColumns = cols;
       row.appendChild(cell(String(h).padStart(2, '0') + ':00', 'msc-sched-cell msc-sched-hour'));
       days.forEach((d, di) => {
         const slot = cell('', 'msc-sched-cell msc-sched-slot');
@@ -224,27 +229,22 @@
 
   // Anchored popover confirm near target element; returns promise<boolean>
   function uiConfirmAnchor(target, { title = 'Potwierdzenie', message = 'Czy na pewno?', okLabel = 'OK', cancelLabel = 'Anuluj', danger = false } = {}) {
-    // Close any existing popovers
     document.querySelectorAll('.msc-pop-confirm').forEach(p => p.remove());
     document.querySelectorAll('.msc-modal-backdrop').forEach(p => p.remove());
     return new Promise(resolve => {
-      // Create backdrop
       const backdrop = document.createElement('div');
-      backdrop.className = 'msc-modal-backdrop';
-      Object.assign(backdrop.style, { position: 'fixed', inset: '0', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(3px)', zIndex: '9998' });
+      backdrop.className = 'msc-pop-backdrop';
       
       const wrap = document.createElement('div');
       wrap.className = 'msc-pop-confirm';
       wrap.innerHTML = `
-        <h4 style="color:#D4AF37;margin:0 0 12px;font-size:1.1rem;font-weight:600;">${title}</h4>
-        <p style="color:#ccc;margin:0 0 16px;font-size:0.95rem;">${message}</p>
-        <div class="msc-pop-actions" style="display:flex;gap:10px;justify-content:flex-end;">
-          <button type="button" class="msc-pop-btn" data-act="cancel" style="background:transparent;border:1px solid #444;color:#aaa;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:0.9rem;">${cancelLabel}</button>
-          <button type="button" class="msc-pop-btn ${danger ? 'msc-pop-btn-danger' : ''}" data-act="ok" style="background:${danger ? '#c0392b' : '#D4AF37'};border:none;color:${danger ? '#fff' : '#000'};padding:8px 20px;border-radius:6px;cursor:pointer;font-weight:600;font-size:0.9rem;">${okLabel}</button>
+        <h4 class="msc-pop-title">${title}</h4>
+        <p class="msc-pop-message">${message}</p>
+        <div class="msc-pop-actions">
+          <button type="button" class="msc-pop-btn msc-pop-btn-cancel" data-act="cancel">${cancelLabel}</button>
+          <button type="button" class="msc-pop-btn ${danger ? 'msc-pop-btn-danger' : 'msc-pop-btn-primary'}" data-act="ok">${okLabel}</button>
         </div>
       `;
-      // Use modal instead of positioning near target to avoid overflow issues
-      Object.assign(wrap.style, { position: 'fixed', zIndex: '9999', left: '50%', top: '30%', transform: 'translate(-50%, -50%)', maxWidth: '400px', width: 'calc(100% - 32px)', background: 'linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%)', border: '1px solid #333', borderRadius: '12px', padding: '24px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' });
       document.body.appendChild(backdrop);
       document.body.appendChild(wrap);
       const cleanup = (res) => { wrap.remove(); backdrop.remove(); resolve(res); };
@@ -344,11 +344,10 @@
           </div>
           <div class="msc-snf-field" id="groups-container" style="display:none;">
             <label class="msc-snf-label">Wybierz grupy (można kilka)</label>
-            <div style="position:relative;">
-              <input type="text" id="modal-group-search" placeholder="Wpisz nazwę grupy..." 
-                     style="width:100%;background:#1a1a1a;border:1px solid #333;color:#fff;padding:8px;border-radius:4px;margin-bottom:8px;">
-              <div id="modal-group-results" style="display:none;background:#1a1a1a;border:1px solid #333;border-radius:4px;max-height:150px;overflow-y:auto;"></div>
-              <div id="modal-selected-groups" style="margin-top:8px;display:none;flex-wrap:wrap;gap:6px;"></div>
+            <div class="msc-snf-group-wrap">
+              <input type="text" id="modal-group-search" class="msc-snf-group-input" placeholder="Wpisz nazwę grupy...">
+              <div id="modal-group-results" class="msc-snf-group-results"></div>
+              <div id="modal-selected-groups" class="msc-snf-selected-groups"></div>
             </div>
           </div>
           <div class="msc-snf-field">
@@ -364,7 +363,7 @@
           </div>
           <div class="msc-snf-actions">
             <button type="button" class="msc-btn-outline msc-snf-cancel">Anuluj</button>
-            <button type="submit" class="msc-btn-primary" style="background:var(--msc-gold);color:#000;">Zapisz zajęcia</button>
+            <button type="submit" class="msc-pop-btn-primary msc-pop-btn">Zapisz zajęcia</button>
           </div>
           <div class="msc-snf-status" aria-live="polite"></div>
         `;
@@ -395,7 +394,7 @@
           selectedGroupsBox.innerHTML = Array.from(selectedGroups).map(groupId => {
             const group = allGroups.find(g => g.id == groupId);
             const name = group ? (group.name || group.code) : groupId;
-            return `<span style="background:#2a2a2a;padding:4px 8px;border-radius:4px;color:#fff;font-size:0.85rem;display:flex;align-items:center;gap:4px;">${name}<button type="button" class="remove-group" data-group-id="${groupId}" style="background:none;border:none;color:#f59e0b;cursor:pointer;font-size:1rem;line-height:1;padding:0;">×</button></span>`;
+            return `<span class="msc-snf-tag">${name}<button type="button" class="remove-group msc-snf-tag-remove" data-group-id="${groupId}">×</button></span>`;
           }).join('');
           
           selectedGroupsBox.querySelectorAll('.remove-group').forEach(btn => {
@@ -462,7 +461,7 @@
           });
           
           if (filtered.length === 0) {
-            groupResults.innerHTML = '<div style="padding:8px;color:#888;">Brak wyników</div>';
+            groupResults.innerHTML = '<div class="msc-snf-group-item msc-text-muted">Brak wyników</div>';
             groupResults.style.display = 'block';
             return;
           }
@@ -470,13 +469,11 @@
           groupResults.innerHTML = filtered.map(g => {
             const name = g.name || g.code || g.id;
             const isSelected = selectedGroups.has(g.id.toString());
-            return `<div class="group-result-item" data-group-id="${g.id}" style="padding:8px;cursor:pointer;color:#fff;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;gap:8px;"><input type="checkbox" ${isSelected?'checked':''} style="cursor:pointer;"><span>${name}</span></div>`;
+            return `<div class="group-result-item msc-snf-group-item" data-group-id="${g.id}"><input type="checkbox" ${isSelected?'checked':''} style="cursor:pointer;"><span>${name}</span></div>`;
           }).join('');
           groupResults.style.display = 'block';
           
           groupResults.querySelectorAll('.group-result-item').forEach(item => {
-            item.addEventListener('mouseenter', () => item.style.background = '#2a2a2a');
-            item.addEventListener('mouseleave', () => item.style.background = 'transparent');
             item.addEventListener('click', () => {
               const groupId = item.dataset.groupId;
               const checkbox = item.querySelector('input[type="checkbox"]');
@@ -696,20 +693,18 @@
       });
       
       if (filtered.length === 0) {
-        groupResults.innerHTML = '<div style="padding:8px;color:#888;">Brak wyników</div>';
+        groupResults.innerHTML = '<div class="msc-snf-group-item msc-text-muted">Brak wyników</div>';
         groupResults.style.display = 'block';
         return;
       }
       
       groupResults.innerHTML = filtered.map(g => {
         const name = g.name || g.code || g.id;
-        return `<div class="group-result-item" data-group-id="${g.id}" style="padding:8px;cursor:pointer;color:#fff;border-bottom:1px solid #2a2a2a;">${name}</div>`;
+        return `<div class="group-result-item msc-snf-group-item" data-group-id="${g.id}">${name}</div>`;
       }).join('');
       groupResults.style.display = 'block';
       
       groupResults.querySelectorAll('.group-result-item').forEach(item => {
-        item.addEventListener('mouseenter', () => item.style.background = '#2a2a2a');
-        item.addEventListener('mouseleave', () => item.style.background = 'transparent');
         item.addEventListener('click', () => {
           const groupId = item.dataset.groupId;
           groupSearchInput.value = item.textContent;
