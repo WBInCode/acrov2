@@ -104,6 +104,22 @@ Route::middleware('auth')->group(function () {
         Route::get('/payments/history', [App\Http\Controllers\PaymentsController::class, 'getHistory']);
         Route::get('/payments/all-history', [App\Http\Controllers\PaymentsController::class, 'getAllHistory']);
         Route::post('/payments/topup', [App\Http\Controllers\PaymentsController::class, 'topUp']);
+
+        // Generated payments (admin per-user)
+        Route::get('/payments/generated', [App\Http\Controllers\PaymentsController::class, 'getGenerated']);
+        Route::post('/payments/generate', [App\Http\Controllers\PaymentsController::class, 'generate']);
+        Route::post('/payments/generate-bulk', [App\Http\Controllers\PaymentsController::class, 'generateBulk']);
+        Route::post('/payments/generated/{id}/paid', [App\Http\Controllers\PaymentsController::class, 'markPaid']);
+        Route::delete('/payments/generated/{id}', [App\Http\Controllers\PaymentsController::class, 'deleteGenerated']);
+        Route::get('/payments/users-with-groups', [App\Http\Controllers\PaymentsController::class, 'getUsersWithGroups']);
+
+        // Children (parent → child profiles)
+        Route::get('/children', [App\Http\Controllers\ChildrenController::class, 'index']);
+        Route::post('/children', [App\Http\Controllers\ChildrenController::class, 'store']);
+        Route::put('/children/{id}', [App\Http\Controllers\ChildrenController::class, 'update']);
+        Route::delete('/children/{id}', [App\Http\Controllers\ChildrenController::class, 'destroy']);
+        Route::get('/children/{id}/groups', [App\Http\Controllers\ChildrenController::class, 'getGroups']);
+        Route::get('/children/all', [App\Http\Controllers\ChildrenController::class, 'adminIndex']);
     });
 
     Route::view('/class-types', 'class-types-management')->name('class-types');

@@ -10,6 +10,7 @@ class Enrollment extends Model
     protected $fillable = [
         'user_id',
         'group_id',
+        'child_id',
         'enrolled_at',
         'valid_until',
         'is_active',
@@ -35,6 +36,14 @@ class Enrollment extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
+    }
+
+    /**
+     * Dziecko (jeśli zapis dotyczy dziecka, nie rodzica)
+     */
+    public function child(): BelongsTo
+    {
+        return $this->belongsTo(Child::class);
     }
 
     /**

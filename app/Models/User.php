@@ -81,6 +81,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Dzieci (profil rodzica)
+     */
+    public function children()
+    {
+        return $this->hasMany(Child::class, 'parent_id');
+    }
+
+    /**
      * Pełne imię i nazwisko
      */
     public function getFullNameAttribute()

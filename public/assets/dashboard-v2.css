@@ -591,6 +591,87 @@ a { color: inherit; text-decoration: none; }
     margin-top: 15px;
 }
 
+/* Children management */
+.msc-children-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.msc-child-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: border-color var(--transition);
+}
+
+.msc-child-card:hover { border-color: var(--border-hover); }
+
+.msc-child-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+}
+
+.msc-child-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-muted);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    text-transform: uppercase;
+}
+
+.msc-child-details { min-width: 0; }
+
+.msc-child-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+}
+
+.msc-child-meta {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 12px;
+    margin-top: 2px;
+}
+
+.msc-child-notes {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 4px;
+    font-style: italic;
+}
+
+.msc-child-actions { flex-shrink: 0; }
+
+.msc-children-add {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+}
+
+.msc-children-add-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 12px;
+}
+
 .msc-legend-title {
     font-weight: 600;
     font-size: 11px;
@@ -1098,6 +1179,91 @@ button, .btn {
     font-family: var(--font);
 }
 .msc-btn-reset:hover { color: var(--text-secondary); border-color: var(--border-hover); }
+
+/* Payment generation mode toggle */
+.msc-pay-gen-mode {
+    display: flex;
+    gap: 0;
+    background: var(--bg);
+    border-radius: var(--radius-xs);
+    padding: 3px;
+    margin-bottom: 16px;
+    width: fit-content;
+}
+
+.msc-pay-mode-btn {
+    padding: 7px 18px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all var(--transition);
+}
+
+.msc-pay-mode-btn:hover { color: var(--text-secondary); }
+
+.msc-pay-mode-btn.active {
+    background: var(--bg-elevated);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* Gen tabs reuse pay-tab styling */
+.msc-gen-tab {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+    font-family: var(--font);
+}
+.msc-gen-tab:hover { color: var(--text); background: var(--bg-hover); }
+.msc-gen-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+/* Group member checklist */
+.msc-group-member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+}
+
+.msc-member-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.msc-member-check input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.msc-member-check small { font-size: 11px; }
+
+/* Payment status colors for generated */
+.msc-conf-status.paid    { background: rgba(16,185,129,0.12); color: #10b981; }
+.msc-conf-status.overdue { background: rgba(239,68,68,0.12); color: #ef4444; }
 
 .msc-confirmations-list,
 .msc-history-list {

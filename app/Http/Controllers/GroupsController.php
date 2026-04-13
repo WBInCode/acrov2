@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Group;
 use App\Models\Enrollment;
 use App\Models\User;
+use App\Models\Child;
 use Illuminate\Http\Request;
 
 class GroupsController extends Controller
@@ -179,13 +180,23 @@ class GroupsController extends Controller
     {
         $enrollments = Enrollment::where('group_id', $groupId)
             ->where('is_active', true)
-            ->with('user')
+            ->with(['user', 'child'])
             ->get();
 
         $members = $enrollments->map(function ($e) {
+            if ($e->child_id && $e->child) {
+                return [
+                    'athlete_id' => $e->user_id,
+                    'child_id' => $e->child_id,
+                    'display_name' => $e->child->full_name . ' (dziecko: ' . ($e->user->full_name ?? $e->user->email) . ')',
+                    'is_child' => true,
+                ];
+            }
             return [
                 'athlete_id' => $e->user_id,
+                'child_id' => null,
                 'display_name' => $e->user->full_name ?? $e->user->email,
+                'is_child' => false,
             ];
         });
 
@@ -194,22 +205,26 @@ class GroupsController extends Controller
 
     /**
      * Dodaj uczestnika do grupy (tylko admin/moderator)
+     * Obsługuje zarówno użytkowników jak i dzieci
      */
     public function addMember(Request $request, $groupId)
     {
-        // Autoryzacja
         if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
-        
+
         $validated = $request->validate([
             'athlete_id' => 'required|exists:users,id',
+            'child_id' => 'nullable|exists:children,id',
         ]);
+
+        $childId = $validated['child_id'] ?? null;
 
         Enrollment::updateOrCreate(
             [
                 'user_id' => $validated['athlete_id'],
                 'group_id' => $groupId,
+                'child_id' => $childId,
             ],
             [
                 'is_active' => true,
@@ -223,16 +238,24 @@ class GroupsController extends Controller
     /**
      * Usuń uczestnika z grupy (tylko admin/moderator)
      */
-    public function removeMember($groupId, $athleteId)
+    public function removeMember(Request $request, $groupId, $athleteId)
     {
-        // Autoryzacja
         if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
-        
-        Enrollment::where('group_id', $groupId)
-            ->where('user_id', $athleteId)
-            ->delete();
+
+        $query = Enrollment::where('group_id', $groupId)
+            ->where('user_id', $athleteId);
+
+        // If child_id passed as query param, remove only that child's enrollment
+        $childId = $request->query('child_id');
+        if ($childId) {
+            $query->where('child_id', $childId);
+        } else {
+            $query->whereNull('child_id');
+        }
+
+        $query->delete();
 
         return response()->json(['success' => true]);
     }

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Payment;
 use App\Models\PaymentConfirmation;
+use App\Models\User;
+use App\Models\Group;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -228,5 +231,197 @@ class PaymentsController extends Controller
     {
         // Legacy endpoint - teraz używamy uploadConfirmation
         return $this->uploadConfirmation($request);
+    }
+
+    // ====================================================
+    // GENERATED PAYMENTS (admin → per user)
+    // ====================================================
+
+    /**
+     * Wygeneruj płatność dla użytkownika (admin)
+     */
+    public function generate(Request $request)
+    {
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'amount' => 'required|numeric|min:0.01|max:99999',
+            'description' => 'nullable|string|max:500',
+            'due_date' => 'nullable|date',
+            'period_label' => 'nullable|string|max:100',
+        ]);
+
+        $payment = Payment::create([
+            'user_id' => $validated['user_id'],
+            'amount' => $validated['amount'],
+            'description' => $validated['description'] ?? null,
+            'date' => now(),
+            'status' => 'pending',
+            'due_date' => $validated['due_date'] ?? null,
+            'period_label' => $validated['period_label'] ?? null,
+            'generated_by' => Auth::id(),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'id' => $payment->id,
+            'message' => 'Płatność wygenerowana.',
+        ], 201);
+    }
+
+    /**
+     * Wygeneruj płatności hurtowo dla wielu użytkowników (admin)
+     */
+    public function generateBulk(Request $request)
+    {
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $validated = $request->validate([
+            'user_ids' => 'required|array|min:1',
+            'user_ids.*' => 'exists:users,id',
+            'amount' => 'required|numeric|min:0.01|max:99999',
+            'description' => 'nullable|string|max:500',
+            'due_date' => 'nullable|date',
+            'period_label' => 'nullable|string|max:100',
+        ]);
+
+        $created = 0;
+        foreach ($validated['user_ids'] as $uid) {
+            Payment::create([
+                'user_id' => $uid,
+                'amount' => $validated['amount'],
+                'description' => $validated['description'] ?? null,
+                'date' => now(),
+                'status' => 'pending',
+                'due_date' => $validated['due_date'] ?? null,
+                'period_label' => $validated['period_label'] ?? null,
+                'generated_by' => Auth::id(),
+            ]);
+            $created++;
+        }
+
+        return response()->json([
+            'success' => true,
+            'count' => $created,
+            'message' => "Wygenerowano {$created} płatności.",
+        ], 201);
+    }
+
+    /**
+     * Pobierz wygenerowane płatności (admin: wszystkie, user: swoje)
+     */
+    public function getGenerated(Request $request)
+    {
+        $user = Auth::user();
+        $query = Payment::with(['user:id,first_name,last_name,email', 'generator:id,first_name,last_name']);
+
+        if ($user->role !== 'msc_admin' && $user->role !== 'msc_moderator') {
+            $query->where('user_id', $user->id);
+        }
+
+        $status = $request->query('status');
+        if ($status && in_array($status, ['pending', 'paid', 'overdue'])) {
+            $query->where('status', $status);
+        }
+
+        $payments = $query->orderBy('created_at', 'desc')
+            ->limit(300)
+            ->get()
+            ->map(function ($p) {
+                return [
+                    'id' => $p->id,
+                    'user_id' => $p->user_id,
+                    'user_name' => $p->user ? trim($p->user->first_name . ' ' . $p->user->last_name) : 'Nieznany',
+                    'user_email' => $p->user->email ?? '',
+                    'amount' => $p->amount,
+                    'description' => $p->description,
+                    'status' => $p->status,
+                    'due_date' => $p->due_date?->format('Y-m-d'),
+                    'period_label' => $p->period_label,
+                    'paid_at' => $p->paid_at?->format('Y-m-d H:i'),
+                    'generated_by_name' => $p->generator ? trim($p->generator->first_name . ' ' . $p->generator->last_name) : null,
+                    'created_at' => $p->created_at->format('Y-m-d H:i'),
+                ];
+            });
+
+        return response()->json($payments);
+    }
+
+    /**
+     * Oznacz płatność jako opłaconą (admin)
+     */
+    public function markPaid(Request $request, $id)
+    {
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $payment = Payment::findOrFail($id);
+        $payment->update([
+            'status' => 'paid',
+            'paid_at' => now(),
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Oznaczono jako opłacone.']);
+    }
+
+    /**
+     * Usuń wygenerowaną płatność (admin)
+     */
+    public function deleteGenerated($id)
+    {
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $payment = Payment::findOrFail($id);
+        $payment->delete();
+
+        return response()->json(['success' => true, 'message' => 'Płatność usunięta.']);
+    }
+
+    /**
+     * Pobierz listę użytkowników z grupami i dziećmi (do generowania płatności)
+     */
+    public function getUsersWithGroups()
+    {
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $users = User::where('is_active', true)
+            ->where('role', '!=', 'msc_admin')
+            ->with(['groups' => function ($q) {
+                $q->select('groups.id', 'groups.name');
+            }, 'children' => function ($q) {
+                $q->where('is_active', true)->select('id', 'parent_id', 'first_name', 'last_name', 'birth_date');
+            }])
+            ->select('id', 'first_name', 'last_name', 'email')
+            ->orderBy('last_name')
+            ->get()
+            ->map(function ($u) {
+                return [
+                    'id' => $u->id,
+                    'name' => trim($u->first_name . ' ' . $u->last_name),
+                    'email' => $u->email,
+                    'groups' => $u->groups->map(fn($g) => ['id' => $g->id, 'name' => $g->name]),
+                    'children' => $u->children->map(fn($c) => [
+                        'id' => $c->id,
+                        'name' => trim($c->first_name . ' ' . $c->last_name),
+                    ]),
+                ];
+            });
+
+        $groups = Group::select('id', 'name')->orderBy('name')->get();
+
+        return response()->json([
+            'users' => $users,
+            'groups' => $groups,
+        ]);
     }
 }

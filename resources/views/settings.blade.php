@@ -86,6 +86,46 @@
             </div>
         </div>
 
+        {{-- Children management section (for all users) --}}
+        <div class="msc-settings-section">
+            <div class="msc-settings-section-header">
+                <h2 class="msc-settings-section-title">👶 Moje dzieci</h2>
+                <p class="msc-settings-section-desc">Dodawaj i zarządzaj profilami dzieci powiązanymi z Twoim kontem</p>
+            </div>
+            <div class="msc-settings-panel">
+                <div id="msc-children-list" class="msc-children-list">
+                    <p class="msc-text-muted">Ładowanie...</p>
+                </div>
+                <div class="msc-children-add">
+                    <h4 class="msc-children-add-title">Dodaj dziecko</h4>
+                    <form id="msc-child-form" autocomplete="off">
+                        <div class="msc-pay-form-grid">
+                            <div class="msc-pay-field">
+                                <label for="child-fname">Imię</label>
+                                <input type="text" id="child-fname" required maxlength="100" placeholder="Imię dziecka">
+                            </div>
+                            <div class="msc-pay-field">
+                                <label for="child-lname">Nazwisko</label>
+                                <input type="text" id="child-lname" required maxlength="100" placeholder="Nazwisko">
+                            </div>
+                            <div class="msc-pay-field">
+                                <label for="child-bdate">Data urodzenia</label>
+                                <input type="date" id="child-bdate" max="{{ date('Y-m-d') }}">
+                            </div>
+                            <div class="msc-pay-field msc-pay-desc-field">
+                                <label for="child-notes">Uwagi (opcjonalnie)</label>
+                                <input type="text" id="child-notes" maxlength="1000" placeholder="np. alergie, kontuzje...">
+                            </div>
+                        </div>
+                        <div class="msc-pay-actions">
+                            <button type="submit" class="msc-btn-gold">Dodaj dziecko</button>
+                            <span id="msc-child-status" class="msc-status"></span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         @if(auth()->user()->role === 'msc_admin')
         <!-- Admin-only: System Settings -->
         <div class="msc-settings-section">
@@ -226,6 +266,105 @@
             }
         });
     }
+
+    // ============ CHILDREN MANAGEMENT ============
+    const childrenList = document.getElementById('msc-children-list');
+    const childForm = document.getElementById('msc-child-form');
+    const childStatus = document.getElementById('msc-child-status');
+
+    function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+    async function api(path, opts = {}) {
+        const o = Object.assign({ headers: { 'X-CSRF-TOKEN': NONCE, 'Accept': 'application/json' } }, opts);
+        const res = await fetch(ROOT + path, o);
+        if (!res.ok) {
+            let m = 'HTTP ' + res.status;
+            try { const j = await res.json(); if (j.message) m = j.message; } catch {}
+            throw new Error(m);
+        }
+        return res.json();
+    }
+
+    async function loadChildren() {
+        if (!childrenList) return;
+        childrenList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
+        try {
+            const data = await api('children');
+            if (!data.length) {
+                childrenList.innerHTML = '<p class="msc-text-muted">Nie dodano jeszcze żadnego dziecka.</p>';
+                return;
+            }
+            childrenList.innerHTML = data.map(c => `
+                <div class="msc-child-card" data-id="${c.id}">
+                    <div class="msc-child-info">
+                        <div class="msc-child-avatar">${esc(c.first_name[0])}${esc(c.last_name[0])}</div>
+                        <div class="msc-child-details">
+                            <div class="msc-child-name">${esc(c.first_name)} ${esc(c.last_name)}</div>
+                            <div class="msc-child-meta">
+                                ${c.birth_date ? `<span>📅 ${c.birth_date}</span>` : ''}
+                                ${c.age !== null ? `<span>🎂 ${c.age} lat</span>` : ''}
+                            </div>
+                            ${c.notes ? `<div class="msc-child-notes">${esc(c.notes)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="msc-child-actions">
+                        <button type="button" class="msc-btn-reject msc-btn-small" data-child-del="${c.id}">Usuń</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            childrenList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`;
+        }
+    }
+
+    // Add child form
+    if (childForm) {
+        childForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (childStatus) childStatus.textContent = '';
+            const fname = document.getElementById('child-fname')?.value.trim();
+            const lname = document.getElementById('child-lname')?.value.trim();
+            const bdate = document.getElementById('child-bdate')?.value || null;
+            const notes = document.getElementById('child-notes')?.value.trim() || null;
+
+            if (!fname || !lname) {
+                if (childStatus) childStatus.textContent = 'Podaj imię i nazwisko.';
+                return;
+            }
+
+            try {
+                await api('children', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': NONCE, 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ first_name: fname, last_name: lname, birth_date: bdate, notes })
+                });
+                childForm.reset();
+                if (childStatus) childStatus.textContent = '✓ Dodano!';
+                loadChildren();
+            } catch (err) {
+                if (childStatus) childStatus.textContent = '❌ ' + err.message;
+            }
+        });
+    }
+
+    // Delete child
+    if (childrenList) {
+        childrenList.addEventListener('click', async e => {
+            const delBtn = e.target.closest('[data-child-del]');
+            if (!delBtn) return;
+            const id = delBtn.dataset.childDel;
+            if (!confirm('Usunąć profil dziecka? Operacja jest nieodwracalna.')) return;
+            try {
+                await api('children/' + id, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': NONCE, 'Accept': 'application/json' }
+                });
+                loadChildren();
+            } catch (err) { alert('Błąd: ' + err.message); }
+        });
+    }
+
+    loadChildren();
 })();
 </script>
 @endpush
