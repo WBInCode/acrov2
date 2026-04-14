@@ -68,8 +68,8 @@ class ScheduleController extends Controller
         
         $result = collect();
 
-        // User's own enrollments
-        $userGroupIds = $user->enrollments()->pluck('group_id')->toArray();
+        // User's own enrollments (exclude child-linked ones to avoid duplicates)
+        $userGroupIds = $user->enrollments()->whereNull('child_id')->pluck('group_id')->toArray();
         if (!empty($userGroupIds) && !$filterChild) {
             $own = TrainingSession::with(['group.classType', 'coach'])
                 ->whereIn('group_id', $userGroupIds)
