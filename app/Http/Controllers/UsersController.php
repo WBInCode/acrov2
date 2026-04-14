@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Child;
 use Illuminate\Http\Request;
 
 class UsersController extends Controller
@@ -45,16 +46,43 @@ class UsersController extends Controller
         
         $users = $query->orderBy('first_name')->get();
         
-        return response()->json($users->map(function ($user) {
+        $result = [];
+
+        foreach ($users as $user) {
             $displayName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''));
-            return [
+
+            // For participants, list their children as separate entries
+            if ($request->type === 'participant') {
+                $children = Child::where('parent_id', $user->id)->where('is_active', true)->get();
+                if ($children->isNotEmpty()) {
+                    foreach ($children as $child) {
+                        $result[] = [
+                            'id' => $user->id,
+                            'child_id' => $child->id,
+                            'display_name' => $child->full_name,
+                            'parent_name' => $displayName ?: $user->email,
+                            'email' => $user->email,
+                            'role' => $user->role ?? 'participant',
+                            'is_admin' => false,
+                            'is_child' => true,
+                        ];
+                    }
+                    continue; // skip parent-level entry if they have children
+                }
+            }
+
+            $result[] = [
                 'id' => $user->id,
+                'child_id' => null,
                 'display_name' => $displayName ?: $user->email,
-                'user_login' => $user->email,
+                'parent_name' => null,
                 'email' => $user->email,
                 'role' => $user->role ?? 'participant',
                 'is_admin' => in_array($user->role ?? '', ['msc_admin', 'msc_moderator']),
+                'is_child' => false,
             ];
-        }));
+        }
+
+        return response()->json($result);
     }
 }

@@ -124,12 +124,13 @@
     if(!host) return;
     try{
       const arr = await api('groups/'+groupId+'/members');
-      if(!Array.isArray(arr) || !arr.length){ host.textContent='Uczestnicy: brak'; return; }
-      host.innerHTML = 'Uczestnicy: ' + arr.map(m => {
+      if(!Array.isArray(arr) || !arr.length){ host.textContent='Zawodnicy: brak'; return; }
+      host.innerHTML = 'Zawodnicy: ' + arr.map(m => {
         const label = (m.display_name || m.user_login || m.athlete_id);
-        return '<button type="button" class="grp-badge" title="Kliknij aby usunąć" data-aid="'+m.athlete_id+'">' + label + ' ×</button>';
+        const childAttr = m.child_id ? ' data-child-id="'+m.child_id+'"' : '';
+        return '<button type="button" class="grp-badge" title="Kliknij aby usunąć" data-aid="'+m.athlete_id+'"'+childAttr+'>' + label + ' ×</button>';
       }).join(' ');
-    }catch{ host.textContent='Uczestnicy: —'; }
+    }catch{ host.textContent='Zawodnicy: —'; }
   }
 
   // Form submit — add new group
@@ -188,8 +189,11 @@
       }
     } else if(e.target.matches('.grp-members .grp-badge')){
       const aid = e.target.dataset.aid;
-      if(aid && confirm('Usunąć uczestnika z grupy?')){
-        api('groups/'+id+'/members/'+aid,{method:'DELETE'})
+      const childId = e.target.dataset.childId;
+      if(aid && confirm('Usunąć zawodnika z grupy?')){
+        let url = 'groups/'+id+'/members/'+aid;
+        if(childId) url += '?child_id='+childId;
+        api(url,{method:'DELETE'})
           .then(()=> {
             const host = row.querySelector('[data-members]');
             if(host) loadMembers(id, host);
@@ -283,7 +287,7 @@
     }
 
     const users = userCache[cacheKey] || [];
-    const label = type === 'coach' ? 'Dodaj trenerów' : 'Dodaj uczestników';
+    const label = type === 'coach' ? 'Dodaj trenerów' : 'Dodaj zawodników';
     const div = document.createElement('div');
     div.className = 'grp-inline-add';
     div.innerHTML = `
@@ -305,17 +309,21 @@
     const selectedBox = div.querySelector('.grp-selected-users');
     const selectedUsers = new Set();
 
+    function userKey(u) {
+      return u.child_id ? u.id + ':' + u.child_id : u.id.toString();
+    }
+
     function updateSelectedDisplay(){
       if(selectedUsers.size === 0){ selectedBox.innerHTML = ''; return; }
-      selectedBox.innerHTML = Array.from(selectedUsers).map(userId => {
-        const user = users.find(u => u.id == userId);
-        const name = user ? (user.display_name || user.email) : userId;
-        const label = user && user.email ? name + ' (' + user.email + ')' : name;
-        return `<span class="grp-selected-tag">${label}<button type="button" data-user-id="${userId}">×</button></span>`;
+      selectedBox.innerHTML = Array.from(selectedUsers).map(key => {
+        const user = users.find(u => userKey(u) === key);
+        const name = user ? (user.display_name || user.email) : key;
+        const parentInfo = user && user.is_child && user.parent_name ? ' (rodzic: ' + user.parent_name + ')' : (user && user.email ? ' (' + user.email + ')' : '');
+        return `<span class="grp-selected-tag">${name}${parentInfo}<button type="button" data-user-key="${key}">×</button></span>`;
       }).join('');
       selectedBox.querySelectorAll('.grp-selected-tag button').forEach(btn => {
         btn.addEventListener('click', () => {
-          selectedUsers.delete(btn.dataset.userId);
+          selectedUsers.delete(btn.dataset.userKey);
           updateSelectedDisplay();
         });
       });
@@ -328,7 +336,8 @@
       const filtered = users.filter(u => {
         const name = (u.display_name || u.first_name || u.last_name || '').toLowerCase();
         const email = (u.email || '').toLowerCase();
-        return name.includes(query) || email.includes(query);
+        const parent = (u.parent_name || '').toLowerCase();
+        return name.includes(query) || email.includes(query) || parent.includes(query);
       });
 
       if(filtered.length === 0){
@@ -338,22 +347,23 @@
       }
 
       resultsBox.innerHTML = filtered.map(u => {
+        const key = userKey(u);
         const name = u.display_name || u.first_name || u.last_name || u.email || u.id;
-        const label = u.email ? name + ' (' + u.email + ')' : name;
-        const isSelected = selectedUsers.has(u.id.toString());
-        return `<div class="grp-search-item" data-user-id="${u.id}"><input type="checkbox" ${isSelected?'checked':''}><span>${label}</span></div>`;
+        const parentInfo = u.is_child && u.parent_name ? ' <span style="color:#888;font-size:0.85em;">(rodzic: ' + u.parent_name + ')</span>' : (u.email ? ' <span style="color:#888;font-size:0.85em;">(' + u.email + ')</span>' : '');
+        const isSelected = selectedUsers.has(key);
+        return `<div class="grp-search-item" data-user-key="${key}"><input type="checkbox" ${isSelected?'checked':''}><span>${name}${parentInfo}</span></div>`;
       }).join('');
       resultsBox.style.display = 'block';
 
-      resultsBox.querySelectorAll('.grp-search-item[data-user-id]').forEach(item => {
+      resultsBox.querySelectorAll('.grp-search-item[data-user-key]').forEach(item => {
         item.addEventListener('click', () => {
-          const userId = item.dataset.userId;
+          const key = item.dataset.userKey;
           const checkbox = item.querySelector('input[type="checkbox"]');
-          if(selectedUsers.has(userId)){
-            selectedUsers.delete(userId);
+          if(selectedUsers.has(key)){
+            selectedUsers.delete(key);
             checkbox.checked = false;
           } else {
-            selectedUsers.add(userId);
+            selectedUsers.add(key);
             checkbox.checked = true;
           }
           updateSelectedDisplay();
@@ -368,11 +378,16 @@
     div.querySelector('[data-act="save-inline"]').addEventListener('click', async () => {
       if(selectedUsers.size === 0){ alert('Zaznacz przynajmniej jednego użytkownika'); return; }
       try {
-        for(const userId of selectedUsers){
+        for(const key of selectedUsers){
           if(type === 'coach'){
-            await api('groups/'+groupId+'/coaches', {method:'POST', body:JSON.stringify({user_id:parseInt(userId)})});
+            await api('groups/'+groupId+'/coaches', {method:'POST', body:JSON.stringify({user_id:parseInt(key)})});
           } else {
-            await api('groups/'+groupId+'/members', {method:'POST', body:JSON.stringify({athlete_id:parseInt(userId)})});
+            const parts = key.split(':');
+            const athleteId = parseInt(parts[0]);
+            const childId = parts[1] ? parseInt(parts[1]) : null;
+            const body = { athlete_id: athleteId };
+            if (childId) body.child_id = childId;
+            await api('groups/'+groupId+'/members', {method:'POST', body:JSON.stringify(body)});
           }
         }
         div.remove();
