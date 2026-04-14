@@ -964,9 +964,9 @@
 .cal-child-btn.is-active { background:#D4AF37; color:#000; border-color:#D4AF37; font-weight:600; }
 
 /* --- Child name on events --- */
-.cal-event-child { font-size:10px; font-weight:600; color:#D4AF37; opacity:.9; margin-top:1px; }
-.cal-month-evt-child { font-size:9px; color:#D4AF37; font-weight:600; margin-left:4px; }
-.cal-agenda-child { font-size:11px; color:#D4AF37; font-weight:600; margin-top:2px; }
+.cal-event-child { font-size:10px; font-weight:700; color:#fff; background:rgba(0,0,0,.45); display:inline-block; padding:1px 6px; border-radius:4px; margin-top:2px; }
+.cal-month-evt-child { font-size:9px; color:#fff; font-weight:700; background:rgba(0,0,0,.4); padding:0 4px; border-radius:3px; margin-left:4px; }
+.cal-agenda-child { font-size:11px; color:#fff; font-weight:700; background:rgba(0,0,0,.35); display:inline-block; padding:1px 8px; border-radius:4px; margin-top:2px; }
 .cal-popup-child { font-size:13px; color:#D4AF37; font-weight:600; margin:-4px 0 8px; }
 
 @media (max-width: 640px) {
