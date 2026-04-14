@@ -116,7 +116,7 @@
             app.innerHTML = '';
 
             // Back link
-            app.appendChild(el('a', { className: 'cp-back', href: '/admin/children' }, '← Lista dzieci'));
+            app.appendChild(el('a', { className: 'cp-back', href: '/admin/children' }, '← Lista zawodników'));
 
             renderHeader(app, d.child);
             renderTabs(app, d);

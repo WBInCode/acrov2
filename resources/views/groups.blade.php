@@ -68,12 +68,12 @@
         <div class="grp-description" data-description></div>
         <div class="grp-details">
             <div class="grp-coaches" data-coaches>Trenerzy: ...</div>
-            <div class="grp-members" data-members>Uczestnicy: ...</div>
+            <div class="grp-members" data-members>Zawodnicy: ...</div>
         </div>
         <div class="grp-row-actions">
             <button type="button" class="grp-btn grp-btn-edit" data-act="edit">✏️ Edytuj</button>
             <button type="button" class="grp-btn grp-btn-coach" data-act="add-coach">+ Trener</button>
-            <button type="button" class="grp-btn grp-btn-member" data-act="add-member">+ Uczestnik</button>
+            <button type="button" class="grp-btn grp-btn-member" data-act="add-member">+ Zawodnik</button>
             <button type="button" class="grp-btn grp-btn-delete" data-act="delete">🗑️ Usuń</button>
         </div>
     </div>

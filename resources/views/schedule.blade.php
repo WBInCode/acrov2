@@ -35,6 +35,7 @@
         <div class="cal-views" role="group" aria-label="Widok">
             <button type="button" class="cal-view-btn" data-mode="day">Dzień</button>
             <button type="button" class="cal-view-btn is-active" data-mode="week">Tydzień</button>
+            <button type="button" class="cal-view-btn" data-mode="month">Miesiąc</button>
         </div>
     </div>
 

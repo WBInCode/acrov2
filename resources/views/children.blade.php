@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('header', 'Moje dzieci')
+@section('header', 'Moi zawodnicy')
 
 @section('content')
 <div class="children-page">
     <div class="children-header">
-        <h2>Panel dzieci</h2>
-        <button class="btn-accent" id="ch-add-btn">+ Dodaj dziecko</button>
+        <h2>Panel zawodników</h2>
+        <button class="btn-accent" id="ch-add-btn">+ Dodaj zawodnika</button>
     </div>
 
     <div id="ch-form-wrap" class="ch-form hidden">
@@ -137,7 +137,7 @@
             const children = await res.json();
             list.innerHTML = '';
             if (!children.length) {
-                list.innerHTML = '<div class="ch-empty">Nie masz jeszcze dodanych dzieci.<br>Kliknij "+ Dodaj dziecko" aby rozpocząć.</div>';
+                list.innerHTML = '<div class="ch-empty">Nie masz jeszcze dodanych zawodników.<br>Kliknij "+ Dodaj zawodnika" aby rozpocząć.</div>';
                 return;
             }
             children.forEach(ch => {

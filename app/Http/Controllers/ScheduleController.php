@@ -8,6 +8,23 @@ use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
+    private function mapSession($session)
+    {
+        return [
+            'id' => $session->id,
+            'title' => $session->group->classType->name ?? 'Zajęcia',
+            'class_type_name' => $session->group->classType->name ?? 'Zajęcia',
+            'group_name' => $session->group->name ?? '',
+            'group_code' => $session->group->code ?? '',
+            'start' => $session->start_time->format('Y-m-d H:i:s'),
+            'end' => $session->end_time->format('Y-m-d H:i:s'),
+            'color' => $session->group->classType->color ?? $session->group->color ?? '#D4AF37',
+            'coach' => $session->coach ? $session->coach->first_name . ' ' . $session->coach->last_name : null,
+            'status' => $session->status,
+            'group_id' => $session->group_id,
+        ];
+    }
+
     /**
      * Pobierz sesje treningowe w zakresie dat
      */
@@ -20,22 +37,7 @@ class ScheduleController extends Controller
             ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
             ->orderBy('start_time')
             ->get()
-            ->map(function ($session) {
-                return [
-                    'id' => $session->id,
-                    'title' => $session->group->classType->name ?? 'Zajęcia',
-                    'class_type_name' => $session->group->classType->name ?? 'Zajęcia',
-                    'group_name' => $session->group->name ?? '',
-                    'group_code' => $session->group->code ?? '',
-                    // Format dates without timezone to avoid frontend confusion
-                    'start' => $session->start_time->format('Y-m-d H:i:s'),
-                    'end' => $session->end_time->format('Y-m-d H:i:s'),
-                    'color' => $session->group->color ?? '#D4AF37',
-                    'coach' => $session->coach ? $session->coach->first_name . ' ' . $session->coach->last_name : null,
-                    'status' => $session->status,
-                    'group_id' => $session->group_id,
-                ];
-            });
+            ->map(fn($s) => $this->mapSession($s));
         
         return response()->json($sessions);
     }
@@ -49,7 +51,6 @@ class ScheduleController extends Controller
         $from = $request->query('from', now()->startOfWeek()->format('Y-m-d'));
         $to = $request->query('to', now()->endOfWeek()->format('Y-m-d'));
         
-        // Pobierz grupy użytkownika
         $userGroupIds = $user->enrollments()->pluck('group_id')->toArray();
         
         if (empty($userGroupIds)) {
@@ -62,21 +63,7 @@ class ScheduleController extends Controller
             ->where('status', 'scheduled')
             ->orderBy('start_time')
             ->get()
-            ->map(function ($session) {
-                return [
-                    'id' => $session->id,
-                    'title' => $session->group->classType->name ?? 'Zajęcia',
-                    'class_type_name' => $session->group->classType->name ?? 'Zajęcia',
-                    'group_name' => $session->group->name ?? '',
-                    'group_code' => $session->group->code ?? '',
-                    'start' => $session->start_time->format('Y-m-d H:i:s'),
-                    'end' => $session->end_time->format('Y-m-d H:i:s'),
-                    'color' => $session->group->color ?? '#D4AF37',
-                    'coach' => $session->coach ? $session->coach->first_name . ' ' . $session->coach->last_name : null,
-                    'status' => $session->status,
-                    'group_id' => $session->group_id,
-                ];
-            });
+            ->map(fn($s) => $this->mapSession($s));
         
         return response()->json($sessions);
     }
@@ -86,7 +73,6 @@ class ScheduleController extends Controller
      */
     public function store(Request $request)
     {
-        // Autoryzacja - tylko admin i moderator mogą tworzyć sesje
         if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień do tworzenia sesji.'], 403);
         }
@@ -95,17 +81,36 @@ class ScheduleController extends Controller
             'group_id' => 'required|exists:groups,id',
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
+            'repeat' => 'nullable|in:none,weekly,biweekly',
+            'repeat_weeks' => 'nullable|integer|min:1|max:24',
         ]);
         
-        $session = TrainingSession::create([
-            'group_id' => $validated['group_id'],
-            'coach_id' => auth()->id(),
-            'start_time' => $validated['start_time'],
-            'end_time' => $validated['end_time'],
-            'status' => 'scheduled',
-        ]);
+        $repeat = $validated['repeat'] ?? 'none';
+        $weeks = min((int) ($validated['repeat_weeks'] ?? 12), 24);
+        $interval = $repeat === 'biweekly' ? 2 : 1;
+        $count = $repeat === 'none' ? 1 : (int) ceil($weeks / $interval);
         
-        return response()->json($session, 201);
+        $created = [];
+        $start = new \DateTime($validated['start_time']);
+        $end = new \DateTime($validated['end_time']);
+        
+        for ($i = 0; $i < $count; $i++) {
+            $s = (clone $start)->modify('+' . ($i * $interval * 7) . ' days');
+            $e = (clone $end)->modify('+' . ($i * $interval * 7) . ' days');
+            
+            $created[] = TrainingSession::create([
+                'group_id' => $validated['group_id'],
+                'coach_id' => auth()->id(),
+                'start_time' => $s->format('Y-m-d H:i:s'),
+                'end_time' => $e->format('Y-m-d H:i:s'),
+                'status' => 'scheduled',
+            ]);
+        }
+        
+        return response()->json([
+            'created' => count($created),
+            'session' => $created[0] ?? null,
+        ], 201);
     }
 
     /**

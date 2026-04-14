@@ -71,7 +71,7 @@
             '<option value="excused"'+(cur==='excused'?' selected':'')+'>Uspraw.</option>';
           applySelectClass(select);
           const isChild = p.type === 'child';
-          const idLabel = isChild ? '<span class="msc-att-child-badge">D</span>' : (p.athlete_id || '');
+          const idLabel = isChild ? '<span class="msc-att-child-badge">J</span>' : (p.athlete_id || '');
           const nameLabel = (p.display_name||'') + (isChild && p.parent_name ? ' <span class="msc-att-parent-label">('+p.parent_name+')</span>' : '');
           const nameLink = isChild && p.child_id ? '<a href="/admin/children/'+p.child_id+'" class="msc-att-name-link">'+nameLabel+'</a>' : nameLabel;
           tr.innerHTML=`<td>${idLabel}</td><td>${nameLink}</td>`;

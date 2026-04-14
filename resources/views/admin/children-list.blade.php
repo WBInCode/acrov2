@@ -19,7 +19,7 @@
             </select>
         </div>
         @if($isAdmin)
-        <button class="ac-btn ac-btn-primary" id="ac-add-btn">+ Dodaj dziecko</button>
+        <button class="ac-btn ac-btn-primary" id="ac-add-btn">+ Dodaj zawodnika</button>
         @endif
     </div>
 

@@ -25,11 +25,11 @@
 <div class="msc-card">
     <div class="msc-legend-title">Legenda statusów</div>
     <div class="msc-att-legend">
-        <span><i class="present"></i> Obecny – uczestnik brał udział</span>
+        <span><i class="present"></i> Obecny – zawodnik brał udział</span>
         <span><i class="absent"></i> Nieobecny – brak udziału</span>
         <span><i class="excused"></i> Uspraw. – nieobecność usprawiedliwiona</span>
         <span><strong>—</strong> brak decyzji</span>
-        <span><span class="msc-att-child-badge" style="position:relative;top:-1px">D</span> Dziecko</span>
+        <span><span class="msc-att-child-badge" style="position:relative;top:-1px">J</span> Junior</span>
     </div>
 </div>
 </div>
@@ -51,8 +51,8 @@
             loading: 'Ładowanie...',
             noSessions: 'Brak sesji w tym dniu.',
             sessionsCount: 'Sesje: %d',
-            loadingParticipants: 'Ładowanie uczestników...',
-            noParticipants: 'Brak uczestników w tej grupie.',
+            loadingParticipants: 'Ładowanie zawodników...',
+            noParticipants: 'Brak zawodników w tej grupie.',
             saving: 'Zapisywanie...',
             saved: 'Zapisano.',
             presentCol: 'Obecny'
