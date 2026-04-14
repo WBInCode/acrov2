@@ -62,14 +62,19 @@
           select.setAttribute('data-att-status','1');
           select.className='msc-att-select';
           select.dataset.session = s.id;
-          select.dataset.athlete = p.athlete_id;
+          select.dataset.athlete = p.athlete_id || '';
+          select.dataset.childId = p.child_id || '';
           select.dataset.prev = cur;
           select.innerHTML = '<option value="">—</option>'+
             '<option value="present"'+(cur==='present'?' selected':'')+'>Obecny</option>'+
             '<option value="absent"'+(cur==='absent'?' selected':'')+'>Nieobecny</option>'+
             '<option value="excused"'+(cur==='excused'?' selected':'')+'>Uspraw.</option>';
           applySelectClass(select);
-          tr.innerHTML=`<td>${p.athlete_id}</td><td>${p.display_name||''}</td>`;
+          const isChild = p.type === 'child';
+          const idLabel = isChild ? '<span class="msc-att-child-badge">D</span>' : (p.athlete_id || '');
+          const nameLabel = (p.display_name||'') + (isChild && p.parent_name ? ' <span class="msc-att-parent-label">('+p.parent_name+')</span>' : '');
+          const nameLink = isChild && p.child_id ? '<a href="/admin/children/'+p.child_id+'" class="msc-att-name-link">'+nameLabel+'</a>' : nameLabel;
+          tr.innerHTML=`<td>${idLabel}</td><td>${nameLink}</td>`;
           const td=document.createElement('td'); td.appendChild(select); tr.appendChild(td);
           tb.appendChild(tr);
           if(cur==='present') cPresent++; else if(cur==='absent') cAbsent++; else if(cur==='excused') cExcused++; else cNone++;
@@ -87,10 +92,11 @@
   document.addEventListener('change', e=>{
     const sel=e.target.closest('[data-att-status]');
     if(!sel) return;
-    const sid=Number(sel.dataset.session); const aid=Number(sel.dataset.athlete); const val=sel.value;
+    const sid=Number(sel.dataset.session); const aid=sel.dataset.athlete?Number(sel.dataset.athlete):null; const cid=sel.dataset.childId?Number(sel.dataset.childId):null; const val=sel.value;
     const prev = sel.dataset.prev || '';
     setStatus('Zapisywanie...');
-    api('attendance/checkins/set','POST',{session_id:sid,athlete_id:aid,status:val})
+    const payload={session_id:sid,status:val}; if(cid) payload.child_id=cid; else payload.athlete_id=aid;
+    api('attendance/checkins/set','POST',payload)
       .then(()=> { 
         setStatus('Zapisano.');
         // Update row styling and counters in-place without full reload

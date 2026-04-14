@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\TrainingSession;
 use App\Models\Attendance;
 use App\Models\Enrollment;
+use App\Models\ChildEnrollment;
+use App\Models\ChildAttendance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,27 +49,65 @@ class AttendanceController extends Controller
     {
         $session = TrainingSession::with('group')->findOrFail($sessionId);
         
-        // Pobierz wszystkich zapisanych do grupy tej sesji
+        // Adult enrollments
         $enrollments = Enrollment::where('group_id', $session->group_id)
             ->where('is_active', true)
             ->with('user')
             ->get();
         
-        // Pobierz istniejące wpisy obecności dla tej sesji
         $attendances = Attendance::where('training_session_id', $sessionId)
             ->pluck('status', 'user_id')
             ->toArray();
         
-        $participants = $enrollments->map(function ($enrollment) use ($attendances) {
+        // Children enrollments
+        $childEnrollments = ChildEnrollment::where('group_id', $session->group_id)
+            ->where('is_active', true)
+            ->with('child.parent')
+            ->get();
+
+        // Exclude parents whose only role is being a parent of an enrolled child
+        $parentIdsInGroup = $childEnrollments
+            ->pluck('child.parent_id')
+            ->filter()
+            ->unique()
+            ->toArray();
+
+        $participants = $enrollments
+            ->reject(fn($enrollment) => in_array($enrollment->user_id, $parentIdsInGroup))
+            ->map(function ($enrollment) use ($attendances) {
             $userId = $enrollment->user_id;
             return [
-                'athlete_id' => $userId,
+                'athlete_id'   => $userId,
                 'display_name' => $enrollment->user->full_name,
-                'status' => $attendances[$userId] ?? null, // null = brak decyzji
+                'status'       => $attendances[$userId] ?? null,
+                'type'         => 'user',
+                'child_id'     => null,
+                'parent_name'  => null,
             ];
-        })->sortBy('display_name')->values();
+        });
+
+        $childAttendances = ChildAttendance::where('training_session_id', $sessionId)
+            ->pluck('status', 'child_id')
+            ->toArray();
+
+        $childParticipants = $childEnrollments->map(function ($ce) use ($childAttendances) {
+            $child = $ce->child;
+            if (!$child) return null;
+            return [
+                'athlete_id'   => null,
+                'display_name' => $child->full_name,
+                'status'       => $childAttendances[$child->id] ?? null,
+                'type'         => 'child',
+                'child_id'     => $child->id,
+                'parent_name'  => $child->parent?->full_name,
+            ];
+        })->filter();
+
+        $all = $participants->concat($childParticipants)
+            ->sortBy('display_name')
+            ->values();
         
-        return response()->json($participants);
+        return response()->json($all);
     }
 
     /**
@@ -76,39 +116,52 @@ class AttendanceController extends Controller
      */
     public function setAttendance(Request $request)
     {
-        // Tylko admin/moderator może zapisywać obecności
         if (!auth()->user()->isModerator()) {
             return response()->json(['message' => 'Brak uprawnień.'], 403);
         }
 
         $validated = $request->validate([
             'session_id' => 'required|exists:training_sessions,id',
-            'athlete_id' => 'required|exists:users,id',
-            'status' => 'nullable|in:present,absent,excused',
+            'athlete_id' => 'nullable|exists:users,id',
+            'child_id'   => 'nullable|exists:children,id',
+            'status'     => 'nullable|in:present,absent,excused',
         ]);
 
         $sessionId = $validated['session_id'];
-        $athleteId = $validated['athlete_id'];
         $status = $validated['status'] ?? null;
+        $childId = $validated['child_id'] ?? null;
+        $athleteId = $validated['athlete_id'] ?? null;
 
-        // Jeśli status pusty - usuń wpis (neutral)
+        // Child attendance
+        if ($childId) {
+            if (empty($status)) {
+                ChildAttendance::where('training_session_id', $sessionId)
+                    ->where('child_id', $childId)
+                    ->delete();
+            } else {
+                ChildAttendance::updateOrCreate(
+                    ['training_session_id' => $sessionId, 'child_id' => $childId],
+                    ['status' => $status]
+                );
+            }
+            return response()->json(['success' => true, 'status' => $status]);
+        }
+
+        // Adult attendance
+        if (!$athleteId) {
+            return response()->json(['message' => 'Brak athlete_id lub child_id.'], 422);
+        }
+
         if (empty($status)) {
             Attendance::where('training_session_id', $sessionId)
                 ->where('user_id', $athleteId)
                 ->delete();
-            
             return response()->json(['success' => true, 'status' => null]);
         }
 
-        // Upsert - wstaw lub zaktualizuj
         Attendance::updateOrCreate(
-            [
-                'training_session_id' => $sessionId,
-                'user_id' => $athleteId,
-            ],
-            [
-                'status' => $status,
-            ]
+            ['training_session_id' => $sessionId, 'user_id' => $athleteId],
+            ['status' => $status]
         );
 
         return response()->json(['success' => true, 'status' => $status]);

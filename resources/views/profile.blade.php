@@ -124,12 +124,20 @@
     }
 
     function renderTabs(app, d) {
-        const tabs = [
-            { key: 'attendance', label: 'Obecność' },
-            { key: 'payments', label: 'Płatności' },
-            { key: 'documents', label: 'Zgody' },
-            { key: 'groups', label: 'Grupy' },
-        ];
+        const isParent = d.is_parent;
+        const tabs = [];
+
+        if (!isParent) {
+            tabs.push({ key: 'attendance', label: 'Obecność' });
+        }
+        if (d.children_attendance && d.children_attendance.length) {
+            tabs.push({ key: 'children_att', label: isParent ? 'Obecność dzieci' : 'Obecność dzieci' });
+        }
+        tabs.push({ key: 'payments', label: 'Płatności' });
+        tabs.push({ key: 'documents', label: 'Zgody' });
+        if (!isParent) {
+            tabs.push({ key: 'groups', label: 'Grupy' });
+        }
         if (d.children.length) tabs.push({ key: 'children', label: 'Dzieci' });
 
         const tabBar = el('div', { className: 'profile-tabs' });
@@ -152,6 +160,7 @@
     function renderSection(container, key, d) {
         container.innerHTML = '';
         if (key === 'attendance') renderAttendance(container, d.attendance);
+        if (key === 'children_att') renderChildrenAttendance(container, d.children_attendance);
         if (key === 'payments') renderPayments(container, d.payments);
         if (key === 'documents') renderDocuments(container, d.documents);
         if (key === 'groups') renderGroups(container, d.groups);
@@ -287,7 +296,9 @@
         const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązane dzieci'));
         children.forEach(ch => {
             const card = el('div', { className: 'child-card' },
-                el('div', { className: 'child-name' }, `${ch.first_name} ${ch.last_name}`),
+                el('a', { href: '/admin/children/' + ch.id, style: 'text-decoration:none' },
+                    el('div', { className: 'child-name' }, `${ch.first_name} ${ch.last_name}`),
+                ),
                 el('div', { className: 'child-meta' },
                     ch.birth_date ? `Ur. ${ch.birth_date}${ch.age !== null ? ' (' + ch.age + ' lat)' : ''}` : '',
                 ),
@@ -302,6 +313,61 @@
             sec.appendChild(card);
         });
         c.appendChild(sec);
+    }
+
+    function renderChildrenAttendance(c, childrenAtt) {
+        childrenAtt.forEach(ca => {
+            const sec = el('div', { className: 'profile-section' },
+                el('h3', null, el('a', { href: '/admin/children/' + ca.child_id, style: 'color:inherit;text-decoration:none' }, ca.child_name)),
+                el('div', { className: 'stats-row' },
+                    statBox(ca.rate + '%', 'Frekwencja'),
+                    statBox(ca.present, 'Obecny'),
+                    statBox(ca.absent, 'Nieobecny'),
+                    statBox(ca.excused, 'Uspraw.'),
+                    statBox(ca.total, 'Łącznie'),
+                ),
+            );
+
+            if (ca.by_group && ca.by_group.length) {
+                const tbl = el('table', { className: 'profile-table' });
+                tbl.innerHTML = '<thead><tr><th>Grupa</th><th>Obecny</th><th>Nieobecny</th><th>Uspraw.</th><th>Frekwencja</th></tr></thead>';
+                const tbody = el('tbody');
+                ca.by_group.forEach(g => {
+                    const rate = g.total > 0 ? Math.round(g.present / g.total * 100) : 0;
+                    tbody.appendChild(el('tr', null,
+                        el('td', null, g.group_name),
+                        el('td', null, '' + g.present),
+                        el('td', null, '' + g.absent),
+                        el('td', null, '' + g.excused),
+                        el('td', { innerHTML: `<span class="s-badge ${rate >= 70 ? 's-present' : rate >= 40 ? 's-excused' : 's-absent'}">${rate}%</span>` }),
+                    ));
+                });
+                tbl.appendChild(tbody);
+                sec.appendChild(tbl);
+            }
+
+            if (ca.recent && ca.recent.length) {
+                sec.appendChild(el('h3', { style: 'margin-top:16px' }, 'Ostatnie zajęcia'));
+                const tbl = el('table', { className: 'profile-table' });
+                tbl.innerHTML = '<thead><tr><th>Data</th><th>Grupa</th><th>Status</th></tr></thead>';
+                const tbody = el('tbody');
+                ca.recent.forEach(r => {
+                    tbody.appendChild(el('tr', null,
+                        el('td', null, r.date || '—'),
+                        el('td', null, r.group || '—'),
+                        el('td', { innerHTML: `<span class="s-badge s-${r.status || 'absent'}">${STATUS_PL[r.status] || r.status || '—'}</span>` }),
+                    ));
+                });
+                tbl.appendChild(tbody);
+                sec.appendChild(tbl);
+            }
+
+            if (!ca.total) {
+                sec.appendChild(el('div', { style: 'color:#888;font-size:13px;text-align:center;padding:12px' }, 'Brak danych o obecności.'));
+            }
+
+            c.appendChild(sec);
+        });
     }
 
     function statBox(val, label) {

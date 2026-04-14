@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Child extends Model
 {
-    protected  = 'children';
+    protected $table = 'children';
 
-    protected  = [
+    protected $fillable = [
         'parent_id',
         'first_name',
         'last_name',
@@ -19,40 +19,40 @@ class Child extends Model
         'is_active',
     ];
 
-    protected  = [
+    protected $casts = [
         'birth_date' => 'date',
         'is_active' => 'boolean',
     ];
 
     public function parent(): BelongsTo
     {
-        return ->belongsTo(User::class, 'parent_id');
+        return $this->belongsTo(User::class, 'parent_id');
     }
 
     public function enrollments(): HasMany
     {
-        return ->hasMany(ChildEnrollment::class);
+        return $this->hasMany(ChildEnrollment::class);
     }
 
     public function groups()
     {
-        return ->belongsToMany(Group::class, 'child_enrollments')
+        return $this->belongsToMany(Group::class, 'child_enrollments')
                     ->withPivot('enrolled_at', 'valid_until', 'is_active')
                     ->withTimestamps();
     }
 
     public function attendances(): HasMany
     {
-        return ->hasMany(ChildAttendance::class);
+        return $this->hasMany(ChildAttendance::class);
     }
 
     public function getFullNameAttribute(): string
     {
-        return trim(->first_name . ' ' . ->last_name);
+        return trim($this->first_name . ' ' . $this->last_name);
     }
 
     public function getAgeAttribute(): ?int
     {
-        return ->birth_date ? ->birth_date->age : null;
+        return $this->birth_date ? $this->birth_date->age : null;
     }
 }
