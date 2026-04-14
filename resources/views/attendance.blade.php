@@ -29,9 +29,17 @@
         <span><i class="absent"></i> Nieobecny – brak udziału</span>
         <span><i class="excused"></i> Uspraw. – nieobecność usprawiedliwiona</span>
         <span><strong>—</strong> brak decyzji</span>
+        <span><span class="msc-att-child-badge" style="position:relative;top:-1px">D</span> Dziecko</span>
     </div>
 </div>
 </div>
+
+<style>
+.msc-att-child-badge { display:inline-block; width:20px; height:20px; line-height:20px; text-align:center; border-radius:50%; background:rgba(168,85,247,0.2); color:#c084fc; font-size:11px; font-weight:700; }
+.msc-att-parent-label { font-size:11px; color:#888; font-weight:400; }
+.msc-att-name-link { color:inherit; text-decoration:none; }
+.msc-att-name-link:hover { color:var(--accent, #D4AF37); text-decoration:underline; }
+</style>
 @endsection
 
 @push('scripts')

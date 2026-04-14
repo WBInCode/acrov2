@@ -35,6 +35,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/documents', [App\Http\Controllers\DocumentsController::class, 'index'])->name('documents');
     Route::get('/profile/{id}', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile');
     Route::get('/children', [App\Http\Controllers\ChildrenController::class, 'index'])->name('children');
+    Route::get('/admin/children', [App\Http\Controllers\ChildrenController::class, 'adminIndex'])->name('admin.children');
+    Route::get('/admin/children/{id}', [App\Http\Controllers\ChildrenController::class, 'adminShow'])->name('admin.children.show');
     // Approvals & API
     Route::get('/approvals', [App\Http\Controllers\ApprovalsController::class, 'index'])->name('approvals');
     Route::prefix('api')->group(function () {
@@ -138,6 +140,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/children/{id}', [App\Http\Controllers\ChildrenController::class, 'update']);
         Route::delete('/children/{id}', [App\Http\Controllers\ChildrenController::class, 'destroy']);
         Route::get('/children/admin', [App\Http\Controllers\ChildrenController::class, 'adminList']);
+        Route::get('/children/admin/{id}', [App\Http\Controllers\ChildrenController::class, 'adminGetChild']);
+        Route::post('/children/admin', [App\Http\Controllers\ChildrenController::class, 'adminStore']);
+        Route::put('/children/admin/{id}', [App\Http\Controllers\ChildrenController::class, 'adminUpdate']);
+        Route::post('/children/admin/{id}/deactivate', [App\Http\Controllers\ChildrenController::class, 'deactivate']);
         Route::post('/children/{id}/enroll', [App\Http\Controllers\ChildrenController::class, 'enroll']);
         Route::delete('/children/{id}/enrollments/{eid}', [App\Http\Controllers\ChildrenController::class, 'unenroll']);
     });
