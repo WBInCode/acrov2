@@ -37,7 +37,10 @@ class ProfileController extends Controller
 
         $user = User::findOrFail($id);
 
-        return response()->json([
+        $hasChildren = $user->children()->exists();
+        $hasOwnGroups = $user->enrollments()->where('is_active', true)->exists();
+
+        $data = [
             'user' => [
                 'id'         => $user->id,
                 'first_name' => $user->first_name,
@@ -49,11 +52,25 @@ class ProfileController extends Controller
                 'created_at' => $user->created_at->format('Y-m-d'),
             ],
             'groups'     => $this->getGroups($user),
-            'attendance' => $this->getAttendance($user),
             'payments'   => $this->getPayments($user),
             'documents'  => $this->getDocuments($user),
             'children'   => $this->getChildren($user),
-        ]);
+            'is_parent'  => $hasChildren && !$hasOwnGroups,
+        ];
+
+        // If user is a participant, show their own attendance
+        if ($hasOwnGroups) {
+            $data['attendance'] = $this->getAttendance($user);
+        } else {
+            $data['attendance'] = ['total' => 0, 'present' => 0, 'absent' => 0, 'excused' => 0, 'rate' => 0, 'by_group' => [], 'recent' => []];
+        }
+
+        // If user has children, add children attendance
+        if ($hasChildren) {
+            $data['children_attendance'] = $this->getChildrenAttendance($user);
+        }
+
+        return response()->json($data);
     }
 
     private function getGroups(User $user): array
@@ -172,5 +189,52 @@ class ProfileController extends Controller
                 'class_type' => $e->group?->classType?->name,
             ])->values()->toArray(),
         ])->toArray();
+    }
+
+    private function getChildrenAttendance(User $user): array
+    {
+        $result = [];
+        foreach ($user->children()->with('enrollments.group')->get() as $child) {
+            $attendances = \App\Models\ChildAttendance::where('child_id', $child->id)
+                ->with('session.group')
+                ->orderBy('created_at', 'desc')
+                ->limit(50)
+                ->get();
+
+            $total = $attendances->count();
+            $present = $attendances->where('status', 'present')->count();
+            $absent = $attendances->where('status', 'absent')->count();
+            $excused = $attendances->where('status', 'excused')->count();
+
+            $byGroup = [];
+            foreach ($attendances->groupBy(fn($a) => $a->session?->group_id) as $gid => $items) {
+                $byGroup[] = [
+                    'group_name' => $items->first()->session?->group?->name ?? '—',
+                    'total'      => $items->count(),
+                    'present'    => $items->where('status', 'present')->count(),
+                    'absent'     => $items->where('status', 'absent')->count(),
+                    'excused'    => $items->where('status', 'excused')->count(),
+                ];
+            }
+
+            $recent = $attendances->take(10)->map(fn($a) => [
+                'date'   => $a->session?->start_time?->format('Y-m-d H:i'),
+                'group'  => $a->session?->group?->name,
+                'status' => $a->status,
+            ])->toArray();
+
+            $result[] = [
+                'child_id'   => $child->id,
+                'child_name' => $child->full_name,
+                'total'      => $total,
+                'present'    => $present,
+                'absent'     => $absent,
+                'excused'    => $excused,
+                'rate'       => $total > 0 ? round($present / $total * 100) : 0,
+                'by_group'   => $byGroup,
+                'recent'     => $recent,
+            ];
+        }
+        return $result;
     }
 }
