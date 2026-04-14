@@ -59,7 +59,22 @@ class AttendanceController extends Controller
             ->pluck('status', 'user_id')
             ->toArray();
         
-        $participants = $enrollments->map(function ($enrollment) use ($attendances) {
+        // Children enrollments
+        $childEnrollments = ChildEnrollment::where('group_id', $session->group_id)
+            ->where('is_active', true)
+            ->with('child.parent')
+            ->get();
+
+        // Exclude parents whose only role is being a parent of an enrolled child
+        $parentIdsInGroup = $childEnrollments
+            ->pluck('child.parent_id')
+            ->filter()
+            ->unique()
+            ->toArray();
+
+        $participants = $enrollments
+            ->reject(fn($enrollment) => in_array($enrollment->user_id, $parentIdsInGroup))
+            ->map(function ($enrollment) use ($attendances) {
             $userId = $enrollment->user_id;
             return [
                 'athlete_id'   => $userId,
@@ -70,12 +85,6 @@ class AttendanceController extends Controller
                 'parent_name'  => null,
             ];
         });
-
-        // Children enrollments
-        $childEnrollments = ChildEnrollment::where('group_id', $session->group_id)
-            ->where('is_active', true)
-            ->with('child.parent')
-            ->get();
 
         $childAttendances = ChildAttendance::where('training_session_id', $sessionId)
             ->pluck('status', 'child_id')
