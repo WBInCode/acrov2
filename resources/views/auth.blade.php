@@ -10,7 +10,7 @@
     <div id="msc-auth" class="auth-card">
         <div class="auth-logo">
             <div class="auth-logo-text">Acro<span>Clinic</span></div>
-            <div class="auth-logo-sub">Panel zarządzania klubem</div>
+            <div class="auth-logo-sub">Pierwszy klub akrobatyki</div>
         </div>
 
         <div class="msc-auth-banners" aria-live="polite">
@@ -171,8 +171,8 @@
     window.MSC_AUTH = {
         csrf: '{{ csrf_token() }}',
         defaultTab: 'login',
-        regRoot: '/api/',
-        branding: { title: "AcroClinic", tagline: "Panel zarządzania klubem" },
+        regRoot: '/',
+        branding: { title: "AcroClinic", tagline: "Pierwszy klub akrobatyki" },
         i18n: {
             register: "Rejestracja",
             login: "Logowanie",

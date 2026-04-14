@@ -1,6 +1,6 @@
 @extends('layouts.landing')
 
-@section('title', 'AcroClinic - Organizacja akrobatyczna')
+@section('title', 'AcroClinic - Pierwszy klub akrobatyki')
 
 @section('content')
 <style>
@@ -81,7 +81,7 @@ body {
 .ac-logo-name {
     font-size: 24px;
     font-weight: 400;
-    color: var(--gold);
+    color: #fff;
     line-height: 1;
 }
 
@@ -607,8 +607,104 @@ body {
     outline-offset: 2px;
 }
 
+/* ========== KALENDARZ ZAJĘĆ ========== */
+.ac-calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.ac-cal-day {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 8px;
+    min-height: 120px;
+}
+
+.ac-cal-day.today {
+    border-color: var(--gold);
+    background: rgba(212,175,55,0.06);
+}
+
+.ac-cal-day-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    letter-spacing: 0.5px;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.ac-cal-day-num {
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+    color: var(--gray-100);
+}
+
+.ac-cal-day.today .ac-cal-day-num {
+    color: var(--gold);
+}
+
+.ac-cal-event {
+    font-size: 11px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    color: #fff;
+    background: rgba(212,175,55,0.2);
+    border-left: 3px solid var(--gold);
+}
+
+.ac-cal-event-time {
+    font-weight: 600;
+    display: block;
+}
+
+.ac-cal-event-title {
+    opacity: 0.85;
+}
+
+.ac-cal-empty {
+    font-size: 11px;
+    color: var(--gray-700);
+    text-align: center;
+    padding-top: 16px;
+}
+
+.ac-cal-loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--gray-500);
+    padding: 40px;
+}
+
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
+    .ac-calendar-week {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .ac-cal-day {
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        min-height: auto;
+        padding: 10px 12px;
+        gap: 8px;
+        align-items: start;
+    }
+
+    .ac-cal-day-name, .ac-cal-day-num {
+        text-align: left;
+        margin-bottom: 0;
+    }
+
     .ac-hero-logo {
         width: 280px;
         height: auto;
@@ -649,7 +745,7 @@ body {
             <img src="{{ asset('10/acroclinic-1.png') }}" alt="AcroClinic Logo">
             <div class="ac-logo-text">
                 <span class="ac-logo-name">AcroClinic</span>
-                <span class="ac-logo-tagline">Organizacja akrobatyczna</span>
+                <span class="ac-logo-tagline">Pierwszy klub akrobatyki</span>
             </div>
         </a>
         
@@ -660,6 +756,7 @@ body {
         </div>
         
         <nav class="ac-nav" id="nav">
+            <a href="#kalendarz" aria-label="Kalendarz zajęć">Kalendarz</a>
             <a href="{{ url('/dashboard') }}" aria-label="Dziennik">Dziennik</a>
             <a href="{{ url('/polityka-prywatnosci') }}" aria-label="Polityka prywatności">Polityka prywatności</a>
             <a href="{{ url('/regulamin') }}" aria-label="Regulamin">Regulamin</a>
@@ -672,7 +769,7 @@ body {
 <section id="top" class="ac-hero">
     <img src="{{ asset('10/acroclinic-1-1024x834.png') }}" alt="AcroClinic Logo" class="ac-hero-logo">
     <h1>Rozumiemy, czujemy, trenujemy.</h1>
-    <p class="ac-hero-subtitle">AcroClinic — pierwszy klub w Polsce w strukturze IMOPEKSIS.</p>
+    <p class="ac-hero-subtitle">AcroClinic — pierwszy klub akrobatyki w strukturze IMOPEKSIS.</p>
     <div class="ac-cta-buttons">
         <a href="#programy" class="ac-btn ac-btn-primary">Zobacz programy</a>
         <a href="{{ url('/dashboard') }}" class="ac-btn ac-btn-outline">Dołącz</a>
@@ -748,27 +845,27 @@ body {
     
     <div class="ac-programs-grid">
         <article class="ac-program-card">
-            <h3>Warsztaty szkoleniowe</h3>
-            <p>Specjalistyczne zajęcia rozwijające technikę, świadomość ruchu i umiejętność pracy z emocjami. Prowadzone w duchu IMOPEKSIS — bez presji wyniku, z naciskiem na proces i rozwój.</p>
+            <h3>🤸 Acro</h3>
+            <p>Akrobatyka – precyzja, siła i kontrola ciała. Uczymy krok po kroku, budując pewność siebie i bezpieczeństwo.</p>
         </article>
         
         <article class="ac-program-card">
-            <h3>Treningi akrobatyki</h3>
-            <p>Precyzja, siła i kontrola ciała. Uczymy krok po kroku, budując pewność siebie i bezpieczeństwo.</p>
+            <h3>🧒 Fit Kid</h3>
+            <p>Akrobatyka, taniec i ekspresja sceniczna. Rozwój kondycji, kreatywności i charakteru dla najmłodszych.</p>
         </article>
         
         <article class="ac-program-card">
-            <h3>Treningi Fit Kid</h3>
-            <p>Akrobatyka, taniec i ekspresja sceniczna. Rozwój kondycji, kreatywności i charakteru.</p>
-        </article>
-        
-        <article class="ac-program-card">
-            <h3>Treningi tańca</h3>
+            <h3>💃 Taniec</h3>
             <p>Od technik podstawowych po choreografie sceniczne. Taniec jako narzędzie rozwoju emocji i wrażliwości.</p>
         </article>
         
         <article class="ac-program-card">
-            <h3>Warsztaty wspierające</h3>
+            <h3>📋 Warsztaty szkoleniowe</h3>
+            <p>Specjalistyczne zajęcia rozwijające technikę, świadomość ruchu i umiejętność pracy z emocjami. Prowadzone w duchu IMOPEKSIS — z troską o proces i rozwój.</p>
+        </article>
+        
+        <article class="ac-program-card">
+            <h3>🧘 Zajęcia wspierające</h3>
             <p>Fizjoterapia, psychologia, teatr — dbamy o ciało, emocje i ekspresję artystyczną.</p>
         </article>
     </div>
@@ -799,6 +896,18 @@ body {
     <a href="https://wb-partners.pl/" target="_blank" rel="noopener" class="ac-partner-logo" aria-label="WB Partners - Nasz Partner">
         <img src="{{ asset('10/WB-Partners-Logo.png') }}" alt="WB Partners Logo">
     </a>
+</section>
+
+<!-- KALENDARZ ZAJĘĆ -->
+<section class="ac-section" id="kalendarz">
+    <h2 class="ac-section-title">Kalendarz zajęć</h2>
+    <p style="text-align:center; color:var(--gray-500); margin-bottom:32px;">Plan zajęć na bieżący tydzień</p>
+    <div class="ac-calendar-week" id="ac-calendar">
+        <div class="ac-cal-loading">Ładowanie planu zajęć…</div>
+    </div>
+    <div style="text-align:center; margin-top:24px;">
+        <a href="{{ url('/dashboard') }}" class="ac-btn ac-btn-outline">Zobacz pełny kalendarz</a>
+    </div>
 </section>
 
 <!-- FOOTER -->
@@ -862,5 +971,71 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         }
     });
 });
+
+// Public Calendar
+(function() {
+    const cal = document.getElementById('ac-calendar');
+    if (!cal) return;
+
+    const DAYS_PL = ['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'];
+    const DAYS_SHORT = ['Pon','Wt','Śr','Czw','Pt','Sob','Nd'];
+
+    function getWeekDates() {
+        const now = new Date();
+        const day = now.getDay();
+        const mon = new Date(now);
+        mon.setDate(now.getDate() - ((day + 6) % 7));
+        const dates = [];
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(mon);
+            d.setDate(mon.getDate() + i);
+            dates.push(d);
+        }
+        return dates;
+    }
+
+    function isToday(d) {
+        const t = new Date();
+        return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+    }
+
+    function fmt(d) { return d.toISOString().slice(0, 10); }
+
+    fetch('/public/schedule')
+        .then(r => r.json())
+        .then(sessions => {
+            const byDay = {};
+            sessions.forEach(s => {
+                const day = s.start.slice(0, 10);
+                if (!byDay[day]) byDay[day] = [];
+                byDay[day].push(s);
+            });
+
+            const dates = getWeekDates();
+            cal.innerHTML = '';
+            dates.forEach((d, i) => {
+                const key = fmt(d);
+                const events = byDay[key] || [];
+                const col = document.createElement('div');
+                col.className = 'ac-cal-day' + (isToday(d) ? ' today' : '');
+                col.innerHTML = `
+                    <div class="ac-cal-day-name">${DAYS_SHORT[i]}</div>
+                    <div class="ac-cal-day-num">${d.getDate()}</div>
+                    <div class="ac-cal-events">
+                        ${events.length ? events.map(e => `
+                            <div class="ac-cal-event" style="border-left-color:${e.color}">
+                                <span class="ac-cal-event-time">${e.start.slice(11,16)}-${e.end.slice(11,16)}</span>
+                                <span class="ac-cal-event-title">${e.title}</span>
+                            </div>
+                        `).join('') : '<div class="ac-cal-empty">—</div>'}
+                    </div>
+                `;
+                cal.appendChild(col);
+            });
+        })
+        .catch(() => {
+            cal.innerHTML = '<div class="ac-cal-loading" style="color:var(--gray-700)">Brak planu zajęć na ten tydzień</div>';
+        });
+})();
 </script>
 @endsection
