@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 Route::view('/login', 'auth')->middleware('guest')->name('login');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/public/schedule', [HomeController::class, 'publicSchedule'])->name('public.schedule');
 
 // Public legal pages (dynamiczne z fallback do statycznych)
 Route::get('/regulamin', [LegalController::class, 'terms'])->name('terms');
@@ -31,6 +32,9 @@ Route::middleware('auth')->group(function () {
     Route::view('/schedule', 'schedule')->name('schedule');
     Route::view('/payments', 'payments')->name('payments');
     Route::view('/messages', 'messages')->name('messages');
+    Route::get('/documents', [App\Http\Controllers\DocumentsController::class, 'index'])->name('documents');
+    Route::get('/profile/{id}', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile');
+    Route::get('/children', [App\Http\Controllers\ChildrenController::class, 'index'])->name('children');
     // Approvals & API
     Route::get('/approvals', [App\Http\Controllers\ApprovalsController::class, 'index'])->name('approvals');
     Route::prefix('api')->group(function () {
@@ -113,13 +117,29 @@ Route::middleware('auth')->group(function () {
         Route::delete('/payments/generated/{id}', [App\Http\Controllers\PaymentsController::class, 'deleteGenerated']);
         Route::get('/payments/users-with-groups', [App\Http\Controllers\PaymentsController::class, 'getUsersWithGroups']);
 
-        // Children (parent → child profiles)
-        Route::get('/children', [App\Http\Controllers\ChildrenController::class, 'index']);
+        // Documents / Formalności
+        Route::get('/documents', [App\Http\Controllers\DocumentsController::class, 'list']);
+        Route::get('/documents/{id}/download', [App\Http\Controllers\DocumentsController::class, 'download']);
+        Route::post('/documents/{id}/submit', [App\Http\Controllers\DocumentsController::class, 'submit']);
+        Route::get('/documents/admin', [App\Http\Controllers\DocumentsController::class, 'adminList']);
+        Route::post('/documents/admin', [App\Http\Controllers\DocumentsController::class, 'store']);
+        Route::put('/documents/admin/{id}', [App\Http\Controllers\DocumentsController::class, 'update']);
+        Route::delete('/documents/admin/{id}', [App\Http\Controllers\DocumentsController::class, 'destroy']);
+        Route::get('/documents/{id}/submissions', [App\Http\Controllers\DocumentsController::class, 'submissions']);
+        Route::post('/documents/submissions/{id}/review', [App\Http\Controllers\DocumentsController::class, 'reviewSubmission']);
+        Route::get('/documents/submissions/{id}/download', [App\Http\Controllers\DocumentsController::class, 'downloadSubmission']);
+
+        // Profile
+        Route::get('/profile/{id}', [App\Http\Controllers\ProfileController::class, 'getData']);
+
+        // Children
+        Route::get('/children', [App\Http\Controllers\ChildrenController::class, 'list']);
         Route::post('/children', [App\Http\Controllers\ChildrenController::class, 'store']);
         Route::put('/children/{id}', [App\Http\Controllers\ChildrenController::class, 'update']);
         Route::delete('/children/{id}', [App\Http\Controllers\ChildrenController::class, 'destroy']);
-        Route::get('/children/{id}/groups', [App\Http\Controllers\ChildrenController::class, 'getGroups']);
-        Route::get('/children/all', [App\Http\Controllers\ChildrenController::class, 'adminIndex']);
+        Route::get('/children/admin', [App\Http\Controllers\ChildrenController::class, 'adminList']);
+        Route::post('/children/{id}/enroll', [App\Http\Controllers\ChildrenController::class, 'enroll']);
+        Route::delete('/children/{id}/enrollments/{eid}', [App\Http\Controllers\ChildrenController::class, 'unenroll']);
     });
 
     Route::view('/class-types', 'class-types-management')->name('class-types');

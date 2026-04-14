@@ -11,29 +11,29 @@ class ClassTypeSeeder extends Seeder
     {
         $types = [
             [
-                'name' => 'Akrobatyka',
-                'description' => 'Zajęcia akrobatyczne dla wszystkich poziomów zaawansowania',
+                'name' => 'Acro',
+                'description' => 'Akrobatyka – precyzja, siła i kontrola ciała. Treningi krok po kroku, budujące pewność siebie i bezpieczeństwo.',
                 'icon' => '🤸',
             ],
             [
-                'name' => 'Gimnastyka Artystyczna',
-                'description' => 'Zajęcia gimnastyki artystycznej z elementami akrobatyki',
-                'icon' => '🤸‍♀️',
+                'name' => 'Fit Kid',
+                'description' => 'Akrobatyka, taniec i ekspresja sceniczna. Rozwój kondycji, kreatywności i charakteru dla najmłodszych.',
+                'icon' => '🧒',
             ],
             [
-                'name' => 'Parkour',
-                'description' => 'Trening parkour i freerunning',
-                'icon' => '🏃',
+                'name' => 'Taniec',
+                'description' => 'Od technik podstawowych po choreografie sceniczne. Taniec jako narzędzie rozwoju emocji i wrażliwości.',
+                'icon' => '💃',
             ],
             [
-                'name' => 'Trening Ogólnorozwojowy',
-                'description' => 'Kompleksowy trening rozwoju fizycznego',
-                'icon' => '💪',
+                'name' => 'Warsztaty szkoleniowe',
+                'description' => 'Specjalistyczne zajęcia rozwijające technikę, świadomość ruchu i umiejętność pracy z emocjami. Prowadzone w duchu IMOPEKSIS.',
+                'icon' => '📋',
             ],
             [
-                'name' => 'Akrobatyka Zaawansowana',
-                'description' => 'Zaawansowane zajęcia akrobatyczne dla doświadczonych uczestników',
-                'icon' => '⭐',
+                'name' => 'Zajęcia wspierające',
+                'description' => 'Fizjoterapia, psychologia, teatr — dbamy o ciało, emocje i ekspresję artystyczną.',
+                'icon' => '🧘',
             ],
         ];
 

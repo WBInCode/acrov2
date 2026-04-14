@@ -81,7 +81,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Dzieci (profil rodzica)
+     * Dzieci powiązane z kontem rodzica
      */
     public function children()
     {
