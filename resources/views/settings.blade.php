@@ -26,7 +26,7 @@
                             @elseif(auth()->user()->role === 'msc_moderator')
                                 Trener
                             @else
-                                Uczestnik
+                                Zawodnik
                             @endif
                         </span>
                     </div>
@@ -89,15 +89,15 @@
         {{-- Children management section (for all users) --}}
         <div class="msc-settings-section">
             <div class="msc-settings-section-header">
-                <h2 class="msc-settings-section-title">👶 Moje dzieci</h2>
-                <p class="msc-settings-section-desc">Dodawaj i zarządzaj profilami dzieci powiązanymi z Twoim kontem</p>
+                <h2 class="msc-settings-section-title">🏅 Moi zawodnicy</h2>
+                <p class="msc-settings-section-desc">Dodawaj i zarządzaj profilami zawodników powiązanymi z Twoim kontem</p>
             </div>
             <div class="msc-settings-panel">
                 <div id="msc-children-list" class="msc-children-list">
                     <p class="msc-text-muted">Ładowanie...</p>
                 </div>
                 <div class="msc-children-add">
-                    <h4 class="msc-children-add-title">Dodaj dziecko</h4>
+                    <h4 class="msc-children-add-title">Dodaj zawodnika</h4>
                     <form id="msc-child-form" autocomplete="off">
                         <div class="msc-pay-form-grid">
                             <div class="msc-pay-field">
@@ -118,7 +118,7 @@
                             </div>
                         </div>
                         <div class="msc-pay-actions">
-                            <button type="submit" class="msc-btn-gold">Dodaj dziecko</button>
+                            <button type="submit" class="msc-btn-gold">Dodaj zawodnika</button>
                             <span id="msc-child-status" class="msc-status"></span>
                         </div>
                     </form>

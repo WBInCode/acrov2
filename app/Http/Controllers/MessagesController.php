@@ -172,7 +172,7 @@ class MessagesController extends Controller
             $roleLabel = match($u->role) {
                 'msc_admin' => 'Administrator',
                 'msc_moderator' => 'Trener',
-                default => 'Uczestnik',
+                default => 'Zawodnik',
             };
             
             return [

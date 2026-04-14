@@ -78,7 +78,7 @@
 (function() {
     const uid = document.getElementById('profile-app').dataset.userId;
     const CSRF = document.querySelector('meta[name="csrf-token"]')?.content;
-    const ROLE_LABELS = { msc_admin: 'Admin', msc_moderator: 'Trener', msc_user: 'Uczestnik' };
+    const ROLE_LABELS = { msc_admin: 'Admin', msc_moderator: 'Trener', msc_user: 'Zawodnik' };
     const STATUS_PL = { present: 'Obecny', absent: 'Nieobecny', excused: 'Usprawiedliwiony', none: '—', pending: 'Oczekuje', approved: 'Zaakceptowano', rejected: 'Odrzucono', submitted: 'Przesłano' };
 
     function el(tag, attrs, ...kids) {
@@ -131,14 +131,14 @@
             tabs.push({ key: 'attendance', label: 'Obecność' });
         }
         if (d.children_attendance && d.children_attendance.length) {
-            tabs.push({ key: 'children_att', label: isParent ? 'Obecność dzieci' : 'Obecność dzieci' });
+            tabs.push({ key: 'children_att', label: 'Obecność zawodników' });
         }
         tabs.push({ key: 'payments', label: 'Płatności' });
         tabs.push({ key: 'documents', label: 'Zgody' });
         if (!isParent) {
             tabs.push({ key: 'groups', label: 'Grupy' });
         }
-        if (d.children.length) tabs.push({ key: 'children', label: 'Dzieci' });
+        if (d.children.length) tabs.push({ key: 'children', label: 'Zawodnicy' });
 
         const tabBar = el('div', { className: 'profile-tabs' });
         const content = el('div', { className: 'profile-content' });
@@ -293,7 +293,7 @@
     }
 
     function renderChildren(c, children) {
-        const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązane dzieci'));
+        const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązani zawodnicy'));
         children.forEach(ch => {
             const card = el('div', { className: 'child-card' },
                 el('a', { href: '/admin/children/' + ch.id, style: 'text-decoration:none' },

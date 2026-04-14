@@ -4,21 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Models\TrainingSession;
 use App\Models\Enrollment;
+use App\Models\User;
+use App\Models\PaymentConfirmation;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-    /**
-     * Wyświetl dashboard z dynamicznymi danymi
-     */
     public function index()
     {
         $user = Auth::user();
         $nextSession = null;
+        $stats = [];
         
-        // Dla zwykłych użytkowników - pobierz następną sesję z ich grup
-        if (!$user->isModerator()) {
-            // Pobierz ID grup do których użytkownik jest zapisany
+        if ($user->isModerator()) {
+            $stats['pending_approvals'] = User::where('is_active', false)->count();
+            $stats['pending_payments'] = PaymentConfirmation::where('status', 'pending')->count();
+            $stats['today_sessions'] = TrainingSession::whereDate('start_time', today())
+                ->where('status', 'scheduled')->count();
+        } else {
             $enrolledGroupIds = Enrollment::where('user_id', $user->id)
                 ->where('is_active', true)
                 ->pluck('group_id')
@@ -36,6 +39,7 @@ class DashboardController extends Controller
         
         return view('dashboard', [
             'nextSession' => $nextSession,
+            'stats' => $stats,
         ]);
     }
 }

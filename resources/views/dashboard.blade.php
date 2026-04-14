@@ -18,7 +18,7 @@
         <span class="dash-role-badge">
             @if(Auth::user()->isAdmin()) Administrator
             @elseif(Auth::user()->isModerator()) Trener
-            @else Uczestnik @endif
+            @else Zawodnik @endif
         </span>
     </div>
     {{-- Week strip --}}
@@ -106,13 +106,13 @@
     <h3 class="section-title">Dzisiejszy plan</h3>
     <div class="timeline">
         @if(Auth::user()->isModerator())
-            {{-- Admin: show management items as timeline --}}
+            {{-- Admin: live stats timeline --}}
             <a href="{{ url('/approvals') }}" class="timeline-item">
                 <div class="tl-time">Teraz</div>
                 <div class="tl-dot" style="--dot-color: #6366f1;"></div>
                 <div class="tl-content">
                     <div class="tl-title">Nowe Rejestracje</div>
-                    <div class="tl-desc">Sprawdź oczekujących użytkowników</div>
+                    <div class="tl-desc">{{ ($stats['pending_approvals'] ?? 0) > 0 ? ($stats['pending_approvals'] . ' oczekujących') : 'Brak oczekujących' }}</div>
                 </div>
                 <div class="tl-check"></div>
             </a>
@@ -120,8 +120,8 @@
                 <div class="tl-time">Zajęcia</div>
                 <div class="tl-dot" style="--dot-color: #10b981;"></div>
                 <div class="tl-content">
-                    <div class="tl-title">Obecności na dzisiaj</div>
-                    <div class="tl-desc">Sprawdź listy obecności</div>
+                    <div class="tl-title">Dzisiejsze zajęcia</div>
+                    <div class="tl-desc">{{ ($stats['today_sessions'] ?? 0) > 0 ? ($stats['today_sessions'] . ' sesji zaplanowanych') : 'Brak zajęć na dziś' }}</div>
                 </div>
                 <div class="tl-check"></div>
             </a>
@@ -130,16 +130,16 @@
                 <div class="tl-dot" style="--dot-color: #f59e0b;"></div>
                 <div class="tl-content">
                     <div class="tl-title">Płatności do weryfikacji</div>
-                    <div class="tl-desc">Statusy wpłat i karnetów</div>
+                    <div class="tl-desc">{{ ($stats['pending_payments'] ?? 0) > 0 ? ($stats['pending_payments'] . ' oczekujących potwierdzeń') : 'Wszystko zweryfikowane' }}</div>
                 </div>
                 <div class="tl-check"></div>
             </a>
-            <a href="{{ url('/class-types') }}" class="timeline-item">
-                <div class="tl-time">Katalog</div>
+            <a href="{{ url('/schedule') }}" class="timeline-item">
+                <div class="tl-time">Plan</div>
                 <div class="tl-dot" style="--dot-color: #8b5cf6;"></div>
                 <div class="tl-content">
-                    <div class="tl-title">Typy zajęć</div>
-                    <div class="tl-desc">Zarządzaj kategoriami</div>
+                    <div class="tl-title">Kalendarz zajęć</div>
+                    <div class="tl-desc">Zarządzaj planem</div>
                 </div>
                 <div class="tl-check"></div>
             </a>
@@ -148,7 +148,7 @@
                 <div class="tl-dot" style="--dot-color: #06b6d4;"></div>
                 <div class="tl-content">
                     <div class="tl-title">Grupy treningowe</div>
-                    <div class="tl-desc">Trenerzy i uczestnicy</div>
+                    <div class="tl-desc">Trenerzy i zawodnicy</div>
                 </div>
                 <div class="tl-check"></div>
             </a>
