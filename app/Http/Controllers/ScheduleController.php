@@ -4,13 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\TrainingSession;
 use App\Models\Group;
+use App\Models\Child;
+use App\Models\ChildEnrollment;
 use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
-    private function mapSession($session)
+    public function index()
     {
-        return [
+        $user = auth()->user();
+        $children = Child::where('parent_id', $user->id)->where('is_active', true)->get(['id', 'first_name', 'last_name']);
+        return view('schedule', ['children' => $children]);
+    }
+
+    private function mapSession($session, $childName = null)
+    {
+        $data = [
             'id' => $session->id,
             'title' => $session->group->classType->name ?? 'Zajęcia',
             'class_type_name' => $session->group->classType->name ?? 'Zajęcia',
@@ -23,6 +32,10 @@ class ScheduleController extends Controller
             'status' => $session->status,
             'group_id' => $session->group_id,
         ];
+        if ($childName !== null) {
+            $data['child_name'] = $childName;
+        }
+        return $data;
     }
 
     /**
@@ -44,28 +57,57 @@ class ScheduleController extends Controller
 
     /**
      * Pobierz sesje treningowe użytkownika (tylko grupy w których jest zapisany)
+     * For parents: also includes children's enrolled group sessions
      */
     public function getMySessions(Request $request)
     {
         $user = auth()->user();
         $from = $request->query('from', now()->startOfWeek()->format('Y-m-d'));
         $to = $request->query('to', now()->endOfWeek()->format('Y-m-d'));
+        $filterChild = $request->query('child_id');
         
+        $result = collect();
+
+        // User's own enrollments
         $userGroupIds = $user->enrollments()->pluck('group_id')->toArray();
-        
-        if (empty($userGroupIds)) {
-            return response()->json([]);
+        if (!empty($userGroupIds) && !$filterChild) {
+            $own = TrainingSession::with(['group.classType', 'coach'])
+                ->whereIn('group_id', $userGroupIds)
+                ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
+                ->where('status', 'scheduled')
+                ->orderBy('start_time')
+                ->get()
+                ->map(fn($s) => $this->mapSession($s));
+            $result = $result->merge($own);
         }
-        
-        $sessions = TrainingSession::with(['group.classType', 'coach'])
-            ->whereIn('group_id', $userGroupIds)
-            ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
-            ->where('status', 'scheduled')
-            ->orderBy('start_time')
-            ->get()
-            ->map(fn($s) => $this->mapSession($s));
-        
-        return response()->json($sessions);
+
+        // Children's enrollments
+        $children = Child::where('parent_id', $user->id)->where('is_active', true)->get();
+        if ($children->isNotEmpty()) {
+            foreach ($children as $child) {
+                if ($filterChild && $filterChild != $child->id) continue;
+
+                $childGroupIds = ChildEnrollment::where('child_id', $child->id)
+                    ->where('is_active', true)
+                    ->pluck('group_id')
+                    ->toArray();
+                if (empty($childGroupIds)) continue;
+
+                $childSessions = TrainingSession::with(['group.classType', 'coach'])
+                    ->whereIn('group_id', $childGroupIds)
+                    ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
+                    ->where('status', 'scheduled')
+                    ->orderBy('start_time')
+                    ->get()
+                    ->map(fn($s) => $this->mapSession($s, $child->first_name));
+                $result = $result->merge($childSessions);
+            }
+        }
+
+        // Deduplicate by session id + child_name (same session can appear for multiple children)
+        $unique = $result->unique(fn($item) => $item['id'] . '-' . ($item['child_name'] ?? ''));
+
+        return response()->json($unique->sortBy('start')->values());
     }
 
     /**

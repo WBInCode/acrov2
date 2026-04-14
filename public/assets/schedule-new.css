@@ -955,3 +955,22 @@
     align-items: center;
     height: 34px;
 }
+
+/* --- Child filter bar --- */
+.cal-toolbar-right { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.cal-child-filter { display:flex; gap:4px; flex-wrap:wrap; }
+.cal-child-btn { padding:5px 14px; border-radius:6px; border:1px solid #333; background:transparent; color:#aaa; font-size:12px; cursor:pointer; transition:all .2s; }
+.cal-child-btn:hover { border-color:#D4AF37; color:#f0f0f0; }
+.cal-child-btn.is-active { background:#D4AF37; color:#000; border-color:#D4AF37; font-weight:600; }
+
+/* --- Child name on events --- */
+.cal-event-child { font-size:10px; font-weight:600; color:#D4AF37; opacity:.9; margin-top:1px; }
+.cal-month-evt-child { font-size:9px; color:#D4AF37; font-weight:600; margin-left:4px; }
+.cal-agenda-child { font-size:11px; color:#D4AF37; font-weight:600; margin-top:2px; }
+.cal-popup-child { font-size:13px; color:#D4AF37; font-weight:600; margin:-4px 0 8px; }
+
+@media (max-width: 640px) {
+    .cal-toolbar-right { width:100%; justify-content:space-between; }
+    .cal-child-filter { width:100%; }
+    .cal-child-btn { flex:1; text-align:center; }
+}

@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
 
     Route::view('/attendance', 'attendance')->name('attendance');
     Route::view('/my-attendance', 'my-attendance')->name('my-attendance');
-    Route::view('/schedule', 'schedule')->name('schedule');
+    Route::get('/schedule', [App\Http\Controllers\ScheduleController::class, 'index'])->name('schedule');
     Route::view('/payments', 'payments')->name('payments');
     Route::view('/messages', 'messages')->name('messages');
     Route::get('/documents', [App\Http\Controllers\DocumentsController::class, 'index'])->name('documents');
