@@ -12,15 +12,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('children', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('parent_id')->constrained('users')->cascadeOnDelete();
-            $table->string('first_name');
-            $table->string('last_name');
-            $table->date('birth_date')->nullable();
-            $table->text('notes')->nullable();
-            $table->timestamps();
-        });
+        if (!Schema::hasTable('children')) {
+            Schema::create('children', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('parent_id')->constrained('users')->cascadeOnDelete();
+                $table->string('first_name');
+                $table->string('last_name');
+                $table->date('birth_date')->nullable();
+                $table->text('notes')->nullable();
+                $table->timestamps();
+            });
+        }
 
         // Children can be enrolled in groups (like users)
         Schema::create('child_enrollments', function (Blueprint $table) {

@@ -4,13 +4,13 @@
   const NONCE=S.nonce||'';
   if(!ROOT) return;
   const $=(q,c=document)=>c.querySelector(q);
-  const dateEl=$('.msc-att-date');
-  const statusEl=$('#msc-att-status');
-  const sessionsEl=$('#msc-att-sessions');
+  const dateEl=$('#att-date');
+  const statusEl=$('#att-status');
+  const sessionsEl=$('#att-sessions');
   let current=new Date(); current.setHours(0,0,0,0);
-  const fmtDate=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long'});
+  const fmtDate=new Intl.DateTimeFormat('pl-PL',{weekday:'long',day:'numeric',month:'long'});
   function iso(d){ const y=d.getFullYear(); const m=String(d.getMonth()+1).padStart(2,'0'); const day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
-  function setStatus(m,err=false){ if(!statusEl) return; statusEl.textContent=m||''; statusEl.className=err?'msc-error':'msc-status'; }
+  function setStatus(m,err=false){ if(!statusEl) return; statusEl.textContent=m||''; statusEl.className=err?'att-status is-error':'att-status'; }
   async function api(path,method='GET',data){
     const res=await fetch(ROOT+path,{method,headers:{'Accept':'application/json','X-CSRF-TOKEN':NONCE,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
     if(!res.ok){let msg=res.statusText;try{const j=await res.json(); if(j.message) msg=j.message;}catch{} throw new Error(msg);} return res.status===204?{}:await res.json(); }
@@ -22,45 +22,42 @@
     try{
   const sessions=await api('attendance/sessions?date='+iso(current));
       if(!sessions.length){ setStatus(S.i18n? S.i18n.noSessions : 'Brak sesji w tym dniu.'); return; }
-      setStatus(S.i18n? S.i18n.sessionsCount.replace('%d',sessions.length) : ('Sesje: '+sessions.length));
+      setStatus('');
       const frag=document.createDocumentFragment();
       sessions.forEach(s=>{ frag.appendChild(renderSession(s)); });
       sessionsEl.appendChild(frag);
     }catch(e){ setStatus(e.message||'Błąd',true); }
   }
   function renderSession(s){
-    const wrap=document.createElement('div'); wrap.className='msc-card msc-att-session';
-    const head=document.createElement('div'); head.className='msc-att-head';
-    // Beautify time display
+    const wrap=document.createElement('div'); wrap.className='att-session';
+    const head=document.createElement('div'); head.className='att-session-head';
     let tlabel = '';
     try{ if(s.starts_at){ const d=new Date(s.starts_at.replace(' ','T')); tlabel = d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});} }catch(_e){}
-    head.innerHTML='<strong class="msc-att-title">'+(s.group_code||s.group_name||('G#'+s.group_id))+'</strong>'+(tlabel? ' <span class="msc-att-time">'+tlabel+'</span>':'' )+
-      ' <span class="msc-att-counts" style="font-weight:normal;font-size:0.75rem;opacity:.8; margin-left:6px;">'+
-      '<span class="msc-att-chip msc-att-chip-present" title="Obecni">P: <b data-c-present>0</b></span>'+
-      '<span class="msc-att-chip msc-att-chip-absent" title="Nieobecni">N: <b data-c-absent>0</b></span>'+
-      '<span class="msc-att-chip msc-att-chip-excused" title="Usprawiedliwieni">U: <b data-c-excused>0</b></span>'+
-      '<span class="msc-att-chip msc-att-chip-none" title="Brak statusu">—: <b data-c-none>0</b></span>'+
-      '</span>';
-  const body=document.createElement('div'); body.className='msc-att-body'; body.textContent= S.i18n? S.i18n.loadingParticipants : 'Ładowanie uczestników...';
+    head.innerHTML='<strong class="att-session-title">'+(s.group_code||s.group_name||('G#'+s.group_id))+'</strong>'+(tlabel? ' <span class="att-session-time">'+tlabel+'</span>':'' )+
+      '<div class="att-chips">'+
+      '<span class="att-chip att-chip-present" title="Obecni">P: <b data-c-present>0</b></span>'+
+      '<span class="att-chip att-chip-absent" title="Nieobecni">N: <b data-c-absent>0</b></span>'+
+      '<span class="att-chip att-chip-excused" title="Usprawiedliwieni">U: <b data-c-excused>0</b></span>'+
+      '<span class="att-chip att-chip-none" title="Brak statusu">—: <b data-c-none>0</b></span>'+
+      '</div>';
+  const body=document.createElement('div'); body.className='att-session-body'; body.innerHTML='<div style="padding:14px 16px;color:#555;font-size:12px;">'+(S.i18n? S.i18n.loadingParticipants : 'Ładowanie uczestników...')+'</div>';
     wrap.appendChild(head); wrap.appendChild(body);
-    // load participants
     (async()=>{
       try{
   const list=await api('attendance/sessions/'+s.id+'/participants');
         body.innerHTML='';
-  if(!list.length){ body.textContent= S.i18n? S.i18n.noParticipants : 'Brak uczestników.'; return; }
-    const tbl=document.createElement('table'); tbl.className='msc-table';
-  tbl.innerHTML='<thead><tr><th>ID</th><th>Uczestnik</th><th>Status</th></tr></thead>';
+  if(!list.length){ body.innerHTML='<div style="padding:14px 16px;color:#555;font-size:12px;">'+(S.i18n? S.i18n.noParticipants : 'Brak uczestników.')+'</div>'; return; }
+    const tbl=document.createElement('table'); tbl.className='att-table';
+  tbl.innerHTML='<thead><tr><th style="width:50px">#</th><th>Uczestnik</th><th style="width:130px">Status</th></tr></thead>';
         const tb=document.createElement('tbody');
         let cPresent=0,cAbsent=0,cExcused=0,cNone=0;
         list.forEach(p=>{
           const tr=document.createElement('tr');
           const cur = p.status || '';
-          tr.classList.add('msc-att-row');
-          if(cur) tr.classList.add('msc-att-'+cur);
+          if(cur) tr.classList.add('att-row-'+cur);
           const select = document.createElement('select');
           select.setAttribute('data-att-status','1');
-          select.className='msc-att-select';
+          select.className='att-select';
           select.dataset.session = s.id;
           select.dataset.athlete = p.athlete_id || '';
           select.dataset.childId = p.child_id || '';
@@ -71,9 +68,9 @@
             '<option value="excused"'+(cur==='excused'?' selected':'')+'>Uspraw.</option>';
           applySelectClass(select);
           const isChild = p.type === 'child';
-          const idLabel = isChild ? '<span class="msc-att-child-badge">J</span>' : (p.athlete_id || '');
-          const nameLabel = (p.display_name||'') + (isChild && p.parent_name ? ' <span class="msc-att-parent-label">('+p.parent_name+')</span>' : '');
-          const nameLink = isChild && p.child_id ? '<a href="/admin/children/'+p.child_id+'" class="msc-att-name-link">'+nameLabel+'</a>' : nameLabel;
+          const idLabel = isChild ? '<span class="att-child-badge">J</span>' : (p.athlete_id || '');
+          const nameLabel = (p.display_name||'') + (isChild && p.parent_name ? ' <span class="att-parent-label">('+p.parent_name+')</span>' : '');
+          const nameLink = isChild && p.child_id ? '<a href="/admin/children/'+p.child_id+'" class="att-name-link">'+nameLabel+'</a>' : nameLabel;
           tr.innerHTML=`<td>${idLabel}</td><td>${nameLink}</td>`;
           const td=document.createElement('td'); td.appendChild(select); tr.appendChild(td);
           tb.appendChild(tr);
@@ -84,7 +81,7 @@
         head.querySelector('[data-c-absent]').textContent=cAbsent;
         head.querySelector('[data-c-excused]').textContent=cExcused;
         head.querySelector('[data-c-none]').textContent=cNone;
-      }catch(e){ body.textContent=e.message||'Błąd'; }
+      }catch(e){ body.innerHTML='<div style="padding:14px 16px;color:#ef4444;font-size:12px;">'+(e.message||'Błąd')+'</div>'; }
     })();
     return wrap;
   }
@@ -99,23 +96,20 @@
     api('attendance/checkins/set','POST',payload)
       .then(()=> { 
         setStatus('Zapisano.');
-        // Update row styling and counters in-place without full reload
         try{
           sel.dataset.prev = val;
           applySelectClass(sel);
-          const tr = sel.closest('tr'); if(tr){ tr.classList.remove('msc-att-present','msc-att-absent','msc-att-excused'); if(val) tr.classList.add('msc-att-'+val); }
-          const root = sel.closest('.msc-att-session'); const head = root ? root.querySelector('.msc-att-head') : null;
+          const tr = sel.closest('tr'); if(tr){ tr.classList.remove('att-row-present','att-row-absent','att-row-excused'); if(val) tr.classList.add('att-row-'+val); }
+          const root = sel.closest('.att-session'); const head = root ? root.querySelector('.att-session-head') : null;
           if(head){
             const adj=(k,d)=>{ const b=head.querySelector('[data-c-'+k+']'); if(b){ const n=parseInt(b.textContent||'0',10)+d; b.textContent = String(Math.max(0,n)); } };
-            // decrement old
             if(prev==='present') adj('present',-1); else if(prev==='absent') adj('absent',-1); else if(prev==='excused') adj('excused',-1); else adj('none',-1);
-            // increment new
             if(val==='present') adj('present',+1); else if(val==='absent') adj('absent',+1); else if(val==='excused') adj('excused',+1); else adj('none',+1);
           }
           document.dispatchEvent(new CustomEvent('msc:attendance:changed',{detail:{sessionId:sid,athleteId:aid,status:val}}));
         }catch(_e){}
       })
-      .catch(err=>{ setStatus(err.message||'Błąd',true); /* revert? set to previous not stored value: reload session list simplest */ load(); });
+      .catch(err=>{ setStatus(err.message||'Błąd',true); load(); });
   });
   document.addEventListener('click', e=>{
     const b=e.target.closest('[data-att-nav]'); if(!b) return; e.preventDefault();
@@ -125,7 +119,6 @@
     else if(act==='today'){ current=new Date(); current.setHours(0,0,0,0); }
     load();
   });
-  // Signal that attendance view is active (for background net tuning)
   try{ document.dispatchEvent(new CustomEvent('msc:view:attendance')); }catch(_e){}
   load();
 })();

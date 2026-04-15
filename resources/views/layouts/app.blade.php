@@ -12,9 +12,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Assets -->
-    <link rel="stylesheet" href="{{ asset('assets/dashboard-v2.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/schedule-new.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/dashboard-v2.css') }}?v={{ filemtime(public_path('assets/dashboard-v2.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/schedule-new.css') }}?v={{ filemtime(public_path('assets/schedule-new.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/notifications.css') }}">
+    @stack('styles')
 </head>
 <body>
     <div class="app">

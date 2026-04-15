@@ -17,12 +17,15 @@
   if (!grid) return;
 
   const fmtFull = new Intl.DateTimeFormat('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtShort = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' });
   const fmtWeekday = new Intl.DateTimeFormat('pl-PL', { weekday: 'short' });
   const fmtTime = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' });
   const fmtMonth = new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric' });
+  function isMobile() { return window.innerWidth <= 640; }
+  function gutterPx() { return window.innerWidth <= 380 ? '38px' : (isMobile() ? '44px' : '64px'); }
 
   // State
-  let mode = window.innerWidth <= 640 ? 'agenda' : 'week';
+  let mode = 'week';
   let weekStart = getWeekStart(new Date());
   let dayDate = new Date(); dayDate.setHours(0, 0, 0, 0);
   let monthDate = new Date(dayDate);
@@ -76,12 +79,13 @@
   // ---- Build WEEK/DAY grid ----
   function buildGrid() {
     grid.innerHTML = '';
-    grid.className = 'cal-grid';
+    grid.className = 'cal-grid' + (mode === 'week' ? ' cal-grid-week' : ' cal-grid-day');
     const hrs = hours();
     const days = mode === 'week'
       ? Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
       : [dayDate];
-    const cols = '56px repeat(' + days.length + ', 1fr)';
+    var gutter = gutterPx();
+    const cols = gutter + ' repeat(' + days.length + ', 1fr)';
     const todayISO = iso(new Date());
 
     const hRow = el('div', 'cal-row cal-row-head' + (mode === 'day' ? ' is-day' : ''));
@@ -111,8 +115,9 @@
     });
 
     if (rangeEl) {
+      var fmt = isMobile() ? fmtShort : fmtFull;
       rangeEl.textContent = mode === 'week'
-        ? cap(fmtFull.format(weekStart)) + ' — ' + cap(fmtFull.format(addDays(weekStart, 6)))
+        ? cap(fmt.format(weekStart)) + ' — ' + cap(fmt.format(addDays(weekStart, 6)))
         : cap(fmtFull.format(dayDate));
     }
   }
@@ -333,7 +338,12 @@
       else if (mode === 'agenda') placeEventsAgenda(lastEvents);
       else placeEventsGrid(lastEvents);
 
-      status(lastEvents.length ? '' : (mode === 'month' ? 'Brak zajęć w tym miesiącu' : mode === 'week' ? 'Brak zajęć w tym tygodniu' : 'Brak zajęć'));
+      // Agenda handles its own empty state, don't show overlay
+      if (mode === 'agenda') {
+        status('');
+      } else {
+        status(lastEvents.length ? '' : (mode === 'month' ? 'Brak zajęć w tym miesiącu' : mode === 'week' ? 'Brak zajęć w tym tygodniu' : 'Brak zajęć'));
+      }
     } catch (err) {
       if (!CAN && /403/.test(err.message)) {
         status('Plan zajęć niedostępny');
@@ -705,21 +715,7 @@
     }, true);
   }
 
-  // Auto-switch to agenda on mobile resize
-  let lastWidth = window.innerWidth;
-  window.addEventListener('resize', () => {
-    const w = window.innerWidth;
-    if (w <= 640 && lastWidth > 640 && mode !== 'agenda') {
-      mode = 'agenda';
-      viewBtns.forEach(b => b.classList.toggle('is-active', b.dataset.mode === mode));
-      load();
-    } else if (w > 640 && lastWidth <= 640 && mode === 'agenda') {
-      mode = 'week';
-      viewBtns.forEach(b => b.classList.toggle('is-active', b.dataset.mode === mode));
-      load();
-    }
-    lastWidth = w;
-  });
+
 
   // Init
   load();
