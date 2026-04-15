@@ -1,77 +1,407 @@
 @extends('layouts.app')
 @section('header', 'Zarządzanie typami zajęć')
 
-@section('content')
-<div class="msc-page-content">
+@push('styles')
+<style>
+/* ================================================
+   Class Types — Premium Dark Theme
+   ================================================ */
+.ct-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+}
 
-    <!-- Nawigacja do grup -->
-    <div class="msc-nav-bar">
-        <a href="{{ url('/class-types') }}" class="msc-nav-tab active">Typy zajęć</a>
-        <a href="{{ url('/groups') }}" class="msc-nav-tab">Zarządzanie grupami →</a>
+/* ---- Nav tabs ---- */
+.ct-nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid #1e1e1e;
+    margin-bottom: 24px;
+}
+.ct-nav-tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #777;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.ct-nav-tab:hover { color: #ccc; background: rgba(255,255,255,.02); }
+.ct-nav-tab.active { color: #D4AF37; border-bottom-color: #D4AF37; font-weight: 600; }
+
+/* ---- Form card ---- */
+.ct-form-card {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid #1c1c1c;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+.ct-form-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ct-form-title svg { flex-shrink: 0; }
+.ct-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.ct-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.ct-field.full { grid-column: 1 / -1; }
+.ct-field label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+.ct-field input,
+.ct-field textarea {
+    background: #0a0a0a;
+    border: 1px solid #222;
+    color: #ddd;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s;
+    resize: vertical;
+}
+.ct-field input:focus,
+.ct-field textarea:focus {
+    border-color: #D4AF37;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+}
+.ct-field input::placeholder,
+.ct-field textarea::placeholder { color: #444; }
+.ct-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.ct-btn-add {
+    height: 38px;
+    padding: 0 22px;
+    background: #D4AF37;
+    color: #000;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+}
+.ct-btn-add:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
+.ct-form-status {
+    font-size: 12px;
+    color: #666;
+}
+.ct-form-status.is-error { color: #f87171; }
+.ct-form-status.is-ok { color: #34d399; }
+
+/* ---- List section ---- */
+.ct-list-card {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid #1c1c1c;
+    border-radius: 14px;
+    padding: 24px;
+}
+.ct-list-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #e0e0e0;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ct-list-title .ct-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    background: rgba(255,255,255,.05);
+    padding: 2px 10px;
+    border-radius: 12px;
+}
+
+/* ---- Type cards ---- */
+.ct-type-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ct-type-card {
+    background: #0c0c0c;
+    border: 1px solid #1a1a1a;
+    border-radius: 12px;
+    padding: 16px 20px;
+    transition: all .15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+.ct-type-card:hover { border-color: #282828; background: #0e0e0e; }
+.ct-type-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(212,175,55,.08);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: #D4AF37;
+}
+.ct-type-body { flex: 1; min-width: 0; }
+.ct-type-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.ct-type-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f0f0f0;
+    letter-spacing: -.1px;
+}
+.ct-type-badge {
+    font-size: 10px;
+    font-weight: 600;
+    color: #666;
+    background: rgba(255,255,255,.04);
+    padding: 3px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.ct-type-desc {
+    font-size: 12px;
+    color: #777;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+.ct-type-actions {
+    display: flex;
+    gap: 6px;
+}
+.ct-btn-edit {
+    height: 28px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid #2a2a2a;
+    border-radius: 7px;
+    color: #aaa;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all .12s;
+}
+.ct-btn-edit:hover { border-color: #D4AF37; color: #D4AF37; background: rgba(212,175,55,.06); }
+.ct-btn-delete {
+    height: 28px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid rgba(239,68,68,.2);
+    border-radius: 7px;
+    color: #ef4444;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all .12s;
+}
+.ct-btn-delete:hover { background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.4); }
+
+/* ---- Edit form inline ---- */
+.ct-edit-form {
+    background: #111;
+    border: 1px solid rgba(212,175,55,.15);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+}
+.ct-edit-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.ct-edit-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.ct-edit-actions {
+    display: flex;
+    gap: 8px;
+}
+.ct-btn-save {
+    height: 32px;
+    padding: 0 16px;
+    background: #D4AF37;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .12s;
+}
+.ct-btn-save:hover { filter: brightness(1.1); }
+.ct-btn-cancel {
+    height: 32px;
+    padding: 0 16px;
+    background: transparent;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    color: #888;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .12s;
+}
+.ct-btn-cancel:hover { border-color: #444; color: #ccc; }
+
+/* Empty / loading */
+.ct-empty { font-size: 13px; color: #555; text-align: center; padding: 30px 0; }
+
+/* ---- Mobile ---- */
+@media (max-width: 640px) {
+    .ct-form-card, .ct-list-card { padding: 16px; border-radius: 12px; }
+    .ct-form-grid { grid-template-columns: 1fr; }
+    .ct-type-card { padding: 14px 16px; gap: 10px; }
+    .ct-type-icon { width: 34px; height: 34px; border-radius: 8px; }
+    .ct-type-icon svg { width: 16px; height: 16px; }
+    .ct-type-name { font-size: 13px; }
+    .ct-type-desc { font-size: 11px; }
+    .ct-type-top { flex-wrap: wrap; }
+    .ct-nav-tab { padding: 10px 14px; font-size: 12px; }
+}
+</style>
+@endpush
+
+@section('content')
+<div class="ct-wrap">
+
+    {{-- Navigation --}}
+    <div class="ct-nav">
+        <a href="{{ url('/class-types') }}" class="ct-nav-tab active">Typy zajęć</a>
+        <a href="{{ url('/groups') }}" class="ct-nav-tab">Zarządzanie grupami →</a>
     </div>
 
-    <!-- Formularz dodawania nowego typu -->
-    <div class="msc-card">
-        <h3 class="msc-section-title">Dodaj nowy typ zajęć</h3>
+    {{-- Add new form --}}
+    <div class="ct-form-card">
+        <div class="ct-form-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Dodaj nowy typ zajęć
+        </div>
         <form id="msc-type-new" autocomplete="off">
-            <div class="msc-type-form-grid">
-                <div class="msc-type-field">
+            <div class="ct-form-grid">
+                <div class="ct-field">
                     <label for="type-name">Nazwa typu</label>
                     <input type="text" id="type-name" name="name" placeholder="np. Akrobatyka" required maxlength="160">
                 </div>
-                <div class="msc-type-field msc-type-desc-field">
+                <div class="ct-field full">
                     <label for="type-description">Opis</label>
                     <textarea id="type-description" name="description" placeholder="Krótki opis typu zajęć..." maxlength="1000" rows="2"></textarea>
                 </div>
             </div>
-            <div class="msc-type-form-actions">
-                <button type="submit" class="msc-btn-gold">Dodaj typ</button>
-                <span id="msc-type-new-status" class="msc-status" aria-live="polite"></span>
+            <div class="ct-form-actions">
+                <button type="submit" class="ct-btn-add">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Dodaj typ
+                </button>
+                <span id="msc-type-new-status" class="ct-form-status" aria-live="polite"></span>
             </div>
         </form>
     </div>
 
-    <!-- Lista typów zajęć -->
-    <div class="msc-card">
-        <h3 class="msc-section-title">Typy zajęć</h3>
-        <div id="msc-type-list" aria-live="polite">
-            <p class="msc-text-muted">Ładowanie...</p>
+    {{-- Types list --}}
+    <div class="ct-list-card">
+        <div class="ct-list-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Typy zajęć
+            <span class="ct-count" id="ct-count"></span>
+        </div>
+        <div id="msc-type-list" class="ct-type-list" aria-live="polite">
+            <p class="ct-empty">Ładowanie...</p>
         </div>
     </div>
 </div>
 
-<!-- Template dla karty typu zajęć -->
+{{-- Card template --}}
 <template id="msc-type-card-tpl">
-    <div class="msc-type-card">
-        <div class="msc-type-header">
-            <span class="msc-type-name"></span>
-            <span class="msc-type-groups-count"></span>
+    <div class="ct-type-card">
+        <div class="ct-type-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         </div>
-        <div class="msc-type-description"></div>
-        <div class="msc-type-card-actions">
-            <button type="button" class="msc-btn-small msc-btn-gold-outline" data-act="edit">✏️ Edytuj</button>
-            <button type="button" class="msc-btn-small msc-btn-danger" data-act="delete">Usuń</button>
+        <div class="ct-type-body">
+            <div class="ct-type-top">
+                <span class="ct-type-name"></span>
+                <span class="ct-type-badge"></span>
+            </div>
+            <div class="ct-type-desc"></div>
+            <div class="ct-type-actions">
+                <button type="button" class="ct-btn-edit" data-act="edit">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Edytuj
+                </button>
+                <button type="button" class="ct-btn-delete" data-act="delete">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    Usuń
+                </button>
+            </div>
         </div>
     </div>
 </template>
 
-<!-- Template dla formularza edycji -->
+{{-- Edit template --}}
 <template id="msc-type-edit-tpl">
-    <div class="msc-type-edit-form">
-        <h4 class="msc-section-title" style="font-size: 0.95rem;">Edytuj typ zajęć</h4>
-        <div class="msc-type-edit-grid">
-            <div class="msc-type-field">
+    <div class="ct-edit-form">
+        <div class="ct-edit-title">Edytuj typ zajęć</div>
+        <div class="ct-edit-grid">
+            <div class="ct-field">
                 <label>Nazwa</label>
                 <input type="text" name="name" maxlength="160">
             </div>
-            <div class="msc-type-field">
+            <div class="ct-field">
                 <label>Opis</label>
                 <textarea name="description" maxlength="1000" rows="2"></textarea>
             </div>
         </div>
-        <div class="msc-type-edit-actions">
-            <button type="button" class="msc-btn-gold" data-act="save-edit">Zapisz</button>
-            <button type="button" class="msc-btn-outline" data-act="cancel-edit">Anuluj</button>
+        <div class="ct-edit-actions">
+            <button type="button" class="ct-btn-save" data-act="save-edit">Zapisz</button>
+            <button type="button" class="ct-btn-cancel" data-act="cancel-edit">Anuluj</button>
         </div>
     </div>
 </template>
@@ -85,6 +415,7 @@ const CAN_DELETE = {{ auth()->user()->isModerator() ? 'true' : 'false' }};
 
 async function loadTypes() {
     const list = document.getElementById('msc-type-list');
+    const countEl = document.getElementById('ct-count');
     if (!list) return;
 
     try {
@@ -92,9 +423,10 @@ async function loadTypes() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
 
         const types = await res.json();
+        if (countEl) countEl.textContent = types.length;
 
         if (types.length === 0) {
-            list.innerHTML = '<p class="msc-text-muted">Brak typów zajęć. Dodaj pierwszy powyżej.</p>';
+            list.innerHTML = '<p class="ct-empty">Brak typów zajęć. Dodaj pierwszy powyżej.</p>';
             return;
         }
 
@@ -103,11 +435,11 @@ async function loadTypes() {
 
         types.forEach(type => {
             const clone = tpl.content.cloneNode(true);
-            const card = clone.querySelector('.msc-type-card');
+            const card = clone.querySelector('.ct-type-card');
 
-            card.querySelector('.msc-type-name').textContent = type.name;
-            card.querySelector('.msc-type-description').textContent = type.description || 'Brak opisu';
-            card.querySelector('.msc-type-groups-count').textContent = (type.groups_count || 0) + ' grup';
+            card.querySelector('.ct-type-name').textContent = type.name;
+            card.querySelector('.ct-type-desc').textContent = type.description || 'Brak opisu';
+            card.querySelector('.ct-type-badge').textContent = (type.groups_count || 0) + ' grup';
 
             card.querySelector('[data-act="edit"]').addEventListener('click', () => editType(card, type));
             const delBtn = card.querySelector('[data-act="delete"]');
@@ -120,7 +452,7 @@ async function loadTypes() {
             list.appendChild(clone);
         });
     } catch (err) {
-        list.innerHTML = '<p class="msc-text-error">Błąd: ' + err.message + '</p>';
+        list.innerHTML = '<p class="ct-empty" style="color:#f87171">Błąd: ' + err.message + '</p>';
     }
 }
 
@@ -148,26 +480,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(err.message || 'HTTP ' + res.status);
                 }
 
-                status.textContent = '✅ Dodano typ zajęć';
-                status.classList.remove('msc-error');
+                status.textContent = 'Dodano typ zajęć';
+                status.className = 'ct-form-status is-ok';
                 form.reset();
                 loadTypes();
-                setTimeout(() => { status.textContent = ''; }, 3000);
+                setTimeout(() => { status.textContent = ''; status.className = 'ct-form-status'; }, 3000);
             } catch (err) {
-                status.textContent = '❌ ' + err.message;
-                status.classList.add('msc-error');
+                status.textContent = err.message;
+                status.className = 'ct-form-status is-error';
             }
         });
     }
 });
 
 function editType(card, type) {
-    const existing = card.querySelector('.msc-type-edit-form');
+    const existing = card.querySelector('.ct-edit-form');
     if (existing) { existing.remove(); return; }
 
     const tpl = document.getElementById('msc-type-edit-tpl');
     const clone = tpl.content.cloneNode(true);
-    const form = clone.querySelector('.msc-type-edit-form');
+    const form = clone.querySelector('.ct-edit-form');
 
     form.querySelector('[name="name"]').value = type.name;
     form.querySelector('[name="description"]').value = type.description || '';
@@ -194,7 +526,8 @@ function editType(card, type) {
     });
 
     form.querySelector('[data-act="cancel-edit"]').addEventListener('click', () => form.remove());
-    card.appendChild(form);
+    var body = card.querySelector('.ct-type-body');
+    if (body) body.appendChild(form); else card.appendChild(form);
 }
 
 async function deleteType(id) {

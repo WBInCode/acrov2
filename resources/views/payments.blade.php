@@ -1,147 +1,431 @@
 @extends('layouts.app')
 @section('header', 'Płatności')
 
+@push('styles')
+<style>
+/* ================================================
+   Payments — Premium Dark Theme
+   ================================================ */
+.pay-page { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+.pay-card {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid #1c1c1c;
+    border-radius: 14px;
+    padding: 22px 24px;
+}
+.pay-card-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.pay-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.pay-title svg { opacity: .7; flex-shrink: 0; }
+
+/* ---- Mode toggle ---- */
+.pay-mode { display: flex; gap: 4px; background: #0a0a0a; border-radius: 10px; padding: 3px; }
+.pay-mode-btn {
+    padding: 7px 18px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #666;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .15s;
+}
+.pay-mode-btn:hover { color: #aaa; }
+.pay-mode-btn.active { background: #D4AF37; color: #000; }
+
+/* ---- Tabs ---- */
+.pay-tabs { display: flex; gap: 2px; background: #0a0a0a; border-radius: 10px; padding: 3px; }
+.pay-tab {
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #555;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.pay-tab:hover { color: #999; }
+.pay-tab.active { background: rgba(212,175,55,.12); color: #D4AF37; }
+
+/* ---- Form grid ---- */
+.pay-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+.pay-field {}
+.pay-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-bottom: 5px;
+}
+.pay-field input,
+.pay-field select,
+.pay-field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s;
+    box-sizing: border-box;
+}
+.pay-field input:focus, .pay-field select:focus {
+    border-color: #D4AF37;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+}
+.pay-field input[type="file"] { padding: 7px 10px; font-size: 12px; }
+.pay-field-wide { grid-column: 1 / -1; }
+.pay-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+
+/* ---- Members list ---- */
+.pay-members {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #1a1a1a;
+    background: #0a0a0a;
+}
+.pay-member-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: #ccc;
+    cursor: pointer;
+    transition: background .1s;
+}
+.pay-member-check:hover { background: rgba(255,255,255,.03); }
+.pay-member-check input[type="checkbox"] { accent-color: #D4AF37; }
+.pay-member-check small { color: #555; }
+
+/* ---- Filters ---- */
+.pay-filters {
+    display: flex;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+.pay-filters input {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 12px;
+    font-family: inherit;
+    min-width: 220px;
+}
+.pay-filters input:focus { border-color: #D4AF37; outline: none; }
+
+/* ---- Buttons ---- */
+.pay-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.pay-btn-gold { background: #D4AF37; color: #000; }
+.pay-btn-gold:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
+.pay-btn-ghost { background: rgba(255,255,255,.04); color: #888; border: 1px solid #222; }
+.pay-btn-ghost:hover { border-color: #444; color: #ddd; }
+.pay-btn-sm { height: 28px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
+.pay-btn-approve { background: rgba(34,197,94,.08); color: #4ade80; border: 1px solid rgba(34,197,94,.2); }
+.pay-btn-approve:hover { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.35); }
+.pay-btn-danger { background: rgba(239,68,68,.06); color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+.pay-btn-danger:hover { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); }
+.pay-btn-view { background: rgba(96,165,250,.06); color: #60a5fa; border: 1px solid rgba(96,165,250,.2); }
+.pay-btn-view:hover { background: rgba(96,165,250,.12); border-color: rgba(96,165,250,.35); }
+
+/* ---- Payment items ---- */
+.pay-list { display: flex; flex-direction: column; gap: 8px; }
+.pay-item {
+    background: #111;
+    border: 1px solid #1a1a1a;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: border-color .15s;
+}
+.pay-item:hover { border-color: #252525; }
+.pay-item-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.pay-user { font-weight: 700; font-size: 14px; color: #eee; }
+.pay-user-email { font-size: 12px; color: #555; margin-left: 4px; }
+.pay-amount { font-weight: 700; font-size: 15px; color: #D4AF37; white-space: nowrap; }
+.pay-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 6px;
+    align-items: center;
+}
+.pay-meta svg { vertical-align: -1px; margin-right: 2px; }
+.pay-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.pay-status-pending { background: rgba(245,158,11,.1); color: #f59e0b; }
+.pay-status-paid { background: rgba(34,197,94,.1); color: #4ade80; }
+.pay-status-overdue { background: rgba(239,68,68,.1); color: #f87171; }
+.pay-status-approved { background: rgba(34,197,94,.1); color: #4ade80; }
+.pay-status-rejected { background: rgba(239,68,68,.1); color: #f87171; }
+.pay-desc { font-size: 12px; color: #666; margin-top: 4px; }
+.pay-note { font-size: 12px; color: #888; margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.02); border-left: 3px solid #D4AF37; }
+.pay-item-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+/* ---- Status bar ---- */
+.pay-flash {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+}
+.pay-flash.success { background: rgba(34,197,94,.08); color: #4ade80; border: 1px solid rgba(34,197,94,.15); display: block; }
+.pay-flash.error { background: rgba(239,68,68,.08); color: #f87171; border: 1px solid rgba(239,68,68,.15); display: block; }
+.pay-inline-status { font-size: 12px; color: #888; }
+.pay-muted { color: #444; font-size: 13px; padding: 20px 0; text-align: center; }
+.pay-error-text { color: #f87171; font-size: 13px; padding: 20px 0; text-align: center; }
+
+/* ---- Mobile ---- */
+@media (max-width: 768px) {
+    .pay-card { padding: 16px; }
+    .pay-card-hd { flex-direction: column; align-items: flex-start; }
+    .pay-form-grid { grid-template-columns: 1fr; }
+    .pay-item-hd { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .pay-amount { font-size: 14px; }
+    .pay-filters { flex-direction: column; }
+    .pay-filters input { min-width: 100%; }
+}
+@media (max-width: 480px) {
+    .pay-mode-btn { padding: 6px 12px; font-size: 11px; }
+    .pay-tab { padding: 5px 10px; font-size: 10px; }
+    .pay-btn { height: 30px; padding: 0 12px; font-size: 11px; }
+}
+</style>
+@endpush
+
 @section('content')
-<div class="msc-page-content">
-    <div id="msc-pay-status" class="msc-status-bar" style="display: none;"></div>
+<div class="pay-page">
+    <div id="msc-pay-status" class="pay-flash"></div>
 
     @if(auth()->user()->role === 'msc_admin' || auth()->user()->role === 'msc_moderator')
-    {{-- ==================== ADMIN VIEW ==================== --}}
 
     {{-- Generate payment form --}}
-    <div class="msc-card">
-        <div class="msc-card-header">
-            <h3 class="msc-section-title">Generuj płatność</h3>
+    <div class="pay-card">
+        <div class="pay-card-hd">
+            <h3 class="pay-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Generuj płatność
+            </h3>
         </div>
-        <div class="msc-pay-gen-mode">
-            <button type="button" class="msc-pay-mode-btn active" data-mode="single">Dla użytkownika</button>
-            <button type="button" class="msc-pay-mode-btn" data-mode="group">Dla grupy</button>
+        <div class="pay-mode">
+            <button type="button" class="pay-mode-btn active" data-mode="single">Dla użytkownika</button>
+            <button type="button" class="pay-mode-btn" data-mode="group">Dla grupy</button>
         </div>
-        <form id="msc-gen-form" autocomplete="off">
-            {{-- Single user picker --}}
-            <div id="gen-single-picker" class="msc-pay-form-grid">
-                <div class="msc-pay-field">
+        <form id="msc-gen-form" autocomplete="off" style="margin-top: 16px;">
+            <div id="gen-single-picker" class="pay-form-grid">
+                <div class="pay-field">
                     <label for="gen-user">Użytkownik</label>
-                    <select id="gen-user"><option value="">Wybierz...</option></select>
+                    <select id="gen-user"><option value="">Wybierz użytkownika...</option></select>
                 </div>
             </div>
-            {{-- Group picker --}}
-            <div id="gen-group-picker" class="msc-pay-form-grid" style="display:none;">
-                <div class="msc-pay-field">
+            <div id="gen-group-picker" class="pay-form-grid" style="display:none;">
+                <div class="pay-field">
                     <label for="gen-group">Grupa</label>
                     <select id="gen-group"><option value="">Wybierz grupę...</option></select>
                 </div>
-                <div class="msc-pay-field">
+                <div class="pay-field">
                     <label>Członkowie grupy</label>
-                    <div id="gen-group-members" class="msc-group-member-list">
-                        <span class="msc-text-muted">Wybierz grupę</span>
+                    <div id="gen-group-members" class="pay-members">
+                        <span class="pay-muted" style="padding:4px 0">Wybierz grupę</span>
                     </div>
                 </div>
             </div>
-            {{-- Common fields --}}
-            <div class="msc-pay-form-grid">
-                <div class="msc-pay-field">
+            <div class="pay-form-grid">
+                <div class="pay-field">
                     <label for="gen-amount">Kwota (PLN)</label>
                     <input type="number" id="gen-amount" placeholder="np. 150" required min="0.01" max="99999" step="0.01">
                 </div>
-                <div class="msc-pay-field">
+                <div class="pay-field">
                     <label for="gen-due">Termin płatności</label>
                     <input type="date" id="gen-due">
                 </div>
-                <div class="msc-pay-field">
+                <div class="pay-field">
                     <label for="gen-period">Okres</label>
                     <input type="text" id="gen-period" placeholder="np. Kwiecień 2026" maxlength="100">
                 </div>
-                <div class="msc-pay-field msc-pay-desc-field">
+            </div>
+            <div class="pay-form-grid">
+                <div class="pay-field pay-field-wide">
                     <label for="gen-desc">Opis (opcjonalnie)</label>
                     <input type="text" id="gen-desc" placeholder="np. Opłata miesięczna" maxlength="500">
                 </div>
             </div>
-            <div class="msc-pay-actions">
-                <button type="submit" class="msc-btn-gold">Generuj płatność</button>
-                <span id="msc-gen-status" class="msc-status"></span>
+            <div class="pay-actions">
+                <button type="submit" class="pay-btn pay-btn-gold">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Generuj płatność
+                </button>
+                <span id="msc-gen-status" class="pay-inline-status"></span>
             </div>
         </form>
     </div>
 
     {{-- Generated payments list --}}
-    <div class="msc-card">
-        <div class="msc-card-header">
-            <h3 class="msc-section-title">Wygenerowane płatności</h3>
-            <div class="msc-pay-tabs">
-                <button type="button" class="msc-gen-tab active" data-status="">Wszystkie</button>
-                <button type="button" class="msc-gen-tab" data-status="pending">Nieopłacone</button>
-                <button type="button" class="msc-gen-tab" data-status="paid">Opłacone</button>
+    <div class="pay-card">
+        <div class="pay-card-hd">
+            <h3 class="pay-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Wygenerowane płatności
+            </h3>
+            <div class="pay-tabs">
+                <button type="button" class="pay-tab pay-gen-tab active" data-status="">Wszystkie</button>
+                <button type="button" class="pay-tab pay-gen-tab" data-status="pending">Nieopłacone</button>
+                <button type="button" class="pay-tab pay-gen-tab" data-status="paid">Opłacone</button>
             </div>
         </div>
-        <div class="msc-pay-filters">
-            <div class="msc-filter-group">
+        <div class="pay-filters">
+            <div class="pay-field" style="margin:0">
                 <label for="gen-filter-search">Szukaj użytkownika</label>
                 <input type="text" id="gen-filter-search" placeholder="Email, imię lub nazwisko..." autocomplete="off">
             </div>
-            <button type="button" id="gen-filter-reset" class="msc-btn-reset">Resetuj</button>
+            <button type="button" id="gen-filter-reset" class="pay-btn pay-btn-ghost pay-btn-sm">Resetuj</button>
         </div>
-        <div id="msc-gen-list" class="msc-confirmations-list">
-            <p class="msc-text-muted">Ładowanie...</p>
+        <div id="msc-gen-list" class="pay-list">
+            <p class="pay-muted">Ładowanie...</p>
         </div>
     </div>
 
     {{-- Confirmations --}}
-    <div class="msc-card">
-        <div class="msc-card-header">
-            <h3 class="msc-section-title">Potwierdzenia przelewów</h3>
-            <div class="msc-pay-tabs">
-                <button type="button" class="msc-pay-tab active" data-status="pending">Oczekujące</button>
-                <button type="button" class="msc-pay-tab" data-status="approved">Zatwierdzone</button>
-                <button type="button" class="msc-pay-tab" data-status="rejected">Odrzucone</button>
+    <div class="pay-card">
+        <div class="pay-card-hd">
+            <h3 class="pay-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Potwierdzenia przelewów
+            </h3>
+            <div class="pay-tabs">
+                <button type="button" class="pay-tab pay-conf-tab active" data-status="pending">Oczekujące</button>
+                <button type="button" class="pay-tab pay-conf-tab" data-status="approved">Zatwierdzone</button>
+                <button type="button" class="pay-tab pay-conf-tab" data-status="rejected">Odrzucone</button>
             </div>
         </div>
-        <div id="msc-admin-confirmations" class="msc-confirmations-list">
-            <p class="msc-text-muted">Ładowanie...</p>
+        <div id="msc-admin-confirmations" class="pay-list">
+            <p class="pay-muted">Ładowanie...</p>
         </div>
     </div>
 
     @else
     {{-- ==================== USER VIEW ==================== --}}
 
-    {{-- My assigned payments --}}
-    <div class="msc-card">
-        <h3 class="msc-section-title">Moje płatności do opłacenia</h3>
-        <div id="msc-my-assigned" class="msc-confirmations-list">
-            <p class="msc-text-muted">Ładowanie...</p>
+    <div class="pay-card">
+        <h3 class="pay-title" style="margin-bottom:16px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Moje płatności do opłacenia
+        </h3>
+        <div id="msc-my-assigned" class="pay-list">
+            <p class="pay-muted">Ładowanie...</p>
         </div>
     </div>
 
-    {{-- Upload confirmation --}}
-    <div class="msc-card">
-        <h3 class="msc-section-title">Wyślij potwierdzenie płatności</h3>
+    <div class="pay-card">
+        <h3 class="pay-title" style="margin-bottom:16px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Wyślij potwierdzenie płatności
+        </h3>
         <form id="msc-upload-form" enctype="multipart/form-data">
-            <div class="msc-pay-form-grid">
-                <div class="msc-pay-field">
+            <div class="pay-form-grid">
+                <div class="pay-field">
                     <label for="pay-amount">Kwota (PLN)</label>
                     <input type="number" id="pay-amount" name="amount" placeholder="np. 150" required min="1" max="99999" step="0.01">
                 </div>
-                <div class="msc-pay-field">
+                <div class="pay-field">
                     <label for="pay-file">Potwierdzenie (zdjęcie/PDF)</label>
                     <input type="file" id="pay-file" name="file" accept=".jpg,.jpeg,.png,.pdf">
                 </div>
-                <div class="msc-pay-field msc-pay-desc-field">
+            </div>
+            <div class="pay-form-grid">
+                <div class="pay-field pay-field-wide">
                     <label for="pay-description">Opis (opcjonalnie)</label>
                     <input type="text" id="pay-description" name="description" placeholder="np. Za kwiecień 2026" maxlength="500">
                 </div>
             </div>
-            <div class="msc-pay-actions">
-                <button type="submit" class="msc-btn-gold">Wyślij potwierdzenie</button>
-                <span id="msc-upload-status" class="msc-status"></span>
+            <div class="pay-actions">
+                <button type="submit" class="pay-btn pay-btn-gold">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    Wyślij potwierdzenie
+                </button>
+                <span id="msc-upload-status" class="pay-inline-status"></span>
             </div>
         </form>
     </div>
 
-    {{-- My confirmation history --}}
-    <div class="msc-card">
-        <h3 class="msc-section-title">Historia potwierdzeń</h3>
-        <div id="msc-my-history" class="msc-history-list">
-            <p class="msc-text-muted">Ładowanie...</p>
+    <div class="pay-card">
+        <h3 class="pay-title" style="margin-bottom:16px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Historia potwierdzeń
+        </h3>
+        <div id="msc-my-history" class="pay-list">
+            <p class="pay-muted">Ładowanie...</p>
         </div>
     </div>
     @endif
@@ -159,7 +443,7 @@
 
     function flash(msg, type) {
         statusBar.textContent = msg;
-        statusBar.className = 'msc-status-bar' + (type ? ' ' + type : '');
+        statusBar.className = 'pay-flash' + (type ? ' ' + type : '');
         statusBar.style.display = 'block';
         setTimeout(() => { statusBar.style.display = 'none'; }, 5000);
     }
@@ -219,9 +503,9 @@
         }
 
         // --- Mode toggle ---
-        document.querySelectorAll('.msc-pay-mode-btn').forEach(btn => {
+        document.querySelectorAll('.pay-mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.msc-pay-mode-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.pay-mode-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 genMode = btn.dataset.mode;
                 document.getElementById('gen-single-picker').style.display = genMode === 'single' ? '' : 'none';
@@ -233,11 +517,11 @@
         document.getElementById('gen-group')?.addEventListener('change', function() {
             const gid = parseInt(this.value);
             const box = document.getElementById('gen-group-members');
-            if (!gid) { box.innerHTML = '<span class="msc-text-muted">Wybierz grupę</span>'; return; }
+            if (!gid) { box.innerHTML = '<span class="pay-muted" style="padding:4px 0">Wybierz grupę</span>'; return; }
             const members = allUsersData.filter(u => u.groups.some(g => g.id === gid));
-            if (!members.length) { box.innerHTML = '<span class="msc-text-muted">Brak członków w tej grupie</span>'; return; }
+            if (!members.length) { box.innerHTML = '<span class="pay-muted" style="padding:4px 0">Brak członków w tej grupie</span>'; return; }
             box.innerHTML = members.map(u =>
-                `<label class="msc-member-check"><input type="checkbox" value="${u.id}" checked> ${esc(u.name)} <small class="msc-text-muted">(${esc(u.email)})</small></label>`
+                `<label class="pay-member-check"><input type="checkbox" value="${u.id}" checked> ${esc(u.name)} <small style="color:#555">(${esc(u.email)})</small></label>`
             ).join('');
         });
 
@@ -276,13 +560,13 @@
         // --- Load generated payments ---
         async function loadGenerated() {
             const list = document.getElementById('msc-gen-list');
-            list.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
+            list.innerHTML = '<p class="pay-muted">Ładowanie...</p>';
             try {
                 const url = 'payments/generated' + (genStatusFilter ? '?status=' + genStatusFilter : '');
                 allGenPayments = await api(url);
                 renderGenerated();
             } catch (e) {
-                list.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`;
+                list.innerHTML = `<p class="pay-error-text">Błąd: ${e.message}</p>`;
             }
         }
 
@@ -297,39 +581,41 @@
                 );
             }
             if (!data.length) {
-                list.innerHTML = '<p class="msc-text-muted">Brak płatności.</p>';
+                list.innerHTML = '<p class="pay-muted">Brak płatności.</p>';
                 return;
             }
-            list.innerHTML = data.map(p => `
-                <div class="msc-conf-item" data-id="${p.id}">
-                    <div class="msc-conf-header">
+            list.innerHTML = data.map(p => {
+                const sc = 'pay-status pay-status-' + p.status;
+                return `
+                <div class="pay-item" data-id="${p.id}">
+                    <div class="pay-item-hd">
                         <div>
-                            <span class="msc-conf-user">${esc(p.user_name)}</span>
-                            <span class="msc-text-muted"> (${esc(p.user_email)})</span>
+                            <span class="pay-user">${esc(p.user_name)}</span>
+                            <span class="pay-user-email">(${esc(p.user_email)})</span>
                         </div>
-                        <span class="msc-conf-amount">${parseFloat(p.amount).toFixed(2)} PLN</span>
+                        <span class="pay-amount">${parseFloat(p.amount).toFixed(2)} PLN</span>
                     </div>
-                    <div class="msc-conf-meta">
-                        <span class="msc-conf-status ${p.status}">${statusLabel(p.status)}</span>
-                        ${p.period_label ? `<span>📋 ${esc(p.period_label)}</span>` : ''}
-                        ${p.due_date ? `<span>📅 Termin: ${p.due_date}</span>` : ''}
-                        <span>🕐 Utworzono: ${p.created_at}</span>
-                        ${p.paid_at ? `<span>✓ Opłacono: ${p.paid_at}</span>` : ''}
+                    <div class="pay-meta">
+                        <span class="${sc}">${statusLabel(p.status)}</span>
+                        ${p.period_label ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>${esc(p.period_label)}</span>` : ''}
+                        ${p.due_date ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Termin: ${p.due_date}</span>` : ''}
+                        <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Utworzono: ${p.created_at}</span>
+                        ${p.paid_at ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Opłacono: ${p.paid_at}</span>` : ''}
                     </div>
-                    ${p.description ? `<div class="msc-conf-desc">${esc(p.description)}</div>` : ''}
+                    ${p.description ? `<div class="pay-desc">${esc(p.description)}</div>` : ''}
                     ${p.status === 'pending' ? `
-                    <div class="msc-conf-actions">
-                        <button type="button" class="msc-btn-approve" data-gen-act="paid">✓ Oznacz opłacone</button>
-                        <button type="button" class="msc-btn-reject" data-gen-act="delete">🗑 Usuń</button>
+                    <div class="pay-item-actions">
+                        <button type="button" class="pay-btn pay-btn-sm pay-btn-approve" data-gen-act="paid"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Oznacz opłacone</button>
+                        <button type="button" class="pay-btn pay-btn-sm pay-btn-danger" data-gen-act="delete"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>Usuń</button>
                     </div>` : ''}
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
         // --- Gen tabs ---
-        document.querySelectorAll('.msc-gen-tab').forEach(tab => {
+        document.querySelectorAll('.pay-gen-tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.msc-gen-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.pay-gen-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
                 genStatusFilter = tab.dataset.status;
                 loadGenerated();
@@ -349,7 +635,7 @@
 
         // --- Gen actions (mark paid / delete) ---
         document.getElementById('msc-gen-list')?.addEventListener('click', async e => {
-            const item = e.target.closest('.msc-conf-item');
+            const item = e.target.closest('.pay-item');
             if (!item) return;
             const id = item.dataset.id;
             const act = e.target.dataset.genAct;
@@ -374,39 +660,41 @@
 
         // === Confirmations (existing) ===
         const adminList = document.getElementById('msc-admin-confirmations');
-        const confTabs = document.querySelectorAll('.msc-pay-tab');
+        const confTabs = document.querySelectorAll('.pay-conf-tab');
 
         async function loadConfirmations() {
             if (!adminList) return;
-            adminList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
+            adminList.innerHTML = '<p class="pay-muted">Ładowanie...</p>';
             try {
                 const data = await api('payments/confirmations?status=' + confTab);
-                if (!data.length) { adminList.innerHTML = '<p class="msc-text-muted">Brak potwierdzeń.</p>'; return; }
-                adminList.innerHTML = data.map(c => `
-                    <div class="msc-conf-item" data-id="${c.id}">
-                        <div class="msc-conf-header">
+                if (!data.length) { adminList.innerHTML = '<p class="pay-muted">Brak potwierdzeń.</p>'; return; }
+                adminList.innerHTML = data.map(c => {
+                    const sc = 'pay-status pay-status-' + c.status;
+                    return `
+                    <div class="pay-item" data-id="${c.id}">
+                        <div class="pay-item-hd">
                             <div>
-                                <span class="msc-conf-user">${esc(c.user_name)}</span>
-                                <span class="msc-text-muted"> (${esc(c.user_email)})</span>
+                                <span class="pay-user">${esc(c.user_name)}</span>
+                                <span class="pay-user-email">(${esc(c.user_email)})</span>
                             </div>
-                            <span class="msc-conf-amount">${parseFloat(c.amount).toFixed(2)} PLN</span>
+                            <span class="pay-amount">${parseFloat(c.amount).toFixed(2)} PLN</span>
                         </div>
-                        <div class="msc-conf-meta">
-                            <span>📅 ${c.created_at}</span>
-                            <span class="msc-conf-status ${c.status}">${confStatusLabel(c.status)}</span>
-                            ${c.reviewed_by_name ? `<span>👤 ${esc(c.reviewed_by_name)}</span>` : ''}
+                        <div class="pay-meta">
+                            <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${c.created_at}</span>
+                            <span class="${sc}">${confStatusLabel(c.status)}</span>
+                            ${c.reviewed_by_name ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${esc(c.reviewed_by_name)}</span>` : ''}
                         </div>
-                        ${c.description ? `<div class="msc-conf-desc">${esc(c.description)}</div>` : ''}
-                        ${c.admin_note ? `<div class="msc-conf-note"><strong>Uwagi:</strong> ${esc(c.admin_note)}</div>` : ''}
+                        ${c.description ? `<div class="pay-desc">${esc(c.description)}</div>` : ''}
+                        ${c.admin_note ? `<div class="pay-note"><strong>Uwagi:</strong> ${esc(c.admin_note)}</div>` : ''}
                         ${c.status === 'pending' ? `
-                        <div class="msc-conf-actions">
-                            ${c.file_path ? `<button type="button" class="msc-btn-view" onclick="window.open('/storage/${c.file_path}', '_blank')">👁️ Plik</button>` : ''}
-                            <button type="button" class="msc-btn-approve" data-conf-act="approve">✓ Zatwierdź</button>
-                            <button type="button" class="msc-btn-reject" data-conf-act="reject">✗ Odrzuć</button>
-                        </div>` : (c.file_path ? `<div class="msc-conf-actions"><button type="button" class="msc-btn-view" onclick="window.open('/storage/${c.file_path}', '_blank')">👁️ Plik</button></div>` : '')}
-                    </div>
-                `).join('');
-            } catch (e) { adminList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`; }
+                        <div class="pay-item-actions">
+                            ${c.file_path ? `<button type="button" class="pay-btn pay-btn-sm pay-btn-view" onclick="window.open('/storage/${c.file_path}', '_blank')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Plik</button>` : ''}
+                            <button type="button" class="pay-btn pay-btn-sm pay-btn-approve" data-conf-act="approve"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Zatwierdź</button>
+                            <button type="button" class="pay-btn pay-btn-sm pay-btn-danger" data-conf-act="reject"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Odrzuć</button>
+                        </div>` : (c.file_path ? `<div class="pay-item-actions"><button type="button" class="pay-btn pay-btn-sm pay-btn-view" onclick="window.open('/storage/${c.file_path}', '_blank')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Plik</button></div>` : '')}
+                    </div>`;
+                }).join('');
+            } catch (e) { adminList.innerHTML = `<p class="pay-error-text">Błąd: ${e.message}</p>`; }
         }
 
         confTabs.forEach(t => t.addEventListener('click', () => {
@@ -417,7 +705,7 @@
         }));
 
         adminList?.addEventListener('click', async e => {
-            const item = e.target.closest('.msc-conf-item');
+            const item = e.target.closest('.pay-item');
             if (!item) return;
             const id = item.dataset.id;
             const act = e.target.dataset.confAct;
@@ -456,49 +744,53 @@
         // --- Load my assigned payments ---
         async function loadAssigned() {
             if (!assignedList) return;
-            assignedList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
+            assignedList.innerHTML = '<p class="pay-muted">Ładowanie...</p>';
             try {
                 const data = await api('payments/generated?status=pending');
-                if (!data.length) { assignedList.innerHTML = '<p class="msc-text-muted">Brak płatności do opłacenia. 🎉</p>'; return; }
-                assignedList.innerHTML = data.map(p => `
-                    <div class="msc-conf-item">
-                        <div class="msc-conf-header">
-                            <span class="msc-conf-amount">${parseFloat(p.amount).toFixed(2)} PLN</span>
-                            <span class="msc-conf-status ${p.status}">${statusLabel(p.status)}</span>
+                if (!data.length) { assignedList.innerHTML = '<p class="pay-muted">Brak płatności do opłacenia. 🎉</p>'; return; }
+                assignedList.innerHTML = data.map(p => {
+                    const sc = 'pay-status pay-status-' + p.status;
+                    return `
+                    <div class="pay-item">
+                        <div class="pay-item-hd">
+                            <span class="pay-amount">${parseFloat(p.amount).toFixed(2)} PLN</span>
+                            <span class="${sc}">${statusLabel(p.status)}</span>
                         </div>
-                        <div class="msc-conf-meta">
-                            ${p.period_label ? `<span>📋 ${esc(p.period_label)}</span>` : ''}
-                            ${p.due_date ? `<span>📅 Termin: ${p.due_date}</span>` : ''}
-                            <span>🕐 ${p.created_at}</span>
+                        <div class="pay-meta">
+                            ${p.period_label ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>${esc(p.period_label)}</span>` : ''}
+                            ${p.due_date ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Termin: ${p.due_date}</span>` : ''}
+                            <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${p.created_at}</span>
                         </div>
-                        ${p.description ? `<div class="msc-conf-desc">${esc(p.description)}</div>` : ''}
-                    </div>
-                `).join('');
-            } catch (e) { assignedList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`; }
+                        ${p.description ? `<div class="pay-desc">${esc(p.description)}</div>` : ''}
+                    </div>`;
+                }).join('');
+            } catch (e) { assignedList.innerHTML = `<p class="pay-error-text">Błąd: ${e.message}</p>`; }
         }
 
         // --- Load my confirmation history ---
         async function loadHistory() {
             if (!historyList) return;
-            historyList.innerHTML = '<p class="msc-text-muted">Ładowanie...</p>';
+            historyList.innerHTML = '<p class="pay-muted">Ładowanie...</p>';
             try {
                 const data = await api('payments/history');
-                if (!data.length) { historyList.innerHTML = '<p class="msc-text-muted">Brak historii.</p>'; return; }
-                historyList.innerHTML = data.map(c => `
-                    <div class="msc-conf-item">
-                        <div class="msc-conf-header">
-                            <span class="msc-conf-amount">${parseFloat(c.amount).toFixed(2)} PLN</span>
-                            <span class="msc-conf-status ${c.status}">${confStatusLabel(c.status)}</span>
+                if (!data.length) { historyList.innerHTML = '<p class="pay-muted">Brak historii.</p>'; return; }
+                historyList.innerHTML = data.map(c => {
+                    const sc = 'pay-status pay-status-' + c.status;
+                    return `
+                    <div class="pay-item">
+                        <div class="pay-item-hd">
+                            <span class="pay-amount">${parseFloat(c.amount).toFixed(2)} PLN</span>
+                            <span class="${sc}">${confStatusLabel(c.status)}</span>
                         </div>
-                        <div class="msc-conf-meta">
-                            <span>📅 Wysłano: ${c.created_at}</span>
-                            ${c.reviewed_at ? `<span>✓ Rozpatrzone: ${c.reviewed_at}</span>` : ''}
+                        <div class="pay-meta">
+                            <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Wysłano: ${c.created_at}</span>
+                            ${c.reviewed_at ? `<span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Rozpatrzone: ${c.reviewed_at}</span>` : ''}
                         </div>
-                        ${c.description ? `<div class="msc-conf-desc">${esc(c.description)}</div>` : ''}
-                        ${c.admin_note ? `<div class="msc-conf-note"><strong>Uwagi admina:</strong> ${esc(c.admin_note)}</div>` : ''}
-                    </div>
-                `).join('');
-            } catch (e) { historyList.innerHTML = `<p class="msc-text-error">Błąd: ${e.message}</p>`; }
+                        ${c.description ? `<div class="pay-desc">${esc(c.description)}</div>` : ''}
+                        ${c.admin_note ? `<div class="pay-note"><strong>Uwagi admina:</strong> ${esc(c.admin_note)}</div>` : ''}
+                    </div>`;
+                }).join('');
+            } catch (e) { historyList.innerHTML = `<p class="pay-error-text">Błąd: ${e.message}</p>`; }
         }
 
         // --- Upload form ---

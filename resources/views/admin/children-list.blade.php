@@ -2,10 +2,242 @@
 
 @section('header', 'Zarządzanie dziećmi')
 
+@push('styles')
+<style>
+/* ================================================
+   Admin Children List — Premium Dark Theme
+   ================================================ */
+.ac-page { max-width: 960px; margin: 0 auto; }
+
+/* ---- Toolbar ---- */
+.ac-toolbar {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid #1c1c1c;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.ac-search-wrap { flex: 1; min-width: 200px; position: relative; }
+.ac-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #555;
+    pointer-events: none;
+}
+.ac-input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s;
+}
+.ac-input:focus { border-color: #D4AF37; outline: none; box-shadow: 0 0 0 2px rgba(212,175,55,.1); }
+.ac-input::placeholder { color: #444; }
+.ac-filters { display: flex; gap: 8px; }
+.ac-select {
+    padding: 9px 28px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 12px;
+    font-family: inherit;
+    min-width: 130px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23555' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: border-color .15s;
+}
+.ac-select:focus { border-color: #D4AF37; outline: none; }
+.ac-btn {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.ac-btn-primary { background: #D4AF37; color: #000; }
+.ac-btn-primary:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
+.ac-btn-ghost { background: rgba(255,255,255,.04); color: #aaa; border: 1px solid #222; }
+.ac-btn-ghost:hover { border-color: #444; color: #ddd; background: rgba(255,255,255,.06); }
+.ac-btn-sm { height: 28px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
+.ac-btn-danger { background: rgba(239,68,68,.08); color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+.ac-btn-danger:hover { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.4); }
+
+/* ---- Form card ---- */
+.ac-form-card {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid rgba(212,175,55,.15);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+}
+.ac-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 160px;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.ac-field { margin-bottom: 0; }
+.ac-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-bottom: 5px;
+}
+.ac-field input,
+.ac-field select,
+.ac-field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s;
+    box-sizing: border-box;
+}
+.ac-field input:focus, .ac-field select:focus, .ac-field textarea:focus {
+    border-color: #D4AF37;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+}
+.ac-field textarea { resize: vertical; }
+.ac-form-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* ---- Count ---- */
+.ac-count {
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---- List ---- */
+.ac-list { display: flex; flex-direction: column; gap: 8px; }
+.ac-loading { text-align: center; color: #555; padding: 40px; font-size: 13px; }
+.ac-empty { text-align: center; color: #555; padding: 40px; font-size: 13px; }
+
+/* ---- Row ---- */
+.ac-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #111;
+    border: 1px solid #1a1a1a;
+    border-radius: 12px;
+    padding: 14px 18px;
+    transition: all .15s;
+}
+.ac-row:hover { border-color: #282828; background: #131313; }
+.ac-row.inactive { opacity: 0.45; }
+.ac-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(212,175,55,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #D4AF37;
+    flex-shrink: 0;
+    letter-spacing: .5px;
+}
+.ac-info { flex: 1; min-width: 0; }
+.ac-name { font-weight: 700; font-size: 14px; color: #f0f0f0; letter-spacing: -.1px; }
+.ac-name a { color: inherit; text-decoration: none; transition: color .12s; }
+.ac-name a:hover { color: #D4AF37; }
+.ac-meta { font-size: 12px; color: #666; margin-top: 2px; }
+.ac-meta a { color: #888; text-decoration: none; transition: color .12s; }
+.ac-meta a:hover { color: #D4AF37; }
+.ac-groups { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; max-width: 280px; }
+.ac-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #ccc;
+    background: rgba(255,255,255,.04);
+    border-left: 3px solid #D4AF37;
+    white-space: nowrap;
+}
+.ac-enroll-wrap { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+.ac-enroll-wrap select {
+    padding: 5px 22px 5px 8px;
+    font-size: 11px;
+    border-radius: 8px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #bbb;
+    max-width: 130px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' fill='%23555' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+}
+.ac-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.ac-badge { font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+.ac-badge-inactive { background: rgba(239,68,68,.1); color: #f87171; }
+.hidden { display: none !important; }
+
+/* ---- Mobile ---- */
+@media (max-width: 768px) {
+    .ac-toolbar { flex-direction: column; padding: 14px; }
+    .ac-search-wrap { min-width: 100%; }
+    .ac-filters { width: 100%; }
+    .ac-select { flex: 1; }
+    .ac-form-grid { grid-template-columns: 1fr 1fr; }
+    .ac-row { flex-wrap: wrap; padding: 12px 14px; gap: 10px; }
+    .ac-groups { max-width: 100%; }
+    .ac-enroll-wrap { width: 100%; }
+    .ac-enroll-wrap select { flex: 1; max-width: none; }
+}
+@media (max-width: 480px) {
+    .ac-form-grid { grid-template-columns: 1fr; }
+    .ac-avatar { width: 36px; height: 36px; border-radius: 10px; font-size: 12px; }
+    .ac-name { font-size: 13px; }
+}
+</style>
+@endpush
+
 @section('content')
 <div class="ac-page">
     <div class="ac-toolbar">
         <div class="ac-search-wrap">
+            <span class="ac-search-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
             <input type="text" id="ac-search" class="ac-input" placeholder="Szukaj po imieniu, nazwisku lub rodzicu…">
         </div>
         <div class="ac-filters">
@@ -19,11 +251,13 @@
             </select>
         </div>
         @if($isAdmin)
-        <button class="ac-btn ac-btn-primary" id="ac-add-btn">+ Dodaj zawodnika</button>
+        <button class="ac-btn ac-btn-primary" id="ac-add-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Dodaj zawodnika
+        </button>
         @endif
     </div>
 
-    {{-- Admin: add child form --}}
     @if($isAdmin)
     <div id="ac-form-wrap" class="ac-form-card hidden">
         <form id="ac-form" autocomplete="off">
@@ -48,7 +282,7 @@
                     <input type="date" name="birth_date">
                 </div>
             </div>
-            <div class="ac-field">
+            <div class="ac-field" style="margin-bottom:0">
                 <label>Notatki</label>
                 <textarea name="notes" rows="2" placeholder="Alergie, uwagi zdrowotne…"></textarea>
             </div>
@@ -66,63 +300,6 @@
         <div class="ac-loading">Ładowanie…</div>
     </div>
 </div>
-
-<style>
-.ac-page { max-width: 1100px; margin: 0 auto; }
-.ac-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-.ac-search-wrap { flex: 1; min-width: 200px; }
-.ac-input, .ac-select { padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; }
-.ac-input { width: 100%; }
-.ac-select { min-width: 140px; }
-.ac-filters { display: flex; gap: 8px; }
-.ac-btn { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
-.ac-btn-primary { background: var(--accent, #D4AF37); color: #000; }
-.ac-btn-primary:hover { filter: brightness(1.1); }
-.ac-btn-ghost { background: rgba(255,255,255,0.08); color: #ccc; }
-.ac-btn-ghost:hover { background: rgba(255,255,255,0.12); color: #fff; }
-.ac-btn-sm { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
-.ac-btn-danger { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-.ac-btn-danger:hover { background: rgba(239,68,68,0.25); }
-.ac-form-card { background: var(--surface-2, rgba(255,255,255,0.04)); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-.ac-form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 160px; gap: 12px; }
-.ac-field { margin-bottom: 10px; }
-.ac-field label { display: block; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 4px; }
-.ac-field input, .ac-field select, .ac-field textarea { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; font-size: 13px; }
-.ac-field textarea { resize: vertical; }
-.ac-form-actions { display: flex; gap: 8px; }
-.ac-count { font-size: 12px; color: #888; margin-bottom: 8px; }
-.ac-list { display: flex; flex-direction: column; gap: 8px; }
-.ac-loading { text-align: center; color: #888; padding: 40px; }
-.ac-empty { text-align: center; color: #666; padding: 40px; }
-
-/* Child row */
-.ac-row { display: flex; align-items: center; gap: 14px; background: var(--surface-2, rgba(255,255,255,0.04)); border-radius: 12px; padding: 14px 18px; transition: background .15s; }
-.ac-row:hover { background: rgba(255,255,255,0.06); }
-.ac-row.inactive { opacity: 0.5; }
-.ac-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent, #D4AF37); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #000; flex-shrink: 0; }
-.ac-info { flex: 1; min-width: 0; }
-.ac-name { font-weight: 600; font-size: 14px; color: #fff; }
-.ac-name a { color: inherit; text-decoration: none; }
-.ac-name a:hover { text-decoration: underline; }
-.ac-meta { font-size: 12px; color: #888; margin-top: 1px; }
-.ac-meta a { color: var(--accent, #D4AF37); text-decoration: none; }
-.ac-meta a:hover { text-decoration: underline; }
-.ac-groups { display: flex; flex-wrap: wrap; gap: 4px; flex-shrink: 0; max-width: 300px; }
-.ac-pill { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 11px; color: #fff; font-weight: 500; white-space: nowrap; border-left: 3px solid var(--accent, #D4AF37); background: rgba(255,255,255,0.06); }
-.ac-enroll-wrap { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
-.ac-enroll-wrap select { padding: 4px 8px; font-size: 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #ccc; max-width: 140px; }
-.ac-actions { display: flex; gap: 4px; flex-shrink: 0; }
-.ac-badge { font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
-.ac-badge-inactive { background: rgba(239,68,68,0.15); color: #f87171; }
-.hidden { display: none !important; }
-
-@media (max-width: 768px) {
-    .ac-row { flex-wrap: wrap; }
-    .ac-groups { max-width: 100%; }
-    .ac-form-grid { grid-template-columns: 1fr 1fr; }
-    .ac-toolbar { flex-direction: column; }
-}
-</style>
 @endsection
 
 @push('scripts')
@@ -193,7 +370,7 @@
 
         try {
             const children = await api('/children/admin' + qs);
-            countEl.textContent = 'Znaleziono: ' + children.length;
+            countEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Znaleziono: ' + children.length;
             list.innerHTML = '';
             if (!children.length) {
                 list.innerHTML = '<div class="ac-empty">Brak wyników.</div>';
@@ -268,14 +445,16 @@
 
             const editBtn = document.createElement('button');
             editBtn.className = 'ac-btn ac-btn-ghost ac-btn-sm';
-            editBtn.textContent = '✏️';
+            editBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
             editBtn.title = 'Edytuj';
             editBtn.addEventListener('click', () => openEditForm(ch));
             actions.appendChild(editBtn);
 
             const toggleBtn = document.createElement('button');
             toggleBtn.className = 'ac-btn ac-btn-sm ' + (ch.is_active ? 'ac-btn-danger' : 'ac-btn-primary');
-            toggleBtn.textContent = ch.is_active ? '⏸' : '▶';
+            toggleBtn.innerHTML = ch.is_active
+                ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+                : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';
             toggleBtn.title = ch.is_active ? 'Dezaktywuj' : 'Aktywuj';
             toggleBtn.addEventListener('click', async () => {
                 try {

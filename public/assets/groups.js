@@ -56,8 +56,10 @@
   async function load(){
     if(!listBox) return;
     listBox.innerHTML = '<p class="grp-empty">Ładowanie...</p>';
+    var countEl = document.getElementById('grp-count');
     try{
       const rows = await api('groups');
+      if(countEl) countEl.textContent = Array.isArray(rows) ? rows.length : 0;
       if(!Array.isArray(rows) || !rows.length){
         listBox.innerHTML = '<p class="grp-empty">Brak grup. Dodaj pierwszą grupę powyżej.</p>';
         return;
@@ -67,7 +69,7 @@
       userCache.coach = null;
       userCache.participant = null;
     }catch(e){
-      listBox.innerHTML = '<p class="msc-error">'+(e.message||'Błąd ładowania')+'</p>';
+      listBox.innerHTML = '<p class="grp-empty" style="color:#f87171">'+(e.message||'Błąd ładowania')+'</p>';
     }
   }
 
