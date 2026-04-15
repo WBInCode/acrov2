@@ -9,6 +9,8 @@
   const CAN = !!C.canManage;
   const H_FROM = C.hours?.from ?? 8;
   const H_TO = C.hours?.to ?? 20;
+  const CHILDREN = Array.isArray(C.children) ? C.children : [];
+  const IS_PARENT = CHILDREN.length > 0;
 
   const grid = document.getElementById('cal-grid');
   const rangeEl = document.getElementById('cal-range');
@@ -31,6 +33,7 @@
   let monthDate = new Date(dayDate);
   let groupsCache = [];
   let lastEvents = [];
+  let activeChildFilter = '';
 
   viewBtns.forEach(b => b.classList.toggle('is-active', b.dataset.mode === mode));
 
@@ -218,9 +221,11 @@
       const title = r.class_type_name || r.title || r.group_name || '';
       const time = fmtTime.format(s) + (e ? '–' + fmtTime.format(e) : '');
       const coach = r.coach ? ' · ' + r.coach : '';
+      const childTag = r.child_name ? '<div class="cal-event-child">' + esc(r.child_name) + '</div>' : '';
 
       box.innerHTML =
         '<div class="cal-event-title">' + esc(title) + '</div>' +
+        childTag +
         '<div class="cal-event-meta">' + time + coach + '</div>' +
         (CAN ? '<button type="button" class="cal-event-del" title="Usuń">×</button>' : '');
 
@@ -250,7 +255,8 @@
         dot.dataset.eventJson = JSON.stringify(r);
         const s = new Date(String(r.start).replace(' ', 'T'));
         dot.innerHTML = '<span class="cal-month-evt-time">' + fmtTime.format(s) + '</span> ' +
-          '<span class="cal-month-evt-title">' + esc(r.class_type_name || r.group_name || '') + '</span>';
+          '<span class="cal-month-evt-title">' + esc(r.class_type_name || r.group_name || '') + '</span>' +
+          (r.child_name ? ' <span class="cal-month-evt-child">' + esc(r.child_name) + '</span>' : '');
         wrap.appendChild(dot);
       });
       if (evts.length > max) {
@@ -288,6 +294,7 @@
         '<div class="cal-agenda-info">' +
           '<div class="cal-agenda-title">' + esc(r.class_type_name || r.group_name || 'Zajęcia') + '</div>' +
           '<div class="cal-agenda-sub">' + esc(r.group_name || '') + (r.coach ? ' · ' + esc(r.coach) : '') + '</div>' +
+          (r.child_name ? '<div class="cal-agenda-child">' + esc(r.child_name) + '</div>' : '') +
         '</div>';
       grid.appendChild(card);
     });
@@ -330,7 +337,9 @@
 
     try {
       const endpoint = CAN ? 'sessions' : 'mysessions';
-      let data = await api(endpoint + '?from=' + from + '&to=' + to + '&limit=500');
+      let url = endpoint + '?from=' + from + '&to=' + to + '&limit=500';
+      if (!CAN && activeChildFilter) url += '&child_id=' + activeChildFilter;
+      let data = await api(url);
       if (CAN && Array.isArray(data)) data = data.filter(r => r.status !== 'canceled');
       lastEvents = data || [];
 
@@ -367,6 +376,7 @@
       '<div class="cal-popup-color" style="background:' + (evData.color || '#D4AF37') + '"></div>' +
       '<h3 class="cal-popup-title">' + esc(evData.class_type_name || evData.title || 'Zajęcia') + '</h3>' +
       '<div class="cal-popup-group">' + esc(evData.group_name || '') + '</div>' +
+      (evData.child_name ? '<div class="cal-popup-child">' + esc(evData.child_name) + '</div>' : '') +
       '<div class="cal-popup-details">' +
         '<div class="cal-popup-row"><span class="cal-popup-label">Data</span><span>' + cap(fmtFull.format(s)) + '</span></div>' +
         '<div class="cal-popup-row"><span class="cal-popup-label">Godziny</span><span>' + fmtTime.format(s) + (e ? ' – ' + fmtTime.format(e) : '') + '</span></div>' +
@@ -571,6 +581,15 @@
 
   // ---- Event delegation ----
   document.addEventListener('click', e => {
+    // Child filter
+    const childBtn = e.target.closest('.cal-child-btn');
+    if (childBtn) {
+      activeChildFilter = childBtn.dataset.childId || '';
+      document.querySelectorAll('.cal-child-btn').forEach(b => b.classList.toggle('is-active', b === childBtn));
+      load();
+      return;
+    }
+
     // Nav
     const nav = e.target.closest('[data-nav]');
     if (nav) {

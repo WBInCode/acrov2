@@ -770,6 +770,10 @@ input[type="file"], select, textarea {
     font-family: var(--font);
     transition: border-color var(--transition);
 }
+select option {
+    background: #1a1a1f;
+    color: #fff;
+}
 input:focus, select:focus, textarea:focus {
     border-color: var(--accent);
     outline: none;

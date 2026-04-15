@@ -4,13 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\TrainingSession;
 use App\Models\Group;
+use App\Models\Child;
+use App\Models\ChildEnrollment;
 use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
-    private function mapSession($session)
+    public function index()
     {
-        return [
+        $user = auth()->user();
+        $children = Child::where('parent_id', $user->id)->where('is_active', true)->get(['id', 'first_name', 'last_name']);
+        return view('schedule', ['children' => $children]);
+    }
+
+    private function mapSession($session, $childName = null)
+    {
+        $data = [
             'id' => $session->id,
             'title' => $session->group->classType->name ?? 'Zajęcia',
             'class_type_name' => $session->group->classType->name ?? 'Zajęcia',
@@ -23,6 +32,10 @@ class ScheduleController extends Controller
             'status' => $session->status,
             'group_id' => $session->group_id,
         ];
+        if ($childName !== null) {
+            $data['child_name'] = $childName;
+        }
+        return $data;
     }
 
     /**
@@ -44,28 +57,74 @@ class ScheduleController extends Controller
 
     /**
      * Pobierz sesje treningowe użytkownika (tylko grupy w których jest zapisany)
+     * For parents: also includes children's enrolled group sessions
      */
     public function getMySessions(Request $request)
     {
         $user = auth()->user();
         $from = $request->query('from', now()->startOfWeek()->format('Y-m-d'));
         $to = $request->query('to', now()->endOfWeek()->format('Y-m-d'));
+        $filterChild = $request->query('child_id');
         
-        $userGroupIds = $user->enrollments()->pluck('group_id')->toArray();
-        
-        if (empty($userGroupIds)) {
-            return response()->json([]);
+        $result = collect();
+
+        // User's own enrollments (exclude child-linked ones to avoid duplicates)
+        $userGroupIds = $user->enrollments()->whereNull('child_id')->pluck('group_id')->toArray();
+        if (!empty($userGroupIds) && !$filterChild) {
+            $own = TrainingSession::with(['group.classType', 'coach'])
+                ->whereIn('group_id', $userGroupIds)
+                ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
+                ->where('status', 'scheduled')
+                ->orderBy('start_time')
+                ->get()
+                ->map(fn($s) => $this->mapSession($s));
+            $result = $result->merge($own);
         }
-        
-        $sessions = TrainingSession::with(['group.classType', 'coach'])
-            ->whereIn('group_id', $userGroupIds)
-            ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
-            ->where('status', 'scheduled')
-            ->orderBy('start_time')
-            ->get()
-            ->map(fn($s) => $this->mapSession($s));
-        
-        return response()->json($sessions);
+
+        // Children's enrollments
+        $children = Child::where('parent_id', $user->id)->where('is_active', true)->get();
+        if ($children->isNotEmpty()) {
+            foreach ($children as $child) {
+                if ($filterChild && $filterChild != $child->id) continue;
+
+                $childGroupIds = ChildEnrollment::where('child_id', $child->id)
+                    ->where('is_active', true)
+                    ->pluck('group_id')
+                    ->toArray();
+                if (empty($childGroupIds)) continue;
+
+                $childSessions = TrainingSession::with(['group.classType', 'coach'])
+                    ->whereIn('group_id', $childGroupIds)
+                    ->whereBetween('start_time', [$from . ' 00:00:00', $to . ' 23:59:59'])
+                    ->where('status', 'scheduled')
+                    ->orderBy('start_time')
+                    ->get()
+                    ->map(fn($s) => $this->mapSession($s, $child->first_name));
+                $result = $result->merge($childSessions);
+            }
+        }
+
+        // Merge events with the same session id — combine child names into one tile
+        $merged = collect();
+        foreach ($result as $item) {
+            $key = $item['id'];
+            if ($merged->has($key)) {
+                $existing = $merged[$key];
+                if (!empty($item['child_name']) && !empty($existing['child_name'])) {
+                    $names = explode(', ', $existing['child_name']);
+                    if (!in_array($item['child_name'], $names)) {
+                        $existing['child_name'] .= ', ' . $item['child_name'];
+                    }
+                } elseif (!empty($item['child_name'])) {
+                    $existing['child_name'] = $item['child_name'];
+                }
+                $merged[$key] = $existing;
+            } else {
+                $merged[$key] = $item;
+            }
+        }
+
+        return response()->json($merged->sortBy('start')->values());
     }
 
     /**

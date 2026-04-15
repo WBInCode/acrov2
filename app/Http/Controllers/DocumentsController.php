@@ -96,6 +96,31 @@ class DocumentsController extends Controller
         ]);
     }
 
+    /**
+     * Withdraw (cancel) a submitted document.
+     */
+    public function withdraw($id)
+    {
+        $user = Auth::user();
+        $doc = Document::findOrFail($id);
+        $submission = DocumentSubmission::where('document_id', $doc->id)
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['submitted', 'pending'])
+            ->first();
+
+        if (!$submission) {
+            return response()->json(['message' => 'Nie znaleziono zgłoszenia do wycofania.'], 404);
+        }
+
+        if ($submission->file_path) {
+            Storage::disk('local')->delete($submission->file_path);
+        }
+
+        $submission->delete();
+
+        return response()->json(['success' => true, 'message' => 'Deklaracja wycofana.']);
+    }
+
     // ========== ADMIN ==========
 
     /**
@@ -228,6 +253,7 @@ class DocumentsController extends Controller
                     'id'          => $s->id,
                     'user_id'     => $s->user_id,
                     'user_name'   => $s->user->full_name ?? $s->user->email,
+                    'user_email'  => $s->user->email,
                     'status'      => $s->status,
                     'file_path'   => $s->file_path,
                     'note'        => $s->note,

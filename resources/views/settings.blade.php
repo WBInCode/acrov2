@@ -198,6 +198,7 @@
                 <span class="set-role">
                     @if(auth()->user()->role === 'msc_admin') Administrator
                     @elseif(auth()->user()->role === 'msc_moderator') Trener
+                    @elseif(auth()->user()->children()->exists()) Rodzic
                     @else Zawodnik @endif
                 </span>
             </div>

@@ -1,10 +1,13 @@
 @extends('layouts.app')
 
-@section('header', 'Moja Obecność')
+@section('header', 'Obecność')
 
 @section('content')
 <div class="msc-my-attendance">
-    <h1 class="msc-page-title">Moja Obecność</h1>
+    <h1 class="msc-page-title">Obecność</h1>
+
+    <!-- Child tabs (hidden if not parent) -->
+    <div class="msc-child-tabs" id="msc-child-tabs" style="display:none;"></div>
     
     <!-- Summary Card -->
     <div class="msc-attendance-summary" id="msc-attendance-summary">
@@ -36,10 +39,19 @@
 @endsection
 
 @push('scripts')
+<style>
+.msc-child-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.msc-child-tab { padding:8px 18px; border-radius:8px; border:1px solid #333; background:#1a1a1a; color:#aaa; cursor:pointer; font-size:14px; transition:all .2s; }
+.msc-child-tab:hover { border-color:#D4AF37; color:#f0f0f0; }
+.msc-child-tab.active { background:#D4AF37; color:#000; border-color:#D4AF37; font-weight:600; }
+</style>
 <script>
 (function(){
     const ROOT = '/api/';
     const NONCE = document.querySelector('meta[name="csrf-token"]')?.content;
+    let isParent = false;
+    let childrenData = [];
+    let activeChildId = null;
     
     function api(path, opts = {}) {
         opts.headers = Object.assign({'Accept':'application/json'}, opts.headers || {});
@@ -70,8 +82,17 @@
     function loadStats() {
         api('attendance/my-stats')
             .then(data => {
-                renderSummary(data);
-                renderGroups(data.stats);
+                if (data.children) {
+                    isParent = true;
+                    childrenData = data.children;
+                    renderChildTabs();
+                    if (childrenData.length > 0) {
+                        selectChild(childrenData[0].child_id);
+                    }
+                } else {
+                    renderSummary(data);
+                    renderGroups(data.stats, null);
+                }
             })
             .catch(err => {
                 document.getElementById('msc-attendance-summary').innerHTML = `
@@ -81,6 +102,26 @@
                     </div>
                 `;
             });
+    }
+
+    function renderChildTabs() {
+        const tabsEl = document.getElementById('msc-child-tabs');
+        if (childrenData.length <= 0) { tabsEl.style.display = 'none'; return; }
+        tabsEl.style.display = 'flex';
+        tabsEl.innerHTML = childrenData.map(c =>
+            `<button type="button" class="msc-child-tab" data-child-id="${c.child_id}">${escapeHtml(c.child_name)}</button>`
+        ).join('');
+    }
+
+    function selectChild(childId) {
+        activeChildId = childId;
+        document.querySelectorAll('.msc-child-tab').forEach(btn => {
+            btn.classList.toggle('active', parseInt(btn.dataset.childId) === childId);
+        });
+        const child = childrenData.find(c => c.child_id === childId);
+        if (!child) return;
+        renderSummary(child);
+        renderGroups(child.stats, childId);
     }
     
     function renderSummary(data) {
@@ -122,14 +163,14 @@
         `;
     }
     
-    function renderGroups(stats) {
+    function renderGroups(stats, childId) {
         const container = document.getElementById('msc-attendance-groups');
         
         if (!stats || stats.length === 0) {
             container.innerHTML = `
                 <div class="msc-no-groups">
                     <div class="msc-no-groups-icon">📋</div>
-                    <p>Nie jesteś zapisany/a do żadnej grupy</p>
+                    <p>${isParent ? 'Dziecko nie jest zapisane do żadnej grupy' : 'Nie jesteś zapisany/a do żadnej grupy'}</p>
                 </div>
             `;
             return;
@@ -152,7 +193,7 @@
                     </div>
                 </div>
                 <div class="msc-group-actions">
-                    <button type="button" class="msc-btn-view" data-action="history" data-group="${group.group_id}" data-name="${escapeHtml(group.group_name)}">
+                    <button type="button" class="msc-btn-view" data-action="history" data-group="${group.group_id}" data-name="${escapeHtml(group.group_name)}" ${childId ? 'data-child="' + childId + '"' : ''}>
                         Szczegóły
                     </button>
                 </div>
@@ -166,7 +207,7 @@
         return div.innerHTML;
     }
     
-    function openHistory(groupId, groupName) {
+    function openHistory(groupId, groupName, childId) {
         const modal = document.getElementById('msc-history-modal');
         const title = document.getElementById('msc-history-title');
         const body = document.getElementById('msc-history-body');
@@ -174,8 +215,11 @@
         title.textContent = 'Historia: ' + groupName;
         body.innerHTML = '<div class="msc-history-loading"><div class="msc-spinner"></div><p>Ładowanie...</p></div>';
         modal.style.display = 'flex';
+
+        let url = 'attendance/my-history/' + groupId;
+        if (childId) url += '?child_id=' + childId;
         
-        api('attendance/my-history/' + groupId)
+        api(url)
             .then(history => {
                 if (!history || history.length === 0) {
                     body.innerHTML = '<p class="msc-text-muted" style="text-align:center;padding:20px;">Brak historii obecności</p>';
@@ -230,19 +274,23 @@
     
     // Event listeners
     document.addEventListener('click', e => {
+        const childTab = e.target.closest('.msc-child-tab');
+        if (childTab) {
+            selectChild(parseInt(childTab.dataset.childId));
+            return;
+        }
+
         const historyBtn = e.target.closest('[data-action="history"]');
         if (historyBtn) {
-            openHistory(historyBtn.dataset.group, historyBtn.dataset.name);
+            openHistory(historyBtn.dataset.group, historyBtn.dataset.name, historyBtn.dataset.child || null);
             return;
         }
         
         const excuseBtn = e.target.closest('[data-action="excuse"]');
         if (excuseBtn) {
-            // Redirect to messages with prefilled data
             const coachId = excuseBtn.dataset.coach;
             const date = excuseBtn.dataset.date;
             
-            // Sprawdź czy coach_id istnieje
             if (!coachId || coachId === 'null' || coachId === 'undefined') {
                 alert('Brak informacji o trenerze dla tych zajęć');
                 return;

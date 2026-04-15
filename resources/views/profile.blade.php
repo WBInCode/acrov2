@@ -78,7 +78,7 @@
 (function() {
     const uid = document.getElementById('profile-app').dataset.userId;
     const CSRF = document.querySelector('meta[name="csrf-token"]')?.content;
-    const ROLE_LABELS = { msc_admin: 'Admin', msc_moderator: 'Trener', msc_user: 'Zawodnik' };
+    const ROLE_LABELS = { msc_admin: 'Admin', msc_moderator: 'Trener', msc_user: 'Zawodnik', msc_parent: 'Rodzic' };
     const STATUS_PL = { present: 'Obecny', absent: 'Nieobecny', excused: 'Usprawiedliwiony', none: '—', pending: 'Oczekuje', approved: 'Zaakceptowano', rejected: 'Odrzucono', submitted: 'Przesłano' };
 
     function el(tag, attrs, ...kids) {
@@ -100,23 +100,24 @@
             if (!res.ok) throw new Error('Brak dostępu');
             const d = await res.json();
             app.innerHTML = '';
-            renderHeader(app, d.user);
+            renderHeader(app, d.user, d.is_parent);
             renderTabs(app, d);
         } catch (e) {
             app.innerHTML = `<div class="profile-loading" style="color:#f87171">${e.message}</div>`;
         }
     }
 
-    function renderHeader(app, u) {
+    function renderHeader(app, u, isParent) {
         const initials = (u.first_name?.[0] || '') + (u.last_name?.[0] || '');
         const roleCls = u.role === 'msc_admin' ? 'admin' : u.role === 'msc_moderator' ? 'moderator' : 'user';
+        const roleLabel = isParent ? 'Rodzic' : (ROLE_LABELS[u.role] || u.role);
         app.appendChild(el('div', { className: 'profile-header' },
             el('div', { className: 'profile-avatar' }, initials || '?'),
             el('div', null,
                 el('div', { className: 'profile-name' }, `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email),
                 el('div', { className: 'profile-email' }, `${u.email}${u.phone ? ' · ' + u.phone : ''}`),
                 el('div', { className: 'profile-badges' },
-                    el('span', { className: `profile-badge ${roleCls}` }, ROLE_LABELS[u.role] || u.role),
+                    el('span', { className: `profile-badge ${roleCls}` }, roleLabel),
                     el('span', { className: `profile-badge ${u.is_active ? 'active' : 'inactive'}` }, u.is_active ? 'Aktywny' : 'Nieaktywny'),
                 ),
             ),
@@ -131,14 +132,14 @@
             tabs.push({ key: 'attendance', label: 'Obecność' });
         }
         if (d.children_attendance && d.children_attendance.length) {
-            tabs.push({ key: 'children_att', label: 'Obecność zawodników' });
+            tabs.push({ key: 'children_att', label: 'Obecność dzieci' });
         }
         tabs.push({ key: 'payments', label: 'Płatności' });
         tabs.push({ key: 'documents', label: 'Zgody' });
         if (!isParent) {
             tabs.push({ key: 'groups', label: 'Grupy' });
         }
-        if (d.children.length) tabs.push({ key: 'children', label: 'Zawodnicy' });
+        if (d.children.length) tabs.push({ key: 'children', label: 'Dzieci' });
 
         const tabBar = el('div', { className: 'profile-tabs' });
         const content = el('div', { className: 'profile-content' });
@@ -293,7 +294,7 @@
     }
 
     function renderChildren(c, children) {
-        const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązani zawodnicy'));
+        const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązane dzieci'));
         children.forEach(ch => {
             const card = el('div', { className: 'child-card' },
                 el('a', { href: '/admin/children/' + ch.id, style: 'text-decoration:none' },
