@@ -13,8 +13,8 @@
                 <option value="">Wszystkie grupy</option>
             </select>
             <select id="ac-filter-active" class="ac-select">
-                <option value="">Wszyscy</option>
-                <option value="1" selected>Aktywni</option>
+                <option value="" selected>Wszyscy</option>
+                <option value="1">Aktywni</option>
                 <option value="0">Nieaktywni</option>
             </select>
         </div>
@@ -115,6 +115,24 @@
 .ac-badge { font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
 .ac-badge-inactive { background: rgba(239,68,68,0.15); color: #f87171; }
 .hidden { display: none !important; }
+
+/* Deactivation confirmation modal */
+.deact-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.deact-modal { background: #1a1a1f; border-radius: 16px; width: 100%; max-width: 420px; padding: 28px; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.08); }
+.deact-icon { font-size: 40px; margin-bottom: 12px; }
+.deact-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.deact-desc { font-size: 13px; color: #999; margin-bottom: 20px; line-height: 1.5; }
+.deact-name { color: #f87171; font-weight: 600; }
+.deact-timer { font-size: 12px; color: #666; margin-bottom: 12px; }
+.deact-actions { display: flex; gap: 10px; justify-content: center; }
+.deact-confirm { padding: 10px 28px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: all .2s; }
+.deact-confirm.deact-off { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+.deact-confirm.deact-off:hover:not(:disabled) { background: rgba(239,68,68,.3); }
+.deact-confirm.deact-on { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+.deact-confirm.deact-on:hover:not(:disabled) { background: rgba(34,197,94,.3); }
+.deact-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
+.deact-cancel { padding: 10px 28px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.06); color: #ccc; font-size: 13px; cursor: pointer; font-weight: 600; }
+.deact-cancel:hover { background: rgba(255,255,255,.1); color: #fff; }
 
 @media (max-width: 768px) {
     .ac-row { flex-wrap: wrap; }
@@ -277,13 +295,19 @@
             toggleBtn.className = 'ac-btn ac-btn-sm ' + (ch.is_active ? 'ac-btn-danger' : 'ac-btn-primary');
             toggleBtn.textContent = ch.is_active ? '⏸' : '▶';
             toggleBtn.title = ch.is_active ? 'Dezaktywuj' : 'Aktywuj';
-            toggleBtn.addEventListener('click', async () => {
-                try {
-                    await api(`/children/admin/${ch.id}/deactivate`, { method: 'POST' });
-                    loadChildren();
-                } catch (e) { alert(e.message); }
+            toggleBtn.addEventListener('click', () => {
+                showDeactivateModal(ch);
             });
             actions.appendChild(toggleBtn);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'ac-btn ac-btn-sm ac-btn-danger';
+            deleteBtn.textContent = '🗑';
+            deleteBtn.title = 'Usuń trwale';
+            deleteBtn.addEventListener('click', () => {
+                showDeleteModal(ch);
+            });
+            actions.appendChild(deleteBtn);
 
             row.appendChild(actions);
         }
@@ -333,6 +357,144 @@
                 document.getElementById('ac-form-wrap').classList.add('hidden');
                 loadChildren();
             } catch (e) { alert(e.message); }
+        });
+    }
+
+    // === Deactivation confirmation modal ===
+    function showDeactivateModal(ch) {
+        const isDeactivating = ch.is_active;
+        const WAIT_SECONDS = 3;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'deact-overlay';
+
+        const modal = document.createElement('div');
+        modal.className = 'deact-modal';
+        modal.innerHTML = `
+            <div class="deact-icon">${isDeactivating ? '⚠️' : '✅'}</div>
+            <div class="deact-title">${isDeactivating ? 'Dezaktywacja zawodnika' : 'Aktywacja zawodnika'}</div>
+            <div class="deact-desc">
+                ${isDeactivating
+                    ? 'Czy na pewno chcesz dezaktywować konto zawodnika <span class="deact-name">' + ch.first_name + ' ' + ch.last_name + '</span>?<br>Zawodnik zostanie usunięty z aktywnych list.'
+                    : 'Czy na pewno chcesz ponownie aktywować zawodnika <span class="deact-name">' + ch.first_name + ' ' + ch.last_name + '</span>?'}
+            </div>
+            <div class="deact-timer" id="deact-timer">Poczekaj ${WAIT_SECONDS}s aby potwierdzić...</div>
+            <div class="deact-actions">
+                <button class="deact-cancel" id="deact-cancel-btn">Anuluj</button>
+                <button class="deact-confirm ${isDeactivating ? 'deact-off' : 'deact-on'}" id="deact-confirm-btn" disabled>
+                    ${isDeactivating ? 'Dezaktywuj' : 'Aktywuj'} (<span id="deact-countdown">${WAIT_SECONDS}</span>)
+                </button>
+            </div>
+        `;
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        const confirmBtn = modal.querySelector('#deact-confirm-btn');
+        const countdownSpan = modal.querySelector('#deact-countdown');
+        const timerText = modal.querySelector('#deact-timer');
+        let remaining = WAIT_SECONDS;
+
+        const interval = setInterval(() => {
+            remaining--;
+            countdownSpan.textContent = remaining;
+            if (remaining <= 0) {
+                clearInterval(interval);
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = isDeactivating ? 'Dezaktywuj' : 'Aktywuj';
+                timerText.textContent = 'Możesz teraz potwierdzić.';
+                timerText.style.color = isDeactivating ? '#f87171' : '#4ade80';
+            }
+        }, 1000);
+
+        modal.querySelector('#deact-cancel-btn').addEventListener('click', () => {
+            clearInterval(interval);
+            overlay.remove();
+        });
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) { clearInterval(interval); overlay.remove(); }
+        });
+
+        confirmBtn.addEventListener('click', async () => {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Przetwarzanie...';
+            try {
+                await api(`/children/admin/${ch.id}/deactivate`, { method: 'POST' });
+                overlay.remove();
+                loadChildren();
+            } catch (e) {
+                alert(e.message);
+                overlay.remove();
+            }
+        });
+    }
+
+    // === Delete confirmation modal ===
+    function showDeleteModal(ch) {
+        const WAIT_SECONDS = 5;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'deact-overlay';
+
+        const modal = document.createElement('div');
+        modal.className = 'deact-modal';
+        modal.innerHTML = `
+            <div class="deact-icon">🗑️</div>
+            <div class="deact-title">Trwałe usunięcie zawodnika</div>
+            <div class="deact-desc">
+                Czy na pewno chcesz <strong style="color:#f87171">trwale usunąć</strong> zawodnika
+                <span class="deact-name">${ch.first_name} ${ch.last_name}</span>?<br><br>
+                Zostaną usunięte wszystkie dane: zapisy do grup, obecności i historia.
+                <strong>Tej operacji nie można cofnąć!</strong>
+            </div>
+            <div class="deact-timer" id="deact-timer-del">Poczekaj ${WAIT_SECONDS}s aby potwierdzić...</div>
+            <div class="deact-actions">
+                <button class="deact-cancel" id="deact-cancel-del">Anuluj</button>
+                <button class="deact-confirm deact-off" id="deact-confirm-del" disabled>
+                    Usuń trwale (<span id="deact-countdown-del">${WAIT_SECONDS}</span>)
+                </button>
+            </div>
+        `;
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        const confirmBtn = modal.querySelector('#deact-confirm-del');
+        const countdownSpan = modal.querySelector('#deact-countdown-del');
+        const timerText = modal.querySelector('#deact-timer-del');
+        let remaining = WAIT_SECONDS;
+
+        const interval = setInterval(() => {
+            remaining--;
+            countdownSpan.textContent = remaining;
+            if (remaining <= 0) {
+                clearInterval(interval);
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Usuń trwale';
+                timerText.textContent = 'Możesz teraz potwierdzić usunięcie.';
+                timerText.style.color = '#f87171';
+            }
+        }, 1000);
+
+        modal.querySelector('#deact-cancel-del').addEventListener('click', () => {
+            clearInterval(interval);
+            overlay.remove();
+        });
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) { clearInterval(interval); overlay.remove(); }
+        });
+
+        confirmBtn.addEventListener('click', async () => {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Usuwanie...';
+            try {
+                await api(`/children/admin/${ch.id}`, { method: 'DELETE' });
+                overlay.remove();
+                loadChildren();
+            } catch (e) {
+                alert(e.message);
+                overlay.remove();
+            }
         });
     }
 

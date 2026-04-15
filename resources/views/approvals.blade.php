@@ -1,57 +1,478 @@
 @extends('layouts.app')
-@section('header', 'Rejestracje')
+@section('header', 'Zarządzanie użytkownikami')
 
 @section('content')
-<div class="msc-page-content">
-<div class="msc-card">
-    <div id="msc-appr-status" class="msc-status" aria-live="polite"></div>
-    <table class="msc-table" aria-label="Lista oczekujących">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Email</th>
-                <th>Imię</th>
-                <th>Nazwisko</th>
-                <th>Akcje</th>
-            </tr>
-        </thead>
-        <tbody id="msc-appr-body">
-            <!-- JS Populated -->
-        </tbody>
-    </table>
+<div class="usr-page">
+
+    {{-- Pending registrations --}}
+    <div class="usr-section" id="usr-pending-section">
+        <div class="usr-section-header">
+            <h2 class="usr-section-title">
+                <span class="usr-dot usr-dot-warn"></span>
+                Oczekujące rejestracje
+                <span class="usr-count" id="usr-pending-count">0</span>
+            </h2>
+        </div>
+        <div id="usr-pending-list" class="usr-list">
+            <div class="usr-empty">Ładowanie…</div>
+        </div>
+    </div>
+
+    {{-- Active users --}}
+    <div class="usr-section">
+        <div class="usr-section-header">
+            <h2 class="usr-section-title">
+                <span class="usr-dot usr-dot-ok"></span>
+                Aktywni użytkownicy
+                <span class="usr-count" id="usr-active-count">0</span>
+            </h2>
+            <button class="usr-btn usr-btn-accent" id="usr-create-btn">+ Utwórz konto</button>
+        </div>
+        <div class="usr-toolbar">
+            <input type="text" class="usr-search" id="usr-search" placeholder="Szukaj po imieniu, nazwisku, emailu…">
+            <div class="usr-filters">
+                <button class="usr-filter-btn active" data-role="all">Wszyscy</button>
+                <button class="usr-filter-btn" data-role="msc_admin">Admini</button>
+                <button class="usr-filter-btn" data-role="msc_moderator">Trenerzy</button>
+                <button class="usr-filter-btn" data-role="msc_user">Użytkownicy</button>
+            </div>
+        </div>
+        <div id="usr-active-list" class="usr-list">
+            <div class="usr-empty">Ładowanie…</div>
+        </div>
+    </div>
 </div>
 
-<div class="msc-card">
-    <h2 class="msc-section-title">Aktywni użytkownicy</h2>
-    <div id="msc-active-status" class="msc-status" aria-live="polite"></div>
-    <table class="msc-table" aria-label="Lista aktywnych użytkowników">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Email</th>
-                <th>Imię</th>
-                <th>Nazwisko</th>
-                <th>Rola</th>
-                <th>Akcje</th>
-            </tr>
-        </thead>
-        <tbody id="msc-active-body">
-            <!-- JS Populated -->
-        </tbody>
-    </table>
+{{-- Create account modal --}}
+<div class="usr-overlay hidden" id="usr-create-overlay">
+    <div class="usr-modal">
+        <div class="usr-modal-header">
+            <h3>Utwórz nowe konto</h3>
+            <button class="usr-modal-close" id="usr-create-close">&times;</button>
+        </div>
+        <form id="usr-create-form" autocomplete="off">
+            <div class="usr-form-grid">
+                <div class="usr-field">
+                    <label>Imię</label>
+                    <input type="text" name="first_name" required placeholder="Imię">
+                </div>
+                <div class="usr-field">
+                    <label>Nazwisko</label>
+                    <input type="text" name="last_name" required placeholder="Nazwisko">
+                </div>
+            </div>
+            <div class="usr-field">
+                <label>Email</label>
+                <input type="email" name="email" required placeholder="email@domena.pl">
+            </div>
+            <div class="usr-form-grid">
+                <div class="usr-field">
+                    <label>Hasło</label>
+                    <input type="password" name="password" required minlength="6" placeholder="Min. 6 znaków">
+                </div>
+                <div class="usr-field">
+                    <label>Rola</label>
+                    <select name="role">
+                        <option value="msc_user">Użytkownik</option>
+                        <option value="msc_moderator">Trener</option>
+                        <option value="msc_admin">Administrator</option>
+                    </select>
+                </div>
+            </div>
+            <div class="usr-field">
+                <label>Telefon (opcjonalnie)</label>
+                <input type="text" name="phone" placeholder="+48 000 000 000">
+            </div>
+            <div class="usr-form-actions">
+                <button type="button" class="usr-btn usr-btn-ghost" id="usr-create-cancel">Anuluj</button>
+                <button type="submit" class="usr-btn usr-btn-accent">Utwórz konto</button>
+            </div>
+        </form>
+    </div>
 </div>
+
+{{-- Role change modal --}}
+<div class="usr-overlay hidden" id="usr-role-overlay">
+    <div class="usr-modal usr-modal-sm">
+        <div class="usr-modal-header">
+            <h3 id="usr-role-title">Zmień rolę</h3>
+            <button class="usr-modal-close" id="usr-role-close">&times;</button>
+        </div>
+        <div class="usr-role-user" id="usr-role-user"></div>
+        <div class="usr-role-options" id="usr-role-options"></div>
+        <div class="usr-form-actions">
+            <button type="button" class="usr-btn usr-btn-ghost" id="usr-role-cancel">Anuluj</button>
+        </div>
+    </div>
 </div>
+
+{{-- Danger action modal (delete/deactivate) --}}
+<div class="usr-overlay hidden" id="usr-danger-overlay">
+    <div class="usr-modal usr-modal-sm">
+        <div class="usr-modal-header">
+            <h3 id="usr-danger-title">Potwierdź</h3>
+            <button class="usr-modal-close" id="usr-danger-close">&times;</button>
+        </div>
+        <div id="usr-danger-body"></div>
+        <div class="usr-danger-timer" id="usr-danger-timer"></div>
+        <div class="usr-form-actions">
+            <button type="button" class="usr-btn usr-btn-ghost" id="usr-danger-cancel">Anuluj</button>
+            <button type="button" class="usr-btn usr-btn-danger" id="usr-danger-confirm" disabled>Potwierdź</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.usr-page { max-width: 1000px; margin: 0 auto; }
+.usr-section { margin-bottom: 32px; }
+.usr-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.usr-section-title { font-size: 17px; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
+.usr-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.usr-dot-warn { background: #facc15; }
+.usr-dot-ok { background: #4ade80; }
+.usr-count { font-size: 12px; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 10px; font-weight: 600; color: #aaa; }
+.usr-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.usr-search { flex: 1; min-width: 200px; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #fff; font-size: 13px; }
+.usr-search::placeholder { color: #666; }
+.usr-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.usr-filter-btn { padding: 5px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: transparent; color: #aaa; cursor: pointer; font-size: 12px; transition: all .2s; }
+.usr-filter-btn.active { background: var(--accent, #D4AF37); color: #000; border-color: var(--accent); font-weight: 600; }
+.usr-list { display: flex; flex-direction: column; gap: 8px; }
+.usr-empty { text-align: center; color: #666; padding: 28px; font-size: 14px; }
+
+/* User card */
+.usr-card { background: rgba(255,255,255,.04); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: background .15s; }
+.usr-card:hover { background: rgba(255,255,255,.06); }
+.usr-card.pending { border-left: 3px solid #facc15; }
+.usr-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.usr-avatar.admin { background: rgba(239,68,68,.2); color: #f87171; }
+.usr-avatar.moderator { background: rgba(59,130,246,.2); color: #60a5fa; }
+.usr-avatar.user { background: rgba(212,175,55,.2); color: #D4AF37; }
+.usr-info { flex: 1; min-width: 0; }
+.usr-name { font-weight: 600; font-size: 14px; color: #fff; }
+.usr-name a { color: inherit; text-decoration: none; }
+.usr-name a:hover { text-decoration: underline; }
+.usr-meta { font-size: 12px; color: #888; margin-top: 2px; }
+.usr-role-pill { display: inline-block; padding: 2px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+.usr-role-pill.admin { background: rgba(239,68,68,.15); color: #f87171; }
+.usr-role-pill.moderator { background: rgba(59,130,246,.15); color: #60a5fa; }
+.usr-role-pill.user { background: rgba(212,175,55,.15); color: #D4AF37; }
+.usr-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+.usr-btn { padding: 7px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; transition: all .15s; white-space: nowrap; }
+.usr-btn-accent { background: var(--accent, #D4AF37); color: #000; }
+.usr-btn-accent:hover { filter: brightness(1.1); }
+.usr-btn-ghost { background: rgba(255,255,255,.08); color: #ccc; border: 1px solid rgba(255,255,255,.1); }
+.usr-btn-ghost:hover { background: rgba(255,255,255,.12); color: #fff; }
+.usr-btn-success { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+.usr-btn-success:hover { background: rgba(34,197,94,.25); }
+.usr-btn-danger { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+.usr-btn-danger:hover:not(:disabled) { background: rgba(239,68,68,.25); }
+.usr-btn-danger:disabled { opacity: .4; cursor: not-allowed; }
+.usr-btn-sm { padding: 5px 12px; font-size: 11px; }
+
+/* Modals */
+.usr-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.usr-modal { background: #1a1a1f; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 24px 64px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.08); }
+.usr-modal-sm { max-width: 400px; }
+.usr-modal-header { padding: 20px 24px 14px; display: flex; justify-content: space-between; align-items: center; }
+.usr-modal-header h3 { font-size: 17px; font-weight: 700; color: #fff; margin: 0; }
+.usr-modal-close { background: none; border: none; color: #999; font-size: 22px; cursor: pointer; padding: 0 4px; }
+.usr-modal-close:hover { color: #fff; }
+.usr-modal form, .usr-role-options, .usr-role-user, #usr-danger-body { padding: 0 24px 20px; }
+.usr-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.usr-field { margin-bottom: 12px; }
+.usr-field label { display: block; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+.usr-field input, .usr-field select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: #fff; font-size: 13px; }
+.usr-form-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 24px 20px; }
+.usr-role-user { font-size: 14px; color: #ccc; margin-bottom: 12px; padding-top: 0; }
+.usr-role-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); cursor: pointer; transition: all .15s; margin-bottom: 8px; }
+.usr-role-opt:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.15); }
+.usr-role-opt.current { border-color: var(--accent, #D4AF37); background: rgba(212,175,55,.06); }
+.usr-role-opt-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.usr-role-opt-info { flex: 1; }
+.usr-role-opt-name { font-weight: 600; font-size: 13px; color: #fff; }
+.usr-role-opt-desc { font-size: 11px; color: #888; margin-top: 1px; }
+#usr-danger-body { font-size: 13px; color: #ccc; line-height: 1.5; }
+#usr-danger-body strong { color: #f87171; }
+.usr-danger-timer { font-size: 12px; color: #666; padding: 0 24px 8px; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .usr-card { flex-wrap: wrap; }
+    .usr-actions { width: 100%; justify-content: flex-end; }
+    .usr-form-grid { grid-template-columns: 1fr; }
+    .usr-toolbar { flex-direction: column; }
+}
+</style>
 @endsection
 
 @push('scripts')
 <script>
-    window.MSC_APPROVALS = {
-        root: '/api/',
-        nonce: '{{ csrf_token() }}',
-        currentUserId: 1,
-        canChangeRoles: 1,
-        i18n: { loading: 'Ładowanie...', nonePending: 'Brak oczekujących.', pendingCount: 'Oczekujących: %d', approve: 'Akceptuj', reject: 'Odrzuć', confirmDelete: 'Usunąć?', activeCount: 'Aktywnych: %d', noneActive: 'Brak aktywnych', user: 'Użytkownik', admin: 'Administrator', moderator: 'Moderator', takeAdmin: 'Zabierz admina', giveAdmin: 'Nadaj admina', giveModerator: 'Nadaj moderatora', takeModerator: 'Zabierz moderatora', deleteUser: 'Usuń', takeAdminToMod: 'Zmień na moderatora', noRolePerms: 'Brak uprawnień', you: '(Ty)', processing: 'Przetwarzanie...', error: 'Błąd', emptyShort: 'Brak' }
+(function() {
+    const CSRF = document.querySelector('meta[name="csrf-token"]')?.content;
+    const CURRENT_USER_ID = {{ auth()->id() }};
+    const ROLES = {
+        msc_admin:     { label: 'Administrator', cls: 'admin', icon: '🛡️', desc: 'Pełny dostęp do systemu' },
+        msc_moderator: { label: 'Trener',        cls: 'moderator', icon: '🏋️', desc: 'Zarządzanie grupami, sesjami, obecnością' },
+        msc_user:      { label: 'Użytkownik',    cls: 'user', icon: '👤', desc: 'Dostęp do kalendarza, płatności, profilu' },
     };
+
+    let activeUsers = [];
+    let filterRole = 'all';
+    let searchQuery = '';
+    let dangerInterval = null;
+
+    async function api(url, opts = {}) {
+        const headers = { 'Accept': 'application/json' };
+        if (CSRF) headers['X-CSRF-TOKEN'] = CSRF;
+        if (!(opts.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+        const res = await fetch('/api' + url, { credentials: 'same-origin', ...opts, headers });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || 'Błąd');
+        return json;
+    }
+
+    function el(tag, attrs, ...kids) {
+        const e = document.createElement(tag);
+        if (attrs) Object.entries(attrs).forEach(([k,v]) => {
+            if (k === 'className') e.className = v;
+            else if (k === 'innerHTML') e.innerHTML = v;
+            else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+            else e.setAttribute(k, v);
+        });
+        kids.flat().forEach(c => c && e.append(typeof c === 'string' ? document.createTextNode(c) : c));
+        return e;
+    }
+
+    // ===== PENDING =====
+    async function loadPending() {
+        const list = document.getElementById('usr-pending-list');
+        const count = document.getElementById('usr-pending-count');
+        try {
+            const rows = await api('/approvals');
+            count.textContent = rows.length;
+            list.innerHTML = '';
+            if (!rows.length) {
+                list.innerHTML = '<div class="usr-empty">Brak oczekujących rejestracji.</div>';
+                document.getElementById('usr-pending-section').style.display = 'none';
+                return;
+            }
+            document.getElementById('usr-pending-section').style.display = '';
+            rows.forEach(r => {
+                const initials = ((r.first_name || '?')[0] + (r.last_name || '?')[0]).toUpperCase();
+                const card = el('div', { className: 'usr-card pending' },
+                    el('div', { className: 'usr-avatar user' }, initials),
+                    el('div', { className: 'usr-info' },
+                        el('div', { className: 'usr-name' }, `${r.first_name || ''} ${r.last_name || ''}`.trim() || r.email),
+                        el('div', { className: 'usr-meta' }, r.email + (r.phone ? ' · ' + r.phone : '')),
+                    ),
+                    el('div', { className: 'usr-actions' },
+                        el('button', { className: 'usr-btn usr-btn-success', onclick: () => approvePending(r.id) }, '✓ Akceptuj'),
+                        el('button', { className: 'usr-btn usr-btn-danger usr-btn-sm', onclick: () => rejectPending(r.id, r) }, '✗ Odrzuć'),
+                    ),
+                );
+                list.appendChild(card);
+            });
+        } catch (e) { list.innerHTML = '<div class="usr-empty" style="color:#f87171">' + e.message + '</div>'; }
+    }
+
+    async function approvePending(id) {
+        try { await api('/approvals/' + id + '/approve', { method: 'POST' }); loadPending(); loadActive(); } catch (e) { alert(e.message); }
+    }
+
+    function rejectPending(id, user) {
+        showDangerModal('Odrzucenie rejestracji', `Czy na pewno chcesz odrzucić rejestrację <strong>${user.first_name || ''} ${user.last_name || ''}</strong> (${user.email})? Konto zostanie usunięte.`, 3, async () => {
+            await api('/approvals/' + id + '/reject', { method: 'POST' });
+            loadPending(); loadActive();
+        });
+    }
+
+    // ===== ACTIVE =====
+    async function loadActive() {
+        const list = document.getElementById('usr-active-list');
+        const count = document.getElementById('usr-active-count');
+        try {
+            activeUsers = await api('/approvals/active');
+            count.textContent = activeUsers.length;
+            renderActive();
+        } catch (e) { list.innerHTML = '<div class="usr-empty" style="color:#f87171">' + e.message + '</div>'; }
+    }
+
+    function renderActive() {
+        const list = document.getElementById('usr-active-list');
+        let filtered = activeUsers;
+        if (filterRole !== 'all') filtered = filtered.filter(r => r.role === filterRole);
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            filtered = filtered.filter(r =>
+                (r.first_name || '').toLowerCase().includes(q) ||
+                (r.last_name || '').toLowerCase().includes(q) ||
+                (r.email || '').toLowerCase().includes(q)
+            );
+        }
+        list.innerHTML = '';
+        if (!filtered.length) { list.innerHTML = '<div class="usr-empty">Brak wyników.</div>'; return; }
+
+        filtered.forEach(r => {
+            const roleInfo = ROLES[r.role] || ROLES.msc_user;
+            const initials = ((r.first_name || '?')[0] + (r.last_name || '?')[0]).toUpperCase();
+            const isSelf = r.id === CURRENT_USER_ID;
+
+            const actions = [];
+            if (!isSelf) {
+                actions.push(el('button', { className: 'usr-btn usr-btn-ghost usr-btn-sm', onclick: () => openRoleModal(r) }, '🔑 Rola'));
+                actions.push(el('button', { className: 'usr-btn usr-btn-danger usr-btn-sm', onclick: () => deleteUser(r) }, '🗑'));
+            }
+
+            const card = el('div', { className: 'usr-card' },
+                el('div', { className: 'usr-avatar ' + roleInfo.cls }, initials),
+                el('div', { className: 'usr-info' },
+                    el('div', { className: 'usr-name' },
+                        el('a', { href: '/profile/' + r.id }, `${r.first_name || ''} ${r.last_name || ''}`.trim() || r.email),
+                        isSelf ? ' (Ty)' : '',
+                    ),
+                    el('div', { className: 'usr-meta' }, r.email + (r.phone ? ' · ' + r.phone : '')),
+                ),
+                el('span', { className: 'usr-role-pill ' + roleInfo.cls }, roleInfo.label),
+                el('div', { className: 'usr-actions' }, ...actions),
+            );
+            list.appendChild(card);
+        });
+    }
+
+    // ===== ROLE MODAL =====
+    function openRoleModal(user) {
+        const overlay = document.getElementById('usr-role-overlay');
+        const userEl = document.getElementById('usr-role-user');
+        const optionsEl = document.getElementById('usr-role-options');
+
+        userEl.innerHTML = `<strong>${user.first_name} ${user.last_name}</strong> · ${user.email}`;
+        optionsEl.innerHTML = '';
+
+        Object.entries(ROLES).forEach(([role, info]) => {
+            const isCurrent = user.role === role;
+            const opt = el('div', { className: 'usr-role-opt' + (isCurrent ? ' current' : ''), onclick: isCurrent ? null : async () => {
+                try {
+                    await api('/approvals/' + user.id + '/role', { method: 'POST', body: JSON.stringify({ role }) });
+                    overlay.classList.add('hidden');
+                    loadActive();
+                } catch (e) { alert(e.message); }
+            }},
+                el('div', { className: 'usr-role-opt-icon', style: 'background:' + (info.cls === 'admin' ? 'rgba(239,68,68,.15)' : info.cls === 'moderator' ? 'rgba(59,130,246,.15)' : 'rgba(212,175,55,.15)') }, info.icon),
+                el('div', { className: 'usr-role-opt-info' },
+                    el('div', { className: 'usr-role-opt-name' }, info.label + (isCurrent ? ' (aktualna)' : '')),
+                    el('div', { className: 'usr-role-opt-desc' }, info.desc),
+                ),
+            );
+            optionsEl.appendChild(opt);
+        });
+
+        overlay.classList.remove('hidden');
+    }
+
+    // ===== DANGER MODAL =====
+    function showDangerModal(title, bodyHtml, waitSec, onConfirm) {
+        const overlay = document.getElementById('usr-danger-overlay');
+        document.getElementById('usr-danger-title').textContent = title;
+        document.getElementById('usr-danger-body').innerHTML = bodyHtml;
+        const timerEl = document.getElementById('usr-danger-timer');
+        const confirmBtn = document.getElementById('usr-danger-confirm');
+        confirmBtn.disabled = true;
+        let remaining = waitSec;
+        confirmBtn.textContent = `Potwierdź (${remaining})`;
+        timerEl.textContent = `Poczekaj ${remaining}s…`;
+
+        if (dangerInterval) clearInterval(dangerInterval);
+        dangerInterval = setInterval(() => {
+            remaining--;
+            confirmBtn.textContent = `Potwierdź (${remaining})`;
+            timerEl.textContent = `Poczekaj ${remaining}s…`;
+            if (remaining <= 0) {
+                clearInterval(dangerInterval);
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Potwierdź';
+                timerEl.textContent = 'Możesz teraz potwierdzić.';
+                timerEl.style.color = '#f87171';
+            }
+        }, 1000);
+
+        confirmBtn.onclick = async () => {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Przetwarzanie…';
+            try { await onConfirm(); } catch (e) { alert(e.message); }
+            overlay.classList.add('hidden');
+        };
+        overlay.classList.remove('hidden');
+    }
+
+    function closeDanger() {
+        if (dangerInterval) clearInterval(dangerInterval);
+        document.getElementById('usr-danger-overlay').classList.add('hidden');
+    }
+
+    function deleteUser(user) {
+        showDangerModal('Usunięcie użytkownika', `Czy na pewno chcesz <strong>trwale usunąć</strong> konto <strong>${user.first_name} ${user.last_name}</strong> (${user.email})?<br><br>Wszystkie powiązane dane zostaną usunięte. Tej operacji nie można cofnąć.`, 4, async () => {
+            await api('/approvals/' + user.id + '/reject', { method: 'POST' });
+            loadActive();
+        });
+    }
+
+    // ===== CREATE ACCOUNT MODAL =====
+    function openCreate() { document.getElementById('usr-create-overlay').classList.remove('hidden'); document.getElementById('usr-create-form').reset(); }
+    function closeCreate() { document.getElementById('usr-create-overlay').classList.add('hidden'); }
+
+    document.getElementById('usr-create-btn').addEventListener('click', openCreate);
+    document.getElementById('usr-create-close').addEventListener('click', closeCreate);
+    document.getElementById('usr-create-cancel').addEventListener('click', closeCreate);
+    document.getElementById('usr-create-overlay').addEventListener('click', e => { if (e.target.id === 'usr-create-overlay') closeCreate(); });
+
+    document.getElementById('usr-create-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target));
+        try {
+            await api('/approvals/create', { method: 'POST', body: JSON.stringify(fd) });
+            closeCreate();
+            loadActive();
+        } catch (err) { alert(err.message); }
+    });
+
+    // ===== ROLE MODAL CLOSE =====
+    document.getElementById('usr-role-close').addEventListener('click', () => document.getElementById('usr-role-overlay').classList.add('hidden'));
+    document.getElementById('usr-role-cancel').addEventListener('click', () => document.getElementById('usr-role-overlay').classList.add('hidden'));
+    document.getElementById('usr-role-overlay').addEventListener('click', e => { if (e.target.id === 'usr-role-overlay') document.getElementById('usr-role-overlay').classList.add('hidden'); });
+
+    // ===== DANGER MODAL CLOSE =====
+    document.getElementById('usr-danger-close').addEventListener('click', closeDanger);
+    document.getElementById('usr-danger-cancel').addEventListener('click', closeDanger);
+    document.getElementById('usr-danger-overlay').addEventListener('click', e => { if (e.target.id === 'usr-danger-overlay') closeDanger(); });
+
+    // ===== SEARCH + FILTERS =====
+    let debounce;
+    document.getElementById('usr-search').addEventListener('input', (e) => {
+        clearTimeout(debounce);
+        debounce = setTimeout(() => { searchQuery = e.target.value.trim(); renderActive(); }, 200);
+    });
+    document.querySelectorAll('.usr-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.usr-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterRole = btn.dataset.role;
+            renderActive();
+        });
+    });
+
+    // ===== KEYBOARD =====
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeCreate();
+            document.getElementById('usr-role-overlay').classList.add('hidden');
+            closeDanger();
+        }
+    });
+
+    // ===== INIT =====
+    loadPending();
+    loadActive();
+})();
 </script>
-<script src="{{ asset('assets/approvals.js') }}"></script>
 @endpush

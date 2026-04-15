@@ -18,6 +18,7 @@
         <span class="dash-role-badge">
             @if(Auth::user()->isAdmin()) Administrator
             @elseif(Auth::user()->isModerator()) Trener
+            @elseif(Auth::user()->children()->exists()) Rodzic
             @else Zawodnik @endif
         </span>
     </div>

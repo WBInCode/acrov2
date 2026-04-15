@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class ApprovalsController extends Controller
 {
@@ -77,5 +78,31 @@ class ApprovalsController extends Controller
         $user->save();
         
         return response()->json(['success' => true]);
+    }
+
+    public function createUser(Request $request)
+    {
+        $this->authorizeAdmin();
+
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name'  => 'required|string|max:255',
+            'email'      => 'required|email|unique:users,email',
+            'password'   => 'required|string|min:6',
+            'role'       => 'required|in:msc_admin,msc_moderator,msc_user',
+            'phone'      => 'nullable|string|max:20',
+        ]);
+
+        $user = User::create([
+            'first_name' => $request->first_name,
+            'last_name'  => $request->last_name,
+            'email'      => $request->email,
+            'password'   => Hash::make($request->password),
+            'role'       => $request->role,
+            'phone'      => $request->phone,
+            'is_active'  => true,
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Konto utworzone.', 'id' => $user->id]);
     }
 }

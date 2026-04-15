@@ -132,9 +132,10 @@ class MessagesController extends Controller
             
             $users = $query->limit(50)->get();
         } else {
-            // Zwykli użytkownicy widzą:
+            // Zwykli użytkownicy/rodzice widzą:
             // 1. Trenerzy z ich grup (przez enrollments i training_sessions)
-            // 2. 1 główny administrator
+            // 2. Trenerzy z grup ich dzieci (przez child_enrollments)
+            // 3. Wszyscy administratorzy i moderatorzy
             
             // Pobierz ID trenerów z grup, do których należy użytkownik
             $coachIds = \DB::table('enrollments')
@@ -145,16 +146,26 @@ class MessagesController extends Controller
                 ->pluck('group_coaches.user_id')
                 ->unique()
                 ->toArray();
+
+            // Pobierz ID trenerów z grup dzieci (dla rodziców)
+            $childCoachIds = \DB::table('child_enrollments')
+                ->join('children', 'child_enrollments.child_id', '=', 'children.id')
+                ->join('group_coaches', 'child_enrollments.group_id', '=', 'group_coaches.group_id')
+                ->where('children.parent_id', $user->id)
+                ->where('child_enrollments.is_active', true)
+                ->distinct()
+                ->pluck('group_coaches.user_id')
+                ->unique()
+                ->toArray();
+
+            $allCoachIds = array_unique(array_merge($coachIds, $childCoachIds));
             
-            $query = User::where(function ($q) use ($coachIds) {
-                $q->whereIn('id', $coachIds);
-            })->where('id', '!=', $user->id);
-            
-            // Jeśli nie ma żadnych trenerów, pokaż tylko administratorów
-            if (empty($coachIds)) {
-                $query = User::where('role', 'msc_admin')
-                    ->where('id', '!=', $user->id);
-            }
+            // Zawsze pokaż trenerów z grup + wszystkich adminów/moderatorów
+            $query = User::where('id', '!=', $user->id)
+                ->where(function ($q) use ($allCoachIds) {
+                    $q->whereIn('id', $allCoachIds)
+                      ->orWhereIn('role', ['msc_admin', 'msc_moderator']);
+                });
             
             if ($search) {
                 $query->where(function ($q) use ($search) {
