@@ -248,6 +248,21 @@ class ChildrenController extends Controller
         ]);
     }
 
+    public function adminDestroy($id)
+    {
+        $user = Auth::user();
+        if (!$user->isAdmin()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $child = Child::findOrFail($id);
+        ChildEnrollment::where('child_id', $child->id)->delete();
+        ChildAttendance::where('child_id', $child->id)->delete();
+        $child->delete();
+
+        return response()->json(['success' => true, 'message' => 'Zawodnik został trwale usunięty.']);
+    }
+
     public function enroll(Request $request, $childId)
     {
         $user = Auth::user();

@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/approvals/{id}/approve', [App\Http\Controllers\ApprovalsController::class, 'approve']);
         Route::post('/approvals/{id}/reject', [App\Http\Controllers\ApprovalsController::class, 'reject']);
         Route::post('/approvals/{id}/role', [App\Http\Controllers\ApprovalsController::class, 'updateRole']);
+        Route::post('/approvals/create', [App\Http\Controllers\ApprovalsController::class, 'createUser']);
 
         // Parents
         Route::get('/parents', [App\Http\Controllers\ParentsController::class, 'list']);
@@ -127,6 +128,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/documents', [App\Http\Controllers\DocumentsController::class, 'list']);
         Route::get('/documents/{id}/download', [App\Http\Controllers\DocumentsController::class, 'download']);
         Route::post('/documents/{id}/submit', [App\Http\Controllers\DocumentsController::class, 'submit']);
+        Route::delete('/documents/{id}/withdraw', [App\Http\Controllers\DocumentsController::class, 'withdraw']);
         Route::get('/documents/admin', [App\Http\Controllers\DocumentsController::class, 'adminList']);
         Route::post('/documents/admin', [App\Http\Controllers\DocumentsController::class, 'store']);
         Route::put('/documents/admin/{id}', [App\Http\Controllers\DocumentsController::class, 'update']);
@@ -148,6 +150,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/children/admin', [App\Http\Controllers\ChildrenController::class, 'adminStore']);
         Route::put('/children/admin/{id}', [App\Http\Controllers\ChildrenController::class, 'adminUpdate']);
         Route::post('/children/admin/{id}/deactivate', [App\Http\Controllers\ChildrenController::class, 'deactivate']);
+        Route::delete('/children/admin/{id}', [App\Http\Controllers\ChildrenController::class, 'adminDestroy']);
         Route::post('/children/{id}/enroll', [App\Http\Controllers\ChildrenController::class, 'enroll']);
         Route::delete('/children/{id}/enrollments/{eid}', [App\Http\Controllers\ChildrenController::class, 'unenroll']);
     });

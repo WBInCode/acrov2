@@ -25,6 +25,8 @@
                                 Administrator
                             @elseif(auth()->user()->role === 'msc_moderator')
                                 Trener
+                            @elseif(auth()->user()->children()->exists())
+                                Rodzic
                             @else
                                 Zawodnik
                             @endif

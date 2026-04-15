@@ -104,10 +104,27 @@ class ScheduleController extends Controller
             }
         }
 
-        // Deduplicate by session id + child_name (same session can appear for multiple children)
-        $unique = $result->unique(fn($item) => $item['id'] . '-' . ($item['child_name'] ?? ''));
+        // Merge events with the same session id — combine child names into one tile
+        $merged = collect();
+        foreach ($result as $item) {
+            $key = $item['id'];
+            if ($merged->has($key)) {
+                $existing = $merged[$key];
+                if (!empty($item['child_name']) && !empty($existing['child_name'])) {
+                    $names = explode(', ', $existing['child_name']);
+                    if (!in_array($item['child_name'], $names)) {
+                        $existing['child_name'] .= ', ' . $item['child_name'];
+                    }
+                } elseif (!empty($item['child_name'])) {
+                    $existing['child_name'] = $item['child_name'];
+                }
+                $merged[$key] = $existing;
+            } else {
+                $merged[$key] = $item;
+            }
+        }
 
-        return response()->json($unique->sortBy('start')->values());
+        return response()->json($merged->sortBy('start')->values());
     }
 
     /**
