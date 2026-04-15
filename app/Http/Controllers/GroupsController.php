@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Group;
 use App\Models\Enrollment;
+use App\Models\ChildEnrollment;
 use App\Models\User;
 use App\Models\Child;
 use Illuminate\Http\Request;
@@ -178,27 +179,40 @@ class GroupsController extends Controller
      */
     public function getMembers($groupId)
     {
-        $enrollments = Enrollment::where('group_id', $groupId)
+        $members = collect();
+
+        // Adult enrollments (no child_id)
+        $adultEnrollments = Enrollment::where('group_id', $groupId)
             ->where('is_active', true)
-            ->with(['user', 'child'])
+            ->whereNull('child_id')
+            ->with('user')
             ->get();
 
-        $members = $enrollments->map(function ($e) {
-            if ($e->child_id && $e->child) {
-                return [
-                    'athlete_id' => $e->user_id,
-                    'child_id' => $e->child_id,
-                    'display_name' => $e->child->full_name . ' (dziecko: ' . ($e->user->full_name ?? $e->user->email) . ')',
-                    'is_child' => true,
-                ];
-            }
-            return [
+        foreach ($adultEnrollments as $e) {
+            $members->push([
                 'athlete_id' => $e->user_id,
                 'child_id' => null,
                 'display_name' => $e->user->full_name ?? $e->user->email,
                 'is_child' => false,
-            ];
-        });
+            ]);
+        }
+
+        // Child enrollments
+        $childEnrollments = ChildEnrollment::where('group_id', $groupId)
+            ->where('is_active', true)
+            ->with(['child.parent'])
+            ->get();
+
+        foreach ($childEnrollments as $ce) {
+            if (!$ce->child) continue;
+            $parentName = $ce->child->parent ? ($ce->child->parent->full_name ?? $ce->child->parent->email) : '—';
+            $members->push([
+                'athlete_id' => $ce->child->parent_id,
+                'child_id' => $ce->child_id,
+                'display_name' => $ce->child->full_name . ' (rodzic: ' . $parentName . ')',
+                'is_child' => true,
+            ]);
+        }
 
         return response()->json($members);
     }
@@ -220,17 +234,43 @@ class GroupsController extends Controller
 
         $childId = $validated['child_id'] ?? null;
 
-        Enrollment::updateOrCreate(
-            [
-                'user_id' => $validated['athlete_id'],
-                'group_id' => $groupId,
-                'child_id' => $childId,
-            ],
-            [
-                'is_active' => true,
-                'enrolled_at' => now(),
-            ]
-        );
+        if ($childId) {
+            // Child enrollment — create in child_enrollments table (used by schedule/attendance)
+            ChildEnrollment::updateOrCreate(
+                [
+                    'child_id' => $childId,
+                    'group_id' => $groupId,
+                ],
+                [
+                    'is_active' => true,
+                    'enrolled_at' => now(),
+                ]
+            );
+            // Also keep in enrollments table for member listing (with child_id link)
+            Enrollment::updateOrCreate(
+                [
+                    'user_id' => $validated['athlete_id'],
+                    'group_id' => $groupId,
+                    'child_id' => $childId,
+                ],
+                [
+                    'is_active' => true,
+                    'enrolled_at' => now(),
+                ]
+            );
+        } else {
+            Enrollment::updateOrCreate(
+                [
+                    'user_id' => $validated['athlete_id'],
+                    'group_id' => $groupId,
+                    'child_id' => null,
+                ],
+                [
+                    'is_active' => true,
+                    'enrolled_at' => now(),
+                ]
+            );
+        }
 
         return response()->json(['success' => true]);
     }
@@ -251,6 +291,8 @@ class GroupsController extends Controller
         $childId = $request->query('child_id');
         if ($childId) {
             $query->where('child_id', $childId);
+            // Also remove from child_enrollments table
+            ChildEnrollment::where('child_id', $childId)->where('group_id', $groupId)->delete();
         } else {
             $query->whereNull('child_id');
         }

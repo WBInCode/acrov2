@@ -32,9 +32,13 @@
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M20 21v-2a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v2"/><circle cx="5" cy="8" r="2"/><circle cx="19" cy="8" r="2"/></svg>
                 <span>Zawodnicy</span>
             </a>
-            <a href="{{ url('/approvals') }}" class="{{ request()->is('approvals') ? 'active' : '' }}">
+            <a href="{{ url('/admin/parents') }}" class="{{ request()->is('admin/parents') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
                 <span>Rodzice</span>
+            </a>
+            <a href="{{ url('/approvals') }}" class="{{ request()->is('approvals') ? 'active' : '' }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Rejestracje</span>
             </a>
             @if(auth()->user()->role === 'msc_admin')
             <a href="{{ url('/payments') }}" class="{{ request()->is('payments') ? 'active' : '' }}">
@@ -62,7 +66,7 @@
             </a>
             <a href="{{ url('/my-attendance') }}" class="{{ request()->is('my-attendance') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                <span>Moja Obecność</span>
+                <span>Obecność</span>
             </a>
             <a href="{{ url('/payments') }}" class="{{ request()->is('payments') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -70,7 +74,7 @@
             </a>
             <a href="{{ url('/children') }}" class="{{ request()->is('children') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span>Moi zawodnicy</span>
+                <span>Moje dzieci</span>
             </a>
             <a href="{{ url('/messages') }}" class="{{ request()->is('messages') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>

@@ -67,10 +67,20 @@
             </div>
             <span class="cal-range" id="cal-range">—</span>
         </div>
-        <div class="cal-views" role="group" aria-label="Widok">
-            <button type="button" class="cal-view-btn" data-mode="day">Dzień</button>
-            <button type="button" class="cal-view-btn is-active" data-mode="week">Tydzień</button>
-            <button type="button" class="cal-view-btn" data-mode="month">Miesiąc</button>
+        <div class="cal-toolbar-right">
+            @if(isset($children) && $children->count() > 1)
+            <div class="cal-child-filter" id="cal-child-filter">
+                <button type="button" class="cal-child-btn is-active" data-child-id="">Wszystkie</button>
+                @foreach($children as $child)
+                <button type="button" class="cal-child-btn" data-child-id="{{ $child->id }}">{{ $child->first_name }}</button>
+                @endforeach
+            </div>
+            @endif
+            <div class="cal-views" role="group" aria-label="Widok">
+                <button type="button" class="cal-view-btn" data-mode="day">Dzień</button>
+                <button type="button" class="cal-view-btn is-active" data-mode="week">Tydzień</button>
+                <button type="button" class="cal-view-btn" data-mode="month">Miesiąc</button>
+            </div>
         </div>
     </div>
 
@@ -88,7 +98,8 @@
         root: '/api/',
         nonce: '{{ csrf_token() }}',
         canManage: {{ auth()->user()->isAdmin() || auth()->user()->isModerator() ? 1 : 0 }},
-        hours: { from: 8, to: 20 }
+        hours: { from: 8, to: 20 },
+        children: {!! isset($children) && $children->count() ? $children->map(fn($c) => ['id' => $c->id, 'name' => $c->first_name])->values()->toJson() : '[]' !!}
     };
     // Toggle quick-add form
     document.addEventListener('DOMContentLoaded', function() {

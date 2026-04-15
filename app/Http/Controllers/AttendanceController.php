@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\Enrollment;
 use App\Models\ChildEnrollment;
 use App\Models\ChildAttendance;
+use App\Models\Child;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -211,8 +212,97 @@ class AttendanceController extends Controller
     public function getMyStats(Request $request)
     {
         $userId = auth()->id();
-        
-        // Pobierz grupy użytkownika
+        $children = Child::where('parent_id', $userId)->where('is_active', true)->get();
+
+        // Parent with children → return per-child stats
+        if ($children->isNotEmpty()) {
+            return $this->getChildrenStats($children);
+        }
+
+        // Regular user (no children) → return own stats
+        return $this->getOwnStats($userId);
+    }
+
+    private function getChildrenStats($children)
+    {
+        $result = [];
+
+        foreach ($children as $child) {
+            $enrollments = ChildEnrollment::where('child_id', $child->id)
+                ->where('is_active', true)
+                ->with('group.classType')
+                ->get();
+
+            $groupIds = $enrollments->pluck('group.id')->filter()->unique()->values();
+
+            $sessionCounts = TrainingSession::whereIn('group_id', $groupIds)
+                ->where('start_time', '<', now())
+                ->where('status', '!=', 'cancelled')
+                ->selectRaw('group_id, COUNT(*) as cnt')
+                ->groupBy('group_id')
+                ->pluck('cnt', 'group_id');
+
+            $allAttendances = ChildAttendance::where('child_id', $child->id)
+                ->whereHas('session', function($q) use ($groupIds) {
+                    $q->whereIn('group_id', $groupIds)
+                      ->where('start_time', '<', now())
+                      ->where('status', '!=', 'cancelled');
+                })
+                ->join('training_sessions', 'child_attendances.training_session_id', '=', 'training_sessions.id')
+                ->select('child_attendances.status', 'training_sessions.group_id')
+                ->get()
+                ->groupBy('group_id');
+
+            $stats = [];
+            $overallPresent = 0;
+            $overallTotal = 0;
+
+            foreach ($enrollments as $enrollment) {
+                $group = $enrollment->group;
+                if (!$group) continue;
+
+                $sessions = $sessionCounts[$group->id] ?? 0;
+                $groupAtt = $allAttendances[$group->id] ?? collect();
+
+                $present = $groupAtt->where('status', 'present')->count();
+                $absent = $groupAtt->where('status', 'absent')->count();
+                $excused = $groupAtt->where('status', 'excused')->count();
+                $percentage = $sessions > 0 ? round(($present / $sessions) * 100) : 0;
+
+                $stats[] = [
+                    'group_id' => $group->id,
+                    'group_name' => $group->name,
+                    'class_type' => $group->classType->name ?? 'Zajęcia',
+                    'total_sessions' => $sessions,
+                    'present' => $present,
+                    'absent' => $absent,
+                    'excused' => $excused,
+                    'percentage' => $percentage,
+                ];
+
+                $overallPresent += $present;
+                $overallTotal += $sessions;
+            }
+
+            $overallPercentage = $overallTotal > 0 ? round(($overallPresent / $overallTotal) * 100) : 0;
+
+            $result[] = [
+                'child_id' => $child->id,
+                'child_name' => $child->full_name,
+                'stats' => $stats,
+                'overall' => [
+                    'present' => $overallPresent,
+                    'total' => $overallTotal,
+                    'percentage' => $overallPercentage,
+                ],
+            ];
+        }
+
+        return response()->json(['children' => $result]);
+    }
+
+    private function getOwnStats($userId)
+    {
         $enrollments = Enrollment::where('user_id', $userId)
             ->where('is_active', true)
             ->with('group.classType')
@@ -220,7 +310,6 @@ class AttendanceController extends Controller
         
         $groupIds = $enrollments->pluck('group.id')->filter()->unique()->values();
         
-        // Batch: policz sesje per grupa
         $sessionCounts = TrainingSession::whereIn('group_id', $groupIds)
             ->where('start_time', '<', now())
             ->where('status', '!=', 'cancelled')
@@ -228,7 +317,6 @@ class AttendanceController extends Controller
             ->groupBy('group_id')
             ->pluck('cnt', 'group_id');
         
-        // Batch: pobierz wszystkie obecności użytkownika
         $allAttendances = Attendance::where('user_id', $userId)
             ->whereHas('trainingSession', function($q) use ($groupIds) {
                 $q->whereIn('group_id', $groupIds)
@@ -287,12 +375,30 @@ class AttendanceController extends Controller
     /**
      * Pobierz szczegółową listę obecności użytkownika dla danej grupy
      * GET /api/attendance/my-history/{groupId}
+     * Accepts optional ?child_id= for parent view
      */
     public function getMyHistory(Request $request, $groupId)
     {
         $userId = auth()->id();
-        
-        // Sprawdź czy użytkownik należy do tej grupy
+        $childId = $request->input('child_id');
+
+        if ($childId) {
+            // Parent requesting child's history
+            $child = Child::where('id', $childId)->where('parent_id', $userId)->first();
+            if (!$child) {
+                return response()->json(['error' => 'Brak dostępu'], 403);
+            }
+            $enrollment = ChildEnrollment::where('child_id', $childId)
+                ->where('group_id', $groupId)
+                ->where('is_active', true)
+                ->first();
+            if (!$enrollment) {
+                return response()->json(['error' => 'Brak dostępu'], 403);
+            }
+            return $this->buildHistory($groupId, null, $childId);
+        }
+
+        // Regular user's own history
         $enrollment = Enrollment::where('user_id', $userId)
             ->where('group_id', $groupId)
             ->where('is_active', true)
@@ -301,8 +407,12 @@ class AttendanceController extends Controller
         if (!$enrollment) {
             return response()->json(['error' => 'Brak dostępu'], 403);
         }
-        
-        // Pobierz sesje grupy z ostatnich 3 miesięcy
+
+        return $this->buildHistory($groupId, $userId, null);
+    }
+
+    private function buildHistory($groupId, $userId, $childId)
+    {
         $sessions = TrainingSession::where('group_id', $groupId)
             ->where('start_time', '<', now())
             ->where('start_time', '>', now()->subMonths(3))
@@ -310,30 +420,28 @@ class AttendanceController extends Controller
             ->with('coach')
             ->orderBy('start_time', 'desc')
             ->get();
-        
-        $history = [];
-        
-        // Pobierz trenerów grupy (fallback)
+
         $groupCoaches = DB::table('group_coaches')
             ->join('users', 'group_coaches.user_id', '=', 'users.id')
             ->where('group_coaches.group_id', $groupId)
             ->get()
-            ->map(function($u) {
-                 return trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? ''));
-            })
+            ->map(fn($u) => trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? '')))
             ->filter()
             ->implode(', ');
 
-        // Batch: pobierz obecności użytkownika dla wszystkich sesji
-        $attendanceMap = Attendance::where('user_id', $userId)
-            ->whereIn('training_session_id', $sessions->pluck('id'))
-            ->pluck('status', 'training_session_id');
+        if ($childId) {
+            $attendanceMap = ChildAttendance::where('child_id', $childId)
+                ->whereIn('training_session_id', $sessions->pluck('id'))
+                ->pluck('status', 'training_session_id');
+        } else {
+            $attendanceMap = Attendance::where('user_id', $userId)
+                ->whereIn('training_session_id', $sessions->pluck('id'))
+                ->pluck('status', 'training_session_id');
+        }
 
+        $history = [];
         foreach ($sessions as $session) {
-            $attendanceStatus = $attendanceMap[$session->id] ?? 'unknown';
-            
             $coachName = $session->coach ? $session->coach->full_name : null;
-            // Fallback: jeśli trener to Admin (id 1) lub brak trenera, pokaż trenerów grupy
             if ((!$session->coach_id || $session->coach_id == 1) && !empty($groupCoaches)) {
                 $coachName = $groupCoaches;
             }
@@ -344,9 +452,9 @@ class AttendanceController extends Controller
                 'time' => $session->start_time->format('H:i') . ' - ' . $session->end_time->format('H:i'),
                 'coach_name' => $coachName,
                 'coach_id' => $session->coach_id,
-                'status' => $attendanceStatus,
+                'status' => $attendanceMap[$session->id] ?? 'unknown',
             ];
         }
-        
+
         return response()->json($history);
     }}

@@ -131,14 +131,14 @@
             tabs.push({ key: 'attendance', label: 'Obecność' });
         }
         if (d.children_attendance && d.children_attendance.length) {
-            tabs.push({ key: 'children_att', label: 'Obecność zawodników' });
+            tabs.push({ key: 'children_att', label: 'Obecność dzieci' });
         }
         tabs.push({ key: 'payments', label: 'Płatności' });
         tabs.push({ key: 'documents', label: 'Zgody' });
         if (!isParent) {
             tabs.push({ key: 'groups', label: 'Grupy' });
         }
-        if (d.children.length) tabs.push({ key: 'children', label: 'Zawodnicy' });
+        if (d.children.length) tabs.push({ key: 'children', label: 'Dzieci' });
 
         const tabBar = el('div', { className: 'profile-tabs' });
         const content = el('div', { className: 'profile-content' });
@@ -293,7 +293,7 @@
     }
 
     function renderChildren(c, children) {
-        const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązani zawodnicy'));
+        const sec = el('div', { className: 'profile-section' }, el('h3', null, 'Powiązane dzieci'));
         children.forEach(ch => {
             const card = el('div', { className: 'child-card' },
                 el('a', { href: '/admin/children/' + ch.id, style: 'text-decoration:none' },
