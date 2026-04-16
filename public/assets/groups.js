@@ -9,14 +9,22 @@
   const tpl = document.getElementById('msc-ct-row-tpl');
   const typeSelect = document.getElementById('ct-type');
   const editTpl = document.getElementById('msc-ct-edit-tpl');
+  const filterTypeSelect = document.getElementById('grp-filter-type');
 
   const userCache = {coach: null, participant: null, timestamp: {}};
   const CACHE_TTL = 30000;
 
+  // Stats elements
+  const statTotal = document.getElementById('grp-stat-total');
+  const statCoaches = document.getElementById('grp-stat-coaches');
+  const statMembers = document.getElementById('grp-stat-members');
+  let totalCoaches = 0;
+  let totalMembers = 0;
+
   function setStatus(el,msg,err){
     if(!el) return;
     el.textContent = msg || '';
-    el.className = 'grp-status' + (err ? ' msc-error' : '');
+    el.className = 'grp-status' + (err ? ' is-error' : msg ? ' is-ok' : '');
   }
 
   async function api(path, opts={}){
@@ -34,22 +42,33 @@
   }
 
   async function loadClassTypes(){
-    if(!typeSelect) return;
     try {
       const types = await api('class-types');
-      typeSelect.innerHTML = '<option value="">— Wybierz typ zajęć —</option>';
-      if(Array.isArray(types) && types.length){
+      if(typeSelect) {
+        typeSelect.innerHTML = '<option value="">— Wybierz typ zajęć —</option>';
+        if(Array.isArray(types) && types.length){
+          types.forEach(t => {
+            const opt = document.createElement('option');
+            opt.value = t.id;
+            opt.textContent = t.name;
+            typeSelect.appendChild(opt);
+          });
+        } else {
+          typeSelect.innerHTML = '<option value="">Brak typów - dodaj najpierw typ</option>';
+        }
+      }
+      // Populate filter dropdown
+      if(filterTypeSelect && Array.isArray(types)){
+        filterTypeSelect.innerHTML = '<option value="">Wszystkie typy</option>';
         types.forEach(t => {
           const opt = document.createElement('option');
           opt.value = t.id;
           opt.textContent = t.name;
-          typeSelect.appendChild(opt);
+          filterTypeSelect.appendChild(opt);
         });
-      } else {
-        typeSelect.innerHTML = '<option value="">Brak typów - dodaj najpierw typ</option>';
       }
     } catch(e) {
-      typeSelect.innerHTML = '<option value="">Błąd ładowania typów</option>';
+      if(typeSelect) typeSelect.innerHTML = '<option value="">Błąd ładowania typów</option>';
     }
   }
 
@@ -57,11 +76,17 @@
     if(!listBox) return;
     listBox.innerHTML = '<p class="grp-empty">Ładowanie...</p>';
     var countEl = document.getElementById('grp-count');
+    totalCoaches = 0;
+    totalMembers = 0;
     try{
       const rows = await api('groups');
       if(countEl) countEl.textContent = Array.isArray(rows) ? rows.length : 0;
+      if(statTotal) statTotal.textContent = Array.isArray(rows) ? rows.length : 0;
       if(!Array.isArray(rows) || !rows.length){
         listBox.innerHTML = '<p class="grp-empty">Brak grup. Dodaj pierwszą grupę powyżej.</p>';
+        if(statTotal) statTotal.textContent = '0';
+        if(statCoaches) statCoaches.textContent = '0';
+        if(statMembers) statMembers.textContent = '0';
         return;
       }
       listBox.innerHTML = '';
@@ -81,6 +106,8 @@
     node.dataset.capacity = r.capacity || 15;
     node.dataset.description = r.description || '';
     node.dataset.classTypeId = r.class_type_id || '';
+    node.dataset.typeName = r.class_type_name || '';
+    node.dataset.coachNames = '';
 
     const nameEl = node.querySelector('[data-name]');
     if(nameEl) nameEl.textContent = r.name;
@@ -89,50 +116,103 @@
     if(typeEl) typeEl.textContent = r.class_type_name || 'brak typu';
 
     const capEl = node.querySelector('[data-capacity]');
-    if(capEl) capEl.textContent = 'max: ' + (r.capacity || 15);
+    if(capEl) capEl.textContent = 'max ' + (r.capacity || 15);
 
     const colorEl = node.querySelector('[data-color]');
     if(colorEl) colorEl.style.background = r.color || '#888';
 
     const descEl = node.querySelector('[data-description]');
-    if(descEl) descEl.textContent = r.description || '';
+    if(descEl) {
+      descEl.textContent = r.description || '';
+      if(!r.description) descEl.style.display = 'none';
+    }
 
-    const coachesEl = node.querySelector('[data-coaches]');
-    const membersEl = node.querySelector('[data-members]');
-    if(coachesEl) loadCoaches(r.id, coachesEl);
-    if(membersEl) loadMembers(r.id, membersEl);
+    // Toggle expand/collapse
+    const mainRow = node.querySelector('.grp-row-main');
+    if(mainRow) {
+      mainRow.addEventListener('click', (e) => {
+        if(e.target.closest('button')) return;
+        node.classList.toggle('expanded');
+        // Load coaches/members on first expand
+        if(node.classList.contains('expanded') && !node.dataset.loaded) {
+          node.dataset.loaded = 'true';
+          const coachesEl = node.querySelector('[data-coaches]');
+          const membersEl = node.querySelector('[data-members]');
+          if(coachesEl) loadCoaches(r.id, coachesEl, node);
+          if(membersEl) loadMembers(r.id, membersEl, node);
+        }
+      });
+    }
 
     if(C.canDelete === false){
       const delBtn = node.querySelector('[data-act="delete"]');
       if(delBtn) delBtn.remove();
     }
 
+    // Load coach/member counts for badges
+    loadCounts(r.id, node);
+
     return node;
   }
 
-  async function loadCoaches(groupId, host){
+  async function loadCounts(groupId, node){
+    try {
+      const [coaches, members] = await Promise.all([
+        api('groups/'+groupId+'/coaches'),
+        api('groups/'+groupId+'/members')
+      ]);
+      const cc = Array.isArray(coaches) ? coaches.length : 0;
+      const mc = Array.isArray(members) ? members.length : 0;
+
+      const coachPill = node.querySelector('[data-coach-count] span');
+      if(coachPill) coachPill.textContent = cc;
+      const memberPill = node.querySelector('[data-member-count] span');
+      if(memberPill) memberPill.textContent = mc;
+
+      // Store coach names for search
+      if(Array.isArray(coaches)){
+        node.dataset.coachNames = coaches.map(c => c.display_name || c.user_login || '').join(' ');
+      }
+
+      totalCoaches += cc;
+      totalMembers += mc;
+      if(statCoaches) statCoaches.textContent = totalCoaches;
+      if(statMembers) statMembers.textContent = totalMembers;
+    } catch {}
+  }
+
+  async function loadCoaches(groupId, host, rowNode){
     if(!host) return;
     try{
       const arr = await api('groups/'+groupId+'/coaches');
-      if(!Array.isArray(arr) || !arr.length){ host.textContent='Trenerzy: brak'; return; }
-      host.innerHTML = 'Trenerzy: ' + arr.map(c =>
-        '<button type="button" class="grp-badge" title="Kliknij aby usunąć" data-uid="'+c.user_id+'">' +
+      if(!Array.isArray(arr) || !arr.length){
+        host.innerHTML = '<span class="grp-people-empty">Brak przypisanych trenerów</span>';
+        return;
+      }
+      host.innerHTML = arr.map(c =>
+        '<button type="button" class="grp-badge grp-badge-coach" title="Kliknij aby usunąć" data-uid="'+c.user_id+'">' +
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
         (c.display_name||c.user_login||c.user_id) + ' ×</button>'
-      ).join(' ');
-    }catch{ host.textContent='Trenerzy: —'; }
+      ).join('');
+    }catch{ host.innerHTML = '<span class="grp-people-empty">Błąd ładowania</span>'; }
   }
 
-  async function loadMembers(groupId, host){
+  async function loadMembers(groupId, host, rowNode){
     if(!host) return;
     try{
       const arr = await api('groups/'+groupId+'/members');
-      if(!Array.isArray(arr) || !arr.length){ host.textContent='Zawodnicy: brak'; return; }
-      host.innerHTML = 'Zawodnicy: ' + arr.map(m => {
+      if(!Array.isArray(arr) || !arr.length){
+        host.innerHTML = '<span class="grp-people-empty">Brak przypisanych zawodników</span>';
+        return;
+      }
+      host.innerHTML = arr.map(m => {
         const label = (m.display_name || m.user_login || m.athlete_id);
         const childAttr = m.child_id ? ' data-child-id="'+m.child_id+'"' : '';
-        return '<button type="button" class="grp-badge" title="Kliknij aby usunąć" data-aid="'+m.athlete_id+'"'+childAttr+'>' + label + ' ×</button>';
-      }).join(' ');
-    }catch{ host.textContent='Zawodnicy: —'; }
+        return '<button type="button" class="grp-badge grp-badge-member" title="Kliknij aby usunąć" data-aid="'+m.athlete_id+'"'+childAttr+'>' +
+        '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' +
+        label + ' ×</button>';
+      }).join('');
+    }catch{ host.innerHTML = '<span class="grp-people-empty">Błąd ładowania</span>'; }
   }
 
   // Form submit — add new group
@@ -166,51 +246,58 @@
     const row = e.target.closest('.grp-row');
     if(!row) return;
     const id = row.dataset.id;
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    const act = btn.dataset.act;
 
-    if(e.target.matches('[data-act="delete"]')){
+    if(act === 'delete'){
       if(confirm('Usunąć grupę wraz z trenerami, uczestnikami i sesjami?')){
         api('groups/'+id,{method:'DELETE'})
           .then(()=> load())
           .catch(err=> alert(err.message||'Błąd'));
       }
-    } else if(e.target.matches('[data-act="edit"]')){
+    } else if(act === 'edit'){
       injectEditForm(row, id);
-    } else if(e.target.matches('[data-act="add-coach"]')){
+    } else if(act === 'add-coach'){
       injectInlineForm(row, id, 'coach');
-    } else if(e.target.matches('[data-act="add-member"]')){
+    } else if(act === 'add-member'){
       injectInlineForm(row, id, 'member');
-    } else if(e.target.matches('.grp-coaches .grp-badge')){
-      const uid = e.target.dataset.uid;
+    } else if(act === 'save-edit'){
+      saveEdit(row, id);
+    } else if(act === 'cancel-edit'){
+      row.querySelector('.grp-edit-form')?.remove();
+    } else if(btn.matches('.grp-badge-coach')){
+      const uid = btn.dataset.uid;
       if(uid && confirm('Usunąć trenera z grupy?')){
         api('groups/'+id+'/coaches/'+uid,{method:'DELETE'})
           .then(()=> {
             const host = row.querySelector('[data-coaches]');
-            if(host) loadCoaches(id, host);
+            if(host) loadCoaches(id, host, row);
+            loadCounts(id, row);
           })
           .catch(err=> alert(err.message||'Błąd'));
       }
-    } else if(e.target.matches('.grp-members .grp-badge')){
-      const aid = e.target.dataset.aid;
-      const childId = e.target.dataset.childId;
+    } else if(btn.matches('.grp-badge-member')){
+      const aid = btn.dataset.aid;
+      const childId = btn.dataset.childId;
       if(aid && confirm('Usunąć zawodnika z grupy?')){
         let url = 'groups/'+id+'/members/'+aid;
         if(childId) url += '?child_id='+childId;
         api(url,{method:'DELETE'})
           .then(()=> {
             const host = row.querySelector('[data-members]');
-            if(host) loadMembers(id, host);
+            if(host) loadMembers(id, host, row);
+            loadCounts(id, row);
           })
           .catch(err=> alert(err.message||'Błąd'));
       }
-    } else if(e.target.matches('[data-act="save-edit"]')){
-      saveEdit(row, id);
-    } else if(e.target.matches('[data-act="cancel-edit"]')){
-      row.querySelector('.grp-edit-form')?.remove();
     }
   });
 
   async function injectEditForm(row, groupId){
-    row.querySelector('.grp-edit-form')?.remove();
+    const detail = row.querySelector('.grp-detail-inner');
+    if(!detail) return;
+    detail.querySelector('.grp-edit-form')?.remove();
     const editNode = editTpl.content.firstElementChild.cloneNode(true);
 
     const editTypeSelect = editNode.querySelector('select[name="class_type_id"]');
@@ -234,7 +321,10 @@
     editNode.querySelector('[name="color"]').value = row.dataset.color || '#f59e0b';
     editNode.querySelector('[name="capacity"]').value = row.dataset.capacity || 15;
     editNode.querySelector('[name="description"]').value = row.dataset.description || '';
-    row.appendChild(editNode);
+
+    // Expand row if not already
+    if(!row.classList.contains('expanded')) row.classList.add('expanded');
+    detail.appendChild(editNode);
   }
 
   async function saveEdit(row, groupId){
@@ -250,7 +340,6 @@
     try {
       const updated = await api('groups/'+groupId, {method:'PUT', body:JSON.stringify(data)});
       editForm.remove();
-      // Update row data attributes and display inline
       if(updated){
         row.dataset.name = updated.name || data.name;
         row.dataset.color = updated.color || data.color;
@@ -259,12 +348,17 @@
         row.dataset.classTypeId = updated.class_type_id || data.class_type_id;
         const nameEl = row.querySelector('[data-name]');
         if(nameEl) nameEl.textContent = updated.name || data.name;
+        const typeEl = row.querySelector('[data-type]');
+        if(typeEl) typeEl.textContent = updated.class_type_name || '';
         const capEl = row.querySelector('[data-capacity]');
-        if(capEl) capEl.textContent = 'max: ' + (updated.capacity || data.capacity);
+        if(capEl) capEl.textContent = 'max ' + (updated.capacity || data.capacity);
         const colorEl = row.querySelector('[data-color]');
         if(colorEl) colorEl.style.background = updated.color || data.color;
         const descEl = row.querySelector('[data-description]');
-        if(descEl) descEl.textContent = updated.description || data.description || '';
+        if(descEl) {
+          descEl.textContent = updated.description || data.description || '';
+          descEl.style.display = (updated.description || data.description) ? '' : 'none';
+        }
       }
     } catch(err){
       alert(err.message||'Błąd zapisu');
@@ -272,8 +366,13 @@
   }
 
   async function injectInlineForm(row, groupId, type){
-    const existing = row.querySelector('.grp-inline-add');
+    const detail = row.querySelector('.grp-detail-inner');
+    if(!detail) return;
+    const existing = detail.querySelector('.grp-inline-add');
     if(existing){ existing.remove(); return; }
+
+    // Expand row if not already
+    if(!row.classList.contains('expanded')) row.classList.add('expanded');
 
     const now = Date.now();
     const cacheKey = type === 'coach' ? 'coach' : 'participant';
@@ -304,7 +403,7 @@
         <button type="button" class="grp-btn grp-btn-cancel" data-act="cancel-inline">Anuluj</button>
       </div>
     `;
-    row.appendChild(div);
+    detail.appendChild(div);
 
     const input = div.querySelector('.grp-inline-search');
     const resultsBox = div.querySelector('.grp-search-results');
@@ -343,7 +442,7 @@
       });
 
       if(filtered.length === 0){
-        resultsBox.innerHTML = '<div class="grp-search-item msc-text-muted" style="cursor:default;">Brak wyników</div>';
+        resultsBox.innerHTML = '<div class="grp-search-item" style="cursor:default;color:#555;">Brak wyników</div>';
         resultsBox.style.display = 'block';
         return;
       }
@@ -395,8 +494,9 @@
         div.remove();
         const coachesHost = row.querySelector('[data-coaches]');
         const membersHost = row.querySelector('[data-members]');
-        if(type === 'coach' && coachesHost) loadCoaches(groupId, coachesHost);
-        else if(membersHost) loadMembers(groupId, membersHost);
+        if(type === 'coach' && coachesHost) loadCoaches(groupId, coachesHost, row);
+        else if(membersHost) loadMembers(groupId, membersHost, row);
+        loadCounts(groupId, row);
       } catch(err){ alert(err.message||'Błąd'); }
     });
 

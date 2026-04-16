@@ -105,17 +105,158 @@
     box-shadow: 0 0 0 2px rgba(212,175,55,.1);
 }
 .pay-field input[type="file"] {
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid #222;
-    background: #0a0a0a;
-    color: #ddd;
-    font-size: 13px;
-    font-family: inherit;
-    transition: border-color .15s;
-    box-sizing: border-box;
+    display: none;
 }
+
+/* Custom file upload zone */
+.pay-upload-zone {
+    border: 2px dashed #2a2a2a;
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    background: #0a0a0a;
+    position: relative;
+}
+.pay-upload-zone:hover, .pay-upload-zone.dragover {
+    border-color: #D4AF37;
+    background: rgba(212,175,55,.03);
+}
+.pay-upload-zone.has-file {
+    border-color: #34d399;
+    background: rgba(16,185,129,.03);
+}
+.pay-upload-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(212,175,55,.08);
+    margin: 0 auto 10px;
+    color: #D4AF37;
+    transition: all .2s;
+}
+.pay-upload-zone.has-file .pay-upload-icon {
+    background: rgba(16,185,129,.1);
+    color: #34d399;
+}
+.pay-upload-text {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.5;
+}
+.pay-upload-text strong {
+    color: #D4AF37;
+    font-weight: 600;
+}
+.pay-upload-zone.has-file .pay-upload-text strong {
+    color: #34d399;
+}
+.pay-upload-hint {
+    font-size: 11px;
+    color: #444;
+    margin-top: 4px;
+}
+.pay-upload-file-info {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,.03);
+    border-radius: 8px;
+    border: 1px solid #1e1e1e;
+}
+.pay-upload-zone.has-file .pay-upload-file-info { display: flex; }
+.pay-file-name {
+    font-size: 12px;
+    color: #ccc;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pay-file-size {
+    font-size: 11px;
+    color: #555;
+    flex-shrink: 0;
+}
+.pay-file-remove {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    padding: 2px;
+    transition: color .12s;
+    flex-shrink: 0;
+}
+.pay-file-remove:hover { color: #f87171; }
+
+/* Upload form card enhanced */
+.pay-upload-card {
+    position: relative;
+    overflow: hidden;
+}
+.pay-upload-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #D4AF37, #f59e0b, #D4AF37);
+    opacity: .5;
+}
+
+/* Stats bar for user */
+.pay-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+.pay-stat-card {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid #1c1c1c;
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.pay-stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.pay-stat-icon.gold { background: rgba(212,175,55,.1); color: #D4AF37; }
+.pay-stat-icon.red { background: rgba(239,68,68,.1); color: #f87171; }
+.pay-stat-icon.green { background: rgba(16,185,129,.1); color: #34d399; }
+.pay-stat-val { font-size: 20px; font-weight: 800; color: #f0f0f0; letter-spacing: -.5px; }
+.pay-stat-label { font-size: 11px; color: #666; margin-top: 1px; }
+
+/* File preview in admin confirmations */
+.pay-file-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: rgba(96,165,250,.05);
+    border: 1px solid rgba(96,165,250,.12);
+    border-radius: 8px;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .12s;
+    text-decoration: none;
+}
+.pay-file-preview:hover { background: rgba(96,165,250,.1); border-color: rgba(96,165,250,.25); }
 .pay-field-wide { grid-column: 1 / -1; }
 .pay-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
 
@@ -388,6 +529,37 @@
     @else
     {{-- ==================== USER VIEW ==================== --}}
 
+    {{-- Stats bar --}}
+    <div class="pay-stats-bar">
+        <div class="pay-stat-card">
+            <div class="pay-stat-icon red">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <div>
+                <div class="pay-stat-val" id="pay-stat-pending">—</div>
+                <div class="pay-stat-label">Do opłacenia</div>
+            </div>
+        </div>
+        <div class="pay-stat-card">
+            <div class="pay-stat-icon gold">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            </div>
+            <div>
+                <div class="pay-stat-val" id="pay-stat-amount">—</div>
+                <div class="pay-stat-label">Łączna kwota</div>
+            </div>
+        </div>
+        <div class="pay-stat-card">
+            <div class="pay-stat-icon green">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+                <div class="pay-stat-val" id="pay-stat-confirmed">—</div>
+                <div class="pay-stat-label">Wysłane potwierdzenia</div>
+            </div>
+        </div>
+    </div>
+
     <div class="pay-card">
         <h3 class="pay-title" style="margin-bottom:16px">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -398,8 +570,8 @@
         </div>
     </div>
 
-    <div class="pay-card">
-        <h3 class="pay-title" style="margin-bottom:16px">
+    <div class="pay-card pay-upload-card">
+        <h3 class="pay-title" style="margin-bottom:18px">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             Wyślij potwierdzenie płatności
         </h3>
@@ -410,8 +582,25 @@
                     <input type="number" id="pay-amount" name="amount" placeholder="np. 150" required min="1" max="99999" step="0.01">
                 </div>
                 <div class="pay-field">
-                    <label for="pay-file">Potwierdzenie (zdjęcie/PDF)</label>
-                    <input type="file" id="pay-file" name="file" accept=".jpg,.jpeg,.png,.pdf">
+                    <label>Potwierdzenie (zdjęcie/PDF)</label>
+                    <div class="pay-upload-zone" id="pay-upload-zone">
+                        <input type="file" id="pay-file" name="file" accept=".jpg,.jpeg,.png,.pdf">
+                        <div class="pay-upload-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        </div>
+                        <div class="pay-upload-text">
+                            <strong>Kliknij lub przeciągnij plik</strong><br>
+                            <span class="pay-upload-hint">JPG, PNG lub PDF · max 10MB</span>
+                        </div>
+                        <div class="pay-upload-file-info">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <span class="pay-file-name"></span>
+                            <span class="pay-file-size"></span>
+                            <button type="button" class="pay-file-remove" title="Usuń plik">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="pay-form-grid">
@@ -699,10 +888,10 @@
                         ${c.admin_note ? `<div class="pay-note"><strong>Uwagi:</strong> ${esc(c.admin_note)}</div>` : ''}
                         ${c.status === 'pending' ? `
                         <div class="pay-item-actions">
-                            ${c.file_path ? `<button type="button" class="pay-btn pay-btn-sm pay-btn-view" onclick="window.open('/storage/${c.file_path}', '_blank')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Plik</button>` : ''}
+                            ${c.file_path ? `<a href="/storage/${c.file_path}" target="_blank" class="pay-file-preview"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Potwierdzenie</a>` : ''}
                             <button type="button" class="pay-btn pay-btn-sm pay-btn-approve" data-conf-act="approve"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Zatwierdź</button>
                             <button type="button" class="pay-btn pay-btn-sm pay-btn-danger" data-conf-act="reject"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Odrzuć</button>
-                        </div>` : (c.file_path ? `<div class="pay-item-actions"><button type="button" class="pay-btn pay-btn-sm pay-btn-view" onclick="window.open('/storage/${c.file_path}', '_blank')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Plik</button></div>` : '')}
+                        </div>` : (c.file_path ? `<div class="pay-item-actions"><a href="/storage/${c.file_path}" target="_blank" class="pay-file-preview"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Potwierdzenie</a></div>` : '')}
                     </div>`;
                 }).join('');
             } catch (e) { adminList.innerHTML = `<p class="pay-error-text">Błąd: ${e.message}</p>`; }
@@ -752,12 +941,71 @@
         const uploadForm = document.getElementById('msc-upload-form');
         const uploadStatus = document.getElementById('msc-upload-status');
 
+        // --- Custom file upload zone ---
+        const uploadZone = document.getElementById('pay-upload-zone');
+        const fileInput = document.getElementById('pay-file');
+        const fileName = uploadZone?.querySelector('.pay-file-name');
+        const fileSize = uploadZone?.querySelector('.pay-file-size');
+        const fileRemove = uploadZone?.querySelector('.pay-file-remove');
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+            return (bytes/1048576).toFixed(1) + ' MB';
+        }
+
+        function updateFileDisplay() {
+            if (!uploadZone || !fileInput) return;
+            const file = fileInput.files[0];
+            if (file) {
+                uploadZone.classList.add('has-file');
+                if(fileName) fileName.textContent = file.name;
+                if(fileSize) fileSize.textContent = formatBytes(file.size);
+            } else {
+                uploadZone.classList.remove('has-file');
+                if(fileName) fileName.textContent = '';
+                if(fileSize) fileSize.textContent = '';
+            }
+        }
+
+        if (uploadZone && fileInput) {
+            uploadZone.addEventListener('click', (e) => {
+                if (e.target.closest('.pay-file-remove')) return;
+                fileInput.click();
+            });
+            fileInput.addEventListener('change', updateFileDisplay);
+
+            uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+            uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('dragover'); });
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    updateFileDisplay();
+                }
+            });
+        }
+        if (fileRemove) {
+            fileRemove.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if(fileInput) { fileInput.value = ''; updateFileDisplay(); }
+            });
+        }
+
         // --- Load my assigned payments ---
         async function loadAssigned() {
             if (!assignedList) return;
             assignedList.innerHTML = '<p class="pay-muted">Ładowanie...</p>';
             try {
                 const data = await api('payments/generated?status=pending');
+                const statPending = document.getElementById('pay-stat-pending');
+                const statAmount = document.getElementById('pay-stat-amount');
+                if (statPending) statPending.textContent = data.length;
+                if (statAmount) {
+                    const total = data.reduce((s, p) => s + parseFloat(p.amount || 0), 0);
+                    statAmount.textContent = total.toFixed(0) + ' zł';
+                }
                 if (!data.length) { assignedList.innerHTML = '<p class="pay-muted">Brak płatności do opłacenia. 🎉</p>'; return; }
                 assignedList.innerHTML = data.map(p => {
                     const sc = 'pay-status pay-status-' + p.status;
@@ -784,6 +1032,8 @@
             historyList.innerHTML = '<p class="pay-muted">Ładowanie...</p>';
             try {
                 const data = await api('payments/history');
+                const statConfirmed = document.getElementById('pay-stat-confirmed');
+                if (statConfirmed) statConfirmed.textContent = data.length;
                 if (!data.length) { historyList.innerHTML = '<p class="pay-muted">Brak historii.</p>'; return; }
                 historyList.innerHTML = data.map(c => {
                     const sc = 'pay-status pay-status-' + c.status;
@@ -818,6 +1068,7 @@
                 const data = await res.json();
                 uploadStatus.textContent = '✓ ' + (data.message || 'Wysłano!');
                 uploadForm.reset();
+                updateFileDisplay();
                 flash('Potwierdzenie wysłane!', 'success');
                 loadHistory();
             } catch (err) {

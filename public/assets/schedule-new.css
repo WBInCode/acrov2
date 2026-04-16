@@ -498,8 +498,8 @@
 }
 .cal-btn-ghost { background: transparent; border: 1px solid #2a2a2a; color: #999; }
 .cal-btn-ghost:hover { background: #1a1a1a; color: #ddd; border-color: #444; }
-.cal-btn-gold { background: var(--c-accent); color: #000; font-weight: 600; }
-.cal-btn-gold:hover { filter: brightness(1.12); }
+.cal-btn-gold { background: #D4AF37; color: #000; font-weight: 700; box-shadow: 0 2px 12px rgba(212,175,55,.35); min-width: 90px; }
+.cal-btn-gold:hover { filter: brightness(1.15); box-shadow: 0 4px 18px rgba(212,175,55,.5); }
 .cal-btn-red { background: #c0392b; color: #fff; font-weight: 600; }
 .cal-btn-red:hover { background: #e74c3c; }
 

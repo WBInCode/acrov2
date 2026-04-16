@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: acroclinic
+    ports:
+      - "8000:8000"
+    volumes:
+      - sqlite_data:/var/www/database
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:
