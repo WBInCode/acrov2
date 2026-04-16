@@ -582,19 +582,23 @@ body {
     background: radial-gradient(circle, var(--gold), var(--gold-dark));
     border: none;
     cursor: pointer;
-    display: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.8);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 999;
     align-items: center;
     justify-content: center;
     color: var(--black);
     font-size: 24px;
     font-weight: 700;
     box-shadow: 0 4px 20px var(--gold-glow);
-    transition: all 0.3s;
-    z-index: 999;
 }
 
 .ac-scroll-top.visible {
-    display: flex;
+    opacity: 1;
+    pointer-events: all;
+    transform: scale(1);
 }
 
 .ac-scroll-top:hover {

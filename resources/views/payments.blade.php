@@ -104,7 +104,18 @@
     outline: none;
     box-shadow: 0 0 0 2px rgba(212,175,55,.1);
 }
-.pay-field input[type="file"] { padding: 7px 10px; font-size: 12px; }
+.pay-field input[type="file"] {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s;
+    box-sizing: border-box;
+}
 .pay-field-wide { grid-column: 1 / -1; }
 .pay-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
 
