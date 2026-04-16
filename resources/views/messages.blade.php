@@ -1,35 +1,382 @@
 @extends('layouts.app')
 @section('header', 'Wiadomości')
 
+@push('styles')
+<style>
+.msg-page { max-width: 960px; margin: 0 auto; }
+.msg-card {
+    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
+    border: 1px solid #1c1c1c;
+    border-radius: 14px;
+    padding: 22px 24px;
+}
+.msc-msg-tabs {
+    display: flex;
+    gap: 2px;
+    background: #0a0a0a;
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 18px;
+    border-bottom: none;
+    overflow-x: auto;
+}
+.msc-msg-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    border-bottom: none;
+    background: transparent;
+    color: #555;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.msc-msg-tab:hover { color: #999; background: transparent; }
+.msc-msg-tab.active { background: rgba(212,175,55,.12); color: #D4AF37; border-bottom: none; }
+.msc-msg-tab-primary { color: #D4AF37; }
+.msc-tab-icon { font-size: 14px; opacity: .6; width: auto; height: auto; }
+.msc-msg-tab.active .msc-tab-icon { opacity: 1; }
+.msc-tab-label { margin-left: 0; }
+.msc-msg-shell { min-height: 400px; }
+.msc-msg-content { min-height: 300px; }
+.msc-msg-list { display: flex; flex-direction: column; gap: 8px; }
+.msc-msg-item {
+    background: #111;
+    border: 1px solid #1a1a1a;
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: all .15s;
+}
+.msc-msg-item:hover { border-color: #282828; background: #131313; }
+.msc-msg-item.msc-msg-read { opacity: 0.5; }
+.msc-msg-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.msc-msg-subject { font-size: 14px; font-weight: 700; color: #f0f0f0; }
+.msc-msg-meta { font-size: 11px; color: #555; white-space: nowrap; }
+.msc-msg-body { font-size: 13px; color: #888; line-height: 1.6; }
+.msc-msg-read-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: rgba(212,175,55,.1);
+    color: #D4AF37;
+    margin-left: 8px;
+    vertical-align: middle;
+    width: auto;
+    height: auto;
+}
+.msc-msg-item-actions { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.msc-msg-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid #222;
+    background: rgba(255,255,255,.03);
+    color: #888;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+    white-space: nowrap;
+}
+.msc-msg-action-btn:hover { border-color: #444; color: #ddd; background: rgba(255,255,255,.06); }
+.msc-msg-action-btn.msc-reply { border-color: rgba(212,175,55,.25); color: #D4AF37; background: rgba(212,175,55,.05); }
+.msc-msg-action-btn.msc-reply:hover { background: rgba(212,175,55,.1); border-color: rgba(212,175,55,.4); }
+.msc-msg-action-btn.msc-danger { border-color: rgba(239,68,68,.2); color: #f87171; background: rgba(239,68,68,.04); }
+.msc-msg-action-btn.msc-danger:hover { background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.35); }
+.msc-msg-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 20px;
+    color: #444;
+    text-align: center;
+}
+.msc-msg-empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .35; }
+.msc-msg-empty p { font-size: 13px; }
+.msc-status { font-size: 12px; color: #555; padding: 6px 0; }
+.msc-error { color: #f87171; }
+.msc-msg-compose { padding: 4px 0; }
+.msc-msg-form { display: flex; flex-direction: column; gap: 14px; }
+.msc-form-group { display: flex; flex-direction: column; gap: 5px; }
+.msc-form-group label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+.msc-msg-form input[type="text"],
+.msc-msg-form textarea,
+.msc-msg-form select,
+.msc-recipient-search,
+.msc-bc-search,
+.msc-bc-subject,
+.msc-bc-body {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: #0a0a0a;
+    color: #ddd;
+    font-size: 13px;
+    font-family: inherit;
+    transition: border-color .15s;
+    box-sizing: border-box;
+}
+.msc-msg-form input[type="text"]:focus,
+.msc-msg-form textarea:focus,
+.msc-recipient-search:focus,
+.msc-bc-search:focus,
+.msc-bc-subject:focus,
+.msc-bc-body:focus {
+    border-color: #D4AF37;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+}
+.msc-msg-form textarea { min-height: 120px; resize: vertical; }
+.msc-form-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.msc-btn-cancel {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid #222;
+    background: rgba(255,255,255,.04);
+    color: #888;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+}
+.msc-btn-cancel:hover { border-color: #444; color: #ddd; }
+.msc-btn-send {
+    height: 36px;
+    padding: 0 22px;
+    border-radius: 10px;
+    border: none;
+    background: #D4AF37;
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+}
+.msc-btn-send:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
+.msc-msg-quote {
+    background: #0e0e0e;
+    border-left: 3px solid #D4AF37;
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+}
+.msc-msg-quote-header { font-size: 11px; color: #D4AF37; font-weight: 600; margin-bottom: 4px; }
+.msc-msg-quote-body { font-size: 12px; color: #666; }
+.msc-recipient-search-wrap { position: relative; }
+.msc-recipient-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #111;
+    border: 1px solid #222;
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 100;
+}
+.msc-recipient-dropdown.msc-dropdown-show { display: block; }
+.msc-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background .1s;
+}
+.msc-dropdown-item:hover { background: rgba(255,255,255,.04); }
+.msc-user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: rgba(212,175,55,.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #D4AF37;
+    flex-shrink: 0;
+}
+.msc-user-name { font-size: 13px; color: #ddd; font-weight: 600; }
+.msc-user-role { font-size: 11px; color: #555; }
+.msc-dropdown-empty { padding: 14px; color: #444; font-size: 13px; text-align: center; }
+.msc-recipient-selected { border-color: #D4AF37 !important; }
+.msc-recipient-locked {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #0e0e0e;
+    border: 1px solid #1c1c1c;
+    border-radius: 10px;
+}
+.msc-recipient-icon { font-size: 16px; }
+.msc-recipient-name { font-size: 13px; font-weight: 600; color: #ddd; }
+.msc-recipient-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: rgba(212,175,55,.1);
+    color: #D4AF37;
+    font-weight: 600;
+}
+.msc-bc-layout { display: flex; flex-direction: column; gap: 14px; }
+.msc-bc-box {
+    background: #0e0e0e;
+    border: 1px solid #1a1a1a;
+    border-radius: 12px;
+    padding: 16px;
+}
+.msc-box-head {
+    font-size: 13px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.msc-bc-toolbar { display: flex; justify-content: space-between; width: 100%; font-size: 12px; }
+.msc-bc-count { font-size: 12px; color: #555; }
+.msc-link { color: #D4AF37; cursor: pointer; font-size: 11px; text-decoration: none; }
+.msc-link:hover { text-decoration: underline; }
+.msc-bc-recipients {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+.msc-bc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .1s;
+    font-size: 12px;
+    color: #888;
+}
+.msc-bc-item:hover { background: rgba(255,255,255,.03); }
+.msc-bc-item.checked { background: rgba(212,175,55,.06); color: #ddd; }
+.msc-bc-name { flex: 1; }
+.msc-bc-item input[type="checkbox"] { accent-color: #D4AF37; }
+.msc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.msc-confirm-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(6px);
+}
+.msc-confirm-box {
+    background: #151515;
+    border: 1px solid #222;
+    border-radius: 14px;
+    padding: 32px;
+    max-width: 400px;
+    width: calc(100% - 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    text-align: center;
+}
+.msc-confirm-icon { font-size: 32px; margin-bottom: 12px; }
+.msc-confirm-title { font-size: 16px; font-weight: 700; color: #f0f0f0; margin-bottom: 8px; }
+.msc-confirm-message { font-size: 13px; color: #666; margin-bottom: 20px; }
+.msc-confirm-actions { display: flex; gap: 10px; justify-content: center; }
+.msc-confirm-btn {
+    padding: 9px 22px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all .15s;
+}
+.msc-confirm-btn-cancel {
+    background: rgba(255,255,255,.04);
+    border: 1px solid #222;
+    color: #888;
+}
+.msc-confirm-btn-cancel:hover { border-color: #444; color: #ddd; }
+.msc-confirm-btn-confirm { background: #D4AF37; color: #000; }
+.msc-confirm-btn-confirm:hover { filter: brightness(1.12); }
+@media (max-width: 768px) {
+    .msg-card { padding: 16px; }
+    .msc-msg-tabs { flex-wrap: nowrap; overflow-x: auto; }
+    .msc-msg-tab { padding: 7px 12px; font-size: 11px; }
+    .msc-msg-item { padding: 14px; }
+    .msc-msg-item-header { flex-direction: column; gap: 2px; }
+    .msc-msg-meta { font-size: 10px; }
+}
+@media (max-width: 480px) {
+    .msc-msg-action-btn { font-size: 10px; padding: 4px 8px; }
+    .msc-tab-label { display: none; }
+    .msc-msg-tab { padding: 7px 10px; }
+}
+</style>
+@endpush
+
 @section('content')
-<div class="msc-page-content">
-<div class="msc-card">
+<div class="msg-page">
+<div class="msg-card">
     <div class="msc-msg-shell">
         <div class="msc-msg-tabs">
             <button type="button" class="msc-msg-tab active" data-tab="inbox">
-                <span class="msc-tab-icon">📥</span>
+                <svg class="msc-tab-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
                 <span class="msc-tab-label">Odebrane</span>
             </button>
             <button type="button" class="msc-msg-tab" data-tab="sent">
-                <span class="msc-tab-icon">📤</span>
+                <svg class="msc-tab-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 <span class="msc-tab-label">Wysłane</span>
             </button>
             <button type="button" class="msc-msg-tab msc-msg-tab-primary" data-tab="compose">
-                <span class="msc-tab-icon">✏️</span>
+                <svg class="msc-tab-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                 <span class="msc-tab-label">Nowa wiadomość</span>
             </button>
             @if(auth()->user()->isModerator())
             <button type="button" class="msc-msg-tab" data-tab="broadcast" data-broadcast>
-                <span class="msc-tab-icon">📢</span>
+                <svg class="msc-tab-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
                 <span class="msc-tab-label">Wyślij do wielu</span>
             </button>
             @endif
         </div>
-        
+
         <div class="msc-msg-content">
-            <div class="msc-msg-list" id="msc-msg-list" aria-live="polite">
-                <!-- JS Populated -->
-            </div>
+            <div class="msc-msg-list" id="msc-msg-list" aria-live="polite"></div>
             <div class="msc-status" id="msc-msg-status" aria-live="polite"></div>
         </div>
     </div>
@@ -44,13 +391,21 @@
         </div>
         <div class="msc-msg-body" data-body></div>
         <div class="msc-msg-item-actions">
-            <button type="button" class="msc-msg-action-btn msc-reply" data-act="reply">↩️ Odpowiedz</button>
-            <button type="button" class="msc-msg-action-btn" data-act="read">✓ Oznacz jako przeczytane</button>
-            <button type="button" class="msc-msg-action-btn msc-danger" data-act="delete">🗑 Usuń</button>
+            <button type="button" class="msc-msg-action-btn msc-reply" data-act="reply">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 00-4-4H4"/></svg>
+                Odpowiedz
+            </button>
+            <button type="button" class="msc-msg-action-btn" data-act="read">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Przeczytane
+            </button>
+            <button type="button" class="msc-msg-action-btn msc-danger" data-act="delete">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                Usuń
+            </button>
         </div>
     </div>
 </template>
-
 
 @endsection
 

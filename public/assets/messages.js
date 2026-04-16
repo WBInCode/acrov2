@@ -26,7 +26,7 @@
       .then(rows=>{ 
         list.innerHTML=''; 
         if(!rows || !rows.length) {
-          list.innerHTML = '<div class="msc-msg-empty"><div class="msc-msg-empty-icon">' + (box==='inbox' ? '📭' : '📤') + '</div><p>' + (box==='inbox' ? 'Brak wiadomości w skrzynce odbiorczej' : 'Nie wysłałeś jeszcze żadnych wiadomości') + '</p></div>';
+          list.innerHTML = '<div class="msc-msg-empty"><div class="msc-msg-empty-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.5" stroke-linecap="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg></div><p>' + (box==='inbox' ? 'Brak wiadomości w skrzynce odbiorczej' : 'Nie wysłałeś jeszcze żadnych wiadomości') + '</p></div>';
           setStatus('');
           return;
         }
@@ -96,7 +96,7 @@
     const box = document.createElement('div');
     box.className = 'msc-confirm-box';
     box.innerHTML = `
-      <div class="msc-confirm-icon">🗑️</div>
+      <div class="msc-confirm-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></div>
       <h3 class="msc-confirm-title">Potwierdź usunięcie</h3>
       <p class="msc-confirm-message"></p>
       <div class="msc-confirm-actions">
@@ -255,7 +255,7 @@
         <div class="msc-form-group">
           <label>Odbiorca</label>
           <div class="msc-recipient-locked">
-            <span class="msc-recipient-icon">👤</span>
+            <span class="msc-recipient-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
             <span class="msc-recipient-name">${prefill.recipientName}</span>
             <span class="msc-recipient-badge">Odpowiedź</span>
           </div>
@@ -266,7 +266,7 @@
         <div class="msc-form-group">
           <label>Odbiorca</label>
           <div class="msc-recipient-search-wrap">
-            <input type="text" class="msc-recipient-search" placeholder="🔍 Wpisz imię lub nazwisko..." autocomplete="off">
+            <input type="text" class="msc-recipient-search" placeholder="Wpisz imię lub nazwisko..." autocomplete="off">
             <div class="msc-recipient-dropdown"></div>
           </div>
           <input type="hidden" class="msc-msg-recipient-id">
@@ -289,7 +289,7 @@
         </div>
         <div class="msc-form-actions">
           <button type="button" class="msc-btn-cancel" data-cancel>Anuluj</button>
-          <button type="submit" class="msc-btn-send">📤 Wyślij wiadomość</button>
+          <button type="submit" class="msc-btn-send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Wyślij wiadomość</button>
         </div>
       </form>`;
     const host = document.querySelector('.msc-msg-content') || document.querySelector('.msc-msg-shell') || document.body;
@@ -421,7 +421,7 @@
       +     '<div class="msc-row"><textarea class="msc-bc-body" rows="7" placeholder="Treść wiadomości" required></textarea></div>'
       +   '</div>'
       + '</div>'
-      + '<div class="msc-form-actions"><button type="button" class="msc-btn-cancel" data-cancel>Anuluj</button><button type="submit" class="msc-btn-send">📤 Wyślij do wszystkich</button></div>'
+      + '<div class="msc-form-actions"><button type="button" class="msc-btn-cancel" data-cancel>Anuluj</button><button type="submit" class="msc-btn-send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Wyślij do wszystkich</button></div>'
       + '</form>';
     const host = document.querySelector('.msc-msg-shell') || document.body; host.appendChild(wrap);
     const form = wrap.querySelector('form'); const search = wrap.querySelector('.msc-bc-search'); const listbox = wrap.querySelector('.msc-bc-recipients'); const subj = wrap.querySelector('.msc-bc-subject'); const body = wrap.querySelector('.msc-bc-body'); const email = wrap.querySelector('.msc-bc-email'); const cancel = wrap.querySelector('[data-cancel]'); const countEl = wrap.querySelector('.msc-bc-count'); const selAll = wrap.querySelector('.msc-bc-all'); const noneAll = wrap.querySelector('.msc-bc-none');
