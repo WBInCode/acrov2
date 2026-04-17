@@ -1,6 +1,54 @@
 @extends('layouts.app')
 
 @section('header', 'Moje dzieci')
+@section('breadcrumb-parent', 'Mój profil')
+@section('breadcrumb-parent-url', '/dashboard')
+
+@push('styles')
+<style>
+/* ================================================
+   Children — Design System
+   ================================================ */
+.children-page { max-width: 800px; margin: 0 auto; }
+.children-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.children-header h2 { font-size: 18px; font-weight: 600; color: var(--text); }
+.btn-accent { padding: 8px 20px; border-radius: var(--r-sm); background: var(--accent); color: #000; font-weight: 600; border: none; cursor: pointer; font-size: 13px; transition: all var(--ease); }
+.btn-accent:hover { filter: brightness(1.1); box-shadow: 0 2px 12px var(--accent-glow); }
+.btn-secondary { padding: 8px 20px; border-radius: var(--r-sm); background: rgba(255,255,255,0.08); color: var(--text); border: none; cursor: pointer; font-size: 13px; }
+.ch-form { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-md); padding: 20px; margin-bottom: 20px; }
+.ch-form-row { display: grid; grid-template-columns: 1fr 1fr 160px; gap: 12px; }
+.ch-form .field { margin-bottom: 12px; }
+.ch-form label { display: block; font-size: 10px; color: var(--text-tertiary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600; }
+.ch-form input, .ch-form textarea { width: 100%; padding: 9px 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; transition: border-color var(--ease); box-sizing: border-box; }
+.ch-form input:focus, .ch-form textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-muted); }
+.ch-form textarea { resize: vertical; }
+.ch-form-actions { display: flex; gap: 8px; }
+.ch-list { display: flex; flex-direction: column; gap: 12px; }
+.ch-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; transition: border-color var(--ease); position: relative; }
+.ch-card:hover { border-color: var(--border-hover); }
+.ch-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.ch-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #000; flex-shrink: 0; margin-right: 14px; }
+.ch-info { flex: 1; }
+.ch-name { font-size: 17px; font-weight: 600; color: var(--text); }
+.ch-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.ch-groups { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ch-group-pill { display: inline-block; padding: 4px 12px; border-radius: var(--r-sm); font-size: 12px; color: var(--text); font-weight: 500; background: var(--accent-muted); border-left: 3px solid var(--accent); }
+.ch-notes { font-size: 12px; color: var(--text-secondary); margin-top: 8px; font-style: italic; }
+.ch-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.ch-btn { padding: 6px 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 12px; transition: all var(--ease); }
+.ch-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-hover); }
+.ch-btn.danger { color: var(--red); border-color: rgba(239,68,68,0.3); }
+.ch-btn.danger:hover { background: var(--red-muted); }
+.ch-loading { text-align: center; color: var(--text-secondary); padding: 40px; }
+.ch-empty { text-align: center; color: var(--text-tertiary); padding: 40px; }
+.hidden { display: none !important; }
+
+@media (max-width: 600px) {
+    .ch-form-row { grid-template-columns: 1fr; }
+    .ch-card-top { flex-direction: column; gap: 10px; }
+}
+</style>
+@endpush
 
 @section('content')
 <div class="children-page">
@@ -42,45 +90,6 @@
     </div>
 </div>
 
-<style>
-.children-page { max-width: 800px; margin: 0 auto; }
-.children-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.children-header h2 { font-size: 18px; font-weight: 600; color: #fff; }
-.btn-accent { padding: 8px 20px; border-radius: 8px; background: var(--accent, #D4AF37); color: #000; font-weight: 600; border: none; cursor: pointer; font-size: 13px; }
-.btn-accent:hover { filter: brightness(1.1); }
-.btn-secondary { padding: 8px 20px; border-radius: 8px; background: rgba(255,255,255,0.08); color: #fff; border: none; cursor: pointer; font-size: 13px; }
-.ch-form { background: var(--surface-2, rgba(255,255,255,0.04)); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-.ch-form-row { display: grid; grid-template-columns: 1fr 1fr 160px; gap: 12px; }
-.ch-form .field { margin-bottom: 12px; }
-.ch-form label { display: block; font-size: 12px; color: #aaa; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
-.ch-form input, .ch-form textarea { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff; font-size: 14px; }
-.ch-form textarea { resize: vertical; }
-.ch-form-actions { display: flex; gap: 8px; }
-.ch-list { display: flex; flex-direction: column; gap: 12px; }
-.ch-card { background: var(--surface-2, rgba(255,255,255,0.04)); border-radius: 14px; padding: 20px; transition: background .2s; position: relative; }
-.ch-card:hover { background: rgba(255,255,255,0.06); }
-.ch-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.ch-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--accent, #D4AF37); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #000; flex-shrink: 0; margin-right: 14px; }
-.ch-info { flex: 1; }
-.ch-name { font-size: 17px; font-weight: 600; color: #fff; }
-.ch-meta { font-size: 12px; color: #888; margin-top: 2px; }
-.ch-groups { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
-.ch-group-pill { display: inline-block; padding: 4px 12px; border-radius: 10px; font-size: 12px; color: #fff; font-weight: 500; background: rgba(212,175,55,0.15); border-left: 3px solid var(--accent, #D4AF37); }
-.ch-notes { font-size: 12px; color: #999; margin-top: 8px; font-style: italic; }
-.ch-actions { display: flex; gap: 6px; flex-shrink: 0; }
-.ch-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: #ccc; cursor: pointer; font-size: 12px; }
-.ch-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
-.ch-btn.danger { color: #f87171; border-color: rgba(239,68,68,0.3); }
-.ch-btn.danger:hover { background: rgba(239,68,68,0.15); }
-.ch-loading { text-align: center; color: #888; padding: 40px; }
-.ch-empty { text-align: center; color: #666; padding: 40px; }
-.hidden { display: none !important; }
-
-@media (max-width: 600px) {
-    .ch-form-row { grid-template-columns: 1fr; }
-    .ch-card-top { flex-direction: column; gap: 10px; }
-}
-</style>
 @endsection
 
 @push('scripts')

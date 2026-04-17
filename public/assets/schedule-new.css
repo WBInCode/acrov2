@@ -5,18 +5,18 @@
 
 /* --- Scope & Variables --- */
 .cal {
-    --c-bg: #0c0c0c;
-    --c-surface: #111111;
-    --c-card: #161616;
-    --c-border: #1e1e1e;
+    --c-bg: var(--bg, #0c0c0c);
+    --c-surface: var(--bg-elevated, #141414);
+    --c-card: var(--bg-surface, #181818);
+    --c-border: var(--border, #1e1e1e);
     --c-border-s: #191919;
-    --c-text: #e2e2e2;
-    --c-dim: #888;
-    --c-muted: #555;
-    --c-accent: #D4AF37;
-    --c-glow: rgba(212,175,55,.10);
-    --c-r: 12px;
-    --c-rs: 8px;
+    --c-text: var(--text, #e2e2e2);
+    --c-dim: var(--text-secondary, #888);
+    --c-muted: var(--text-tertiary, #555);
+    --c-accent: var(--accent, #D4AF37);
+    --c-glow: var(--accent-muted, rgba(212,175,55,.10));
+    --c-r: var(--r-md, 12px);
+    --c-rs: var(--r-sm, 8px);
 }
 
 /* --- Shell --- */

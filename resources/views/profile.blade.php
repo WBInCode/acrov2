@@ -1,67 +1,67 @@
 @extends('layouts.app')
 
 @section('header', 'Profil zawodnika')
+@section('breadcrumb-parent', 'Zawodnicy')
+@section('breadcrumb-parent-url', '/admin/children')
 
-@section('content')
-<div class="profile-page" id="profile-app" data-user-id="{{ $profileId }}">
-    <div class="profile-loading">Ładowanie profilu…</div>
-</div>
-
+@push('styles')
 <style>
 .profile-page { max-width: 960px; margin: 0 auto; }
-.profile-loading { text-align: center; color: #888; padding: 60px; }
+.profile-loading { text-align: center; color: var(--text-secondary); padding: 60px; }
 
 /* Header card */
-.profile-header { display: flex; gap: 20px; align-items: center; background: var(--surface-2, rgba(255,255,255,0.04)); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
-.profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--accent, #D4AF37); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #000; flex-shrink: 0; }
-.profile-name { font-size: 22px; font-weight: 700; color: #fff; }
-.profile-email { font-size: 13px; color: #999; margin-top: 2px; }
+.profile-header { display: flex; gap: 20px; align-items: center; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px; margin-bottom: 20px; }
+.profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; color: #000; flex-shrink: 0; }
+.profile-name { font-size: 22px; font-weight: 700; color: var(--text); }
+.profile-email { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
 .profile-badges { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.profile-badge { font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 600; }
-.profile-badge.admin { background: rgba(239,68,68,0.15); color: #f87171; }
-.profile-badge.moderator { background: rgba(59,130,246,0.15); color: #60a5fa; }
-.profile-badge.user { background: rgba(34,197,94,0.15); color: #4ade80; }
-.profile-badge.active { background: rgba(34,197,94,0.15); color: #4ade80; }
-.profile-badge.inactive { background: rgba(239,68,68,0.15); color: #f87171; }
+.profile-badge { font-size: 11px; padding: 3px 10px; border-radius: var(--r-pill); font-weight: 600; }
+.profile-badge.admin { background: var(--red-muted); color: var(--red); }
+.profile-badge.moderator { background: var(--blue-muted); color: var(--blue); }
+.profile-badge.user { background: var(--green-muted); color: var(--green); }
+.profile-badge.active { background: var(--green-muted); color: var(--green); }
+.profile-badge.inactive { background: var(--red-muted); color: var(--red); }
 
 /* Tabs */
-.profile-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: rgba(255,255,255,0.03); border-radius: 12px; padding: 4px; }
-.profile-tab { flex: 1; padding: 10px; text-align: center; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500; color: #999; border: none; background: transparent; transition: all .2s; }
-.profile-tab.active { background: var(--accent, #D4AF37); color: #000; font-weight: 600; }
+.profile-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-md); padding: 4px; }
+.profile-tab { flex: 1; padding: 10px; text-align: center; border-radius: var(--r-sm); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-secondary); border: none; background: transparent; transition: all var(--ease); font-family: inherit; }
+.profile-tab:hover { color: var(--text); background: var(--bg-hover); }
+.profile-tab.active { background: var(--accent); color: #000; font-weight: 600; }
 
 /* Section cards */
-.profile-section { background: var(--surface-2, rgba(255,255,255,0.04)); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-.profile-section h3 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 14px; }
+.profile-section { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; margin-bottom: 16px; }
+.profile-section h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
 
 /* Stats row */
 .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 16px; }
-.stat-box { text-align: center; padding: 14px 8px; background: rgba(255,255,255,0.03); border-radius: 10px; }
-.stat-val { font-size: 24px; font-weight: 700; color: var(--accent, #D4AF37); }
-.stat-label { font-size: 11px; color: #888; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+.stat-box { text-align: center; padding: 14px 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.stat-val { font-size: 24px; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
 
 /* Table */
 .profile-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.profile-table th { text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.3px; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-.profile-table td { padding: 8px 10px; color: #ccc; border-bottom: 1px solid rgba(255,255,255,0.03); }
-.profile-table tr:hover td { background: rgba(255,255,255,0.02); }
+.profile-table th { text-align: left; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.profile-table td { padding: 8px 10px; color: var(--text-secondary); border-bottom: 1px solid rgba(255,255,255,.03); }
+.profile-table tr:hover td { background: var(--bg-hover); }
 
 /* Status badges */
-.s-badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: 500; }
-.s-present { background: rgba(34,197,94,0.15); color: #4ade80; }
-.s-absent { background: rgba(239,68,68,0.15); color: #f87171; }
-.s-excused { background: rgba(234,179,8,0.15); color: #facc15; }
-.s-pending { background: rgba(234,179,8,0.15); color: #facc15; }
-.s-approved { background: rgba(34,197,94,0.15); color: #4ade80; }
-.s-rejected { background: rgba(239,68,68,0.15); color: #f87171; }
-.s-submitted { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.s-badge { font-size: 11px; padding: 2px 8px; border-radius: var(--r-sm); font-weight: 500; }
+.s-present { background: var(--green-muted); color: var(--green); }
+.s-absent { background: var(--red-muted); color: var(--red); }
+.s-excused { background: var(--yellow-muted); color: var(--yellow); }
+.s-pending { background: var(--yellow-muted); color: var(--yellow); }
+.s-approved { background: var(--green-muted); color: var(--green); }
+.s-rejected { background: var(--red-muted); color: var(--red); }
+.s-submitted { background: var(--blue-muted); color: var(--blue); }
 
 /* Groups pills */
-.group-pill { display: inline-block; padding: 4px 12px; border-radius: 10px; font-size: 12px; margin: 2px 4px 2px 0; color: #fff; font-weight: 500; }
+.group-pill { display: inline-block; padding: 4px 12px; border-radius: var(--r-sm); font-size: 12px; margin: 2px 4px 2px 0; color: var(--text); font-weight: 500; }
 
 /* Children cards */
-.child-card { background: rgba(255,255,255,0.03); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
-.child-name { font-weight: 600; color: #fff; font-size: 14px; }
-.child-meta { font-size: 12px; color: #888; margin-top: 2px; }
+.child-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px 16px; margin-bottom: 8px; transition: border-color var(--ease); }
+.child-card:hover { border-color: var(--border-hover); }
+.child-name { font-weight: 600; color: var(--text); font-size: 14px; }
+.child-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
 .hidden { display: none !important; }
 
@@ -71,6 +71,12 @@
     .stats-row { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
+@endpush
+
+@section('content')
+<div class="profile-page" id="profile-app" data-user-id="{{ $profileId }}">
+    <div class="profile-loading">Ładowanie profilu…</div>
+</div>
 @endsection
 
 @push('scripts')

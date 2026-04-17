@@ -1,6 +1,22 @@
 @extends('layouts.app')
 
 @section('header', 'Obecność')
+@section('breadcrumb-parent', 'Mój profil')
+@section('breadcrumb-parent-url', '/dashboard')
+
+@push('styles')
+<style>
+/* Child tabs override for design system */
+.msc-child-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.msc-child-tab {
+    padding:8px 18px; border-radius: var(--r-sm); border:1px solid var(--border);
+    background: var(--bg-elevated); color: var(--text-secondary); cursor:pointer;
+    font-size:14px; transition:all var(--ease); font-family: inherit;
+}
+.msc-child-tab:hover { border-color: var(--accent); color: var(--text); }
+.msc-child-tab.active { background: var(--accent); color:#000; border-color: var(--accent); font-weight:600; }
+</style>
+@endpush
 
 @section('content')
 <div class="msc-my-attendance">
@@ -39,12 +55,6 @@
 @endsection
 
 @push('scripts')
-<style>
-.msc-child-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
-.msc-child-tab { padding:8px 18px; border-radius:8px; border:1px solid #333; background:#1a1a1a; color:#aaa; cursor:pointer; font-size:14px; transition:all .2s; }
-.msc-child-tab:hover { border-color:#D4AF37; color:#f0f0f0; }
-.msc-child-tab.active { background:#D4AF37; color:#000; border-color:#D4AF37; font-weight:600; }
-</style>
 <script>
 (function(){
     const ROOT = '/api/';

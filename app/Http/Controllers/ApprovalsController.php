@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Mail\AccountApprovedMail;
+use App\Mail\AccountRejectedMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 class ApprovalsController extends Controller
 {
@@ -47,6 +50,17 @@ class ApprovalsController extends Controller
         $user->is_active = true;
         $user->save();
 
+        // Email notification to user
+        try {
+            $userName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: $user->email;
+            Mail::to($user->email)->send(new AccountApprovedMail(
+                $userName,
+                url('/login')
+            ));
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (account approved): ' . $e->getMessage());
+        }
+
         return response()->json(['success' => true]);
     }
 
@@ -55,6 +69,15 @@ class ApprovalsController extends Controller
         $this->authorizeAdmin();
         
         $user = User::findOrFail($id);
+
+        // Email notification to user before deletion
+        try {
+            $userName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: $user->email;
+            Mail::to($user->email)->send(new AccountRejectedMail($userName));
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (account rejected): ' . $e->getMessage());
+        }
+
         $user->delete();
 
         return response()->json(['success' => true]);

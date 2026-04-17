@@ -6,7 +6,9 @@ use App\Models\TrainingSession;
 use App\Models\Group;
 use App\Models\Child;
 use App\Models\ChildEnrollment;
+use App\Mail\ScheduleChangedMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ScheduleController extends Controller
 {
@@ -165,11 +167,77 @@ class ScheduleController extends Controller
                 'status' => 'scheduled',
             ]);
         }
+
+        // Notify group members about new session(s)
+        try {
+            $group = Group::with('classType')->find($validated['group_id']);
+            if ($group && count($created) > 0) {
+                $first = $created[0];
+                $dateLabel = $start->format('d.m.Y');
+                if (count($created) > 1) {
+                    $lastStart = (clone $start)->modify('+' . ((count($created) - 1) * $interval * 7) . ' days');
+                    $dateLabel .= ' - ' . $lastStart->format('d.m.Y');
+                }
+                $timeLabel = $start->format('H:i') . ' - ' . $end->format('H:i');
+                $this->notifyGroupMembers($group, 'new', $dateLabel, $timeLabel, count($created));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (schedule new): ' . $e->getMessage());
+        }
         
         return response()->json([
             'created' => count($created),
             'session' => $created[0] ?? null,
         ], 201);
+    }
+
+    /**
+     * Wyślij powiadomienie email o zmianie harmonogramu do członków grupy
+     */
+    private function notifyGroupMembers(Group $group, string $type, string $dateLabel, string $timeLabel, int $sessionCount = 1)
+    {
+        $classTypeName = $group->classType->name ?? '';
+        $url = url('/schedule');
+
+        // Collect unique users: enrolled members + parents of enrolled children + coaches
+        $userEmails = collect();
+
+        // Direct enrollments
+        foreach ($group->enrollments()->where('is_active', true)->with('user')->get() as $enrollment) {
+            if ($enrollment->user && $enrollment->user->email && $enrollment->user->id !== auth()->id()) {
+                $userEmails->put($enrollment->user->id, $enrollment->user->email);
+            }
+        }
+
+        // Child enrollments → parents
+        foreach (ChildEnrollment::where('group_id', $group->id)->where('is_active', true)->with('child.parent')->get() as $ce) {
+            if ($ce->child && $ce->child->parent && $ce->child->parent->email && $ce->child->parent->id !== auth()->id()) {
+                $userEmails->put($ce->child->parent->id, $ce->child->parent->email);
+            }
+        }
+
+        // Coaches
+        foreach ($group->coaches as $coach) {
+            if ($coach->email && $coach->id !== auth()->id()) {
+                $userEmails->put($coach->id, $coach->email);
+            }
+        }
+
+        foreach ($userEmails->unique() as $email) {
+            try {
+                Mail::to($email)->send(new ScheduleChangedMail(
+                    $type,
+                    $group->name,
+                    $classTypeName,
+                    $dateLabel,
+                    $timeLabel,
+                    $sessionCount,
+                    $url
+                ));
+            } catch (\Throwable $e) {
+                \Log::error('Email notification failed (schedule ' . $type . ' to ' . $email . '): ' . $e->getMessage());
+            }
+        }
     }
 
     /**
@@ -183,6 +251,19 @@ class ScheduleController extends Controller
         }
         
         $session = TrainingSession::findOrFail($id);
+
+        // Notify before deletion
+        try {
+            $group = Group::with('classType')->find($session->group_id);
+            if ($group) {
+                $dateLabel = $session->start_time->format('d.m.Y');
+                $timeLabel = $session->start_time->format('H:i') . ' - ' . $session->end_time->format('H:i');
+                $this->notifyGroupMembers($group, 'cancelled', $dateLabel, $timeLabel);
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (schedule cancel): ' . $e->getMessage());
+        }
+
         $session->delete();
         
         return response()->json(['success' => true]);

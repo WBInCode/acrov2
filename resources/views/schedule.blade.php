@@ -1,6 +1,14 @@
 @extends('layouts.app')
 @section('header', 'Plan zajęć')
 
+@if(auth()->user()->isAdmin() || auth()->user()->isModerator())
+    @section('breadcrumb-parent', 'Zarządzanie')
+    @section('breadcrumb-parent-url', '/dashboard')
+@else
+    @section('breadcrumb-parent', 'Mój profil')
+    @section('breadcrumb-parent-url', '/dashboard')
+@endif
+
 @push('styles')
 <style>
     @media (max-width: 640px) {

@@ -6,8 +6,12 @@ use App\Models\Payment;
 use App\Models\PaymentConfirmation;
 use App\Models\User;
 use App\Models\Group;
+use App\Mail\NewPaymentMail;
+use App\Mail\PaymentConfirmationMail;
+use App\Mail\PaymentStatusMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class PaymentsController extends Controller
@@ -78,7 +82,23 @@ class PaymentsController extends Controller
             'file_path' => $filePath,
             'status' => 'pending',
         ]);
-        
+        // Email notification to admins
+        try {
+            $sender = Auth::user();
+            $senderName = trim(($sender->first_name ?? '') . ' ' . ($sender->last_name ?? '')) ?: $sender->email;
+            $admins = User::where('role', 'msc_admin')->where('is_active', true)->get();
+            foreach ($admins as $admin) {
+                Mail::to($admin->email)->send(new PaymentConfirmationMail(
+                    $senderName,
+                    $sender->email,
+                    $validated['amount'],
+                    $validated['description'] ?? null,
+                    url('/payments')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (uploadConfirmation): ' . $e->getMessage());
+        }        
         return response()->json([
             'success' => true,
             'id' => $confirmation->id,
@@ -108,7 +128,20 @@ class PaymentsController extends Controller
             'reviewed_at' => now(),
             'admin_note' => $validated['admin_note'] ?? null,
         ]);
-        
+        // Email notification to user
+        try {
+            $user = User::find($confirmation->user_id);
+            if ($user && $user->email) {
+                Mail::to($user->email)->send(new PaymentStatusMail(
+                    'approved',
+                    $confirmation->amount,
+                    $validated['admin_note'] ?? null,
+                    url('/payments')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (approveConfirmation): ' . $e->getMessage());
+        }        
         return response()->json([
             'success' => true,
             'message' => 'Płatność została zatwierdzona.',
@@ -137,7 +170,20 @@ class PaymentsController extends Controller
             'reviewed_at' => now(),
             'admin_note' => $validated['admin_note'],
         ]);
-        
+        // Email notification to user
+        try {
+            $user = User::find($confirmation->user_id);
+            if ($user && $user->email) {
+                Mail::to($user->email)->send(new PaymentStatusMail(
+                    'rejected',
+                    $confirmation->amount,
+                    $validated['admin_note'],
+                    url('/payments')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (rejectConfirmation): ' . $e->getMessage());
+        }        
         return response()->json([
             'success' => true,
             'message' => 'Płatność została odrzucona.',
@@ -264,7 +310,22 @@ class PaymentsController extends Controller
             'period_label' => $validated['period_label'] ?? null,
             'generated_by' => Auth::id(),
         ]);
-
+        // Email notification to user
+        try {
+            $targetUser = User::find($validated['user_id']);
+            if ($targetUser && $targetUser->email) {
+                Mail::to($targetUser->email)->send(new NewPaymentMail(
+                    trim(($targetUser->first_name ?? '') . ' ' . ($targetUser->last_name ?? '')),
+                    $validated['amount'],
+                    $validated['due_date'] ?? null,
+                    $validated['period_label'] ?? null,
+                    $validated['description'] ?? null,
+                    url('/payments')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (generate payment): ' . $e->getMessage());
+        }
         return response()->json([
             'success' => true,
             'id' => $payment->id,
@@ -304,7 +365,24 @@ class PaymentsController extends Controller
             ]);
             $created++;
         }
-
+        // Email notifications to all users
+        $users = User::whereIn('id', $validated['user_ids'])->get();
+        foreach ($users as $targetUser) {
+            try {
+                if ($targetUser->email) {
+                    Mail::to($targetUser->email)->send(new NewPaymentMail(
+                        trim(($targetUser->first_name ?? '') . ' ' . ($targetUser->last_name ?? '')),
+                        $validated['amount'],
+                        $validated['due_date'] ?? null,
+                        $validated['period_label'] ?? null,
+                        $validated['description'] ?? null,
+                        url('/payments')
+                    ));
+                }
+            } catch (\Throwable $e) {
+                \Log::error('Email notification failed (generateBulk to ' . $targetUser->email . '): ' . $e->getMessage());
+            }
+        }
         return response()->json([
             'success' => true,
             'count' => $created,

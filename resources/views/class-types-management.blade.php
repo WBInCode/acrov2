@@ -1,10 +1,12 @@
 @extends('layouts.app')
 @section('header', 'Zarządzanie typami zajęć')
+@section('breadcrumb-parent', 'Zarządzanie')
+@section('breadcrumb-parent-url', '/dashboard')
 
 @push('styles')
 <style>
 /* ================================================
-   Class Types — Premium Dark Theme
+   Class Types — Design System
    ================================================ */
 .ct-wrap {
     max-width: 860px;
@@ -15,34 +17,34 @@
 .ct-nav {
     display: flex;
     gap: 0;
-    border-bottom: 1px solid #1e1e1e;
+    border-bottom: 1px solid var(--border);
     margin-bottom: 24px;
 }
 .ct-nav-tab {
     padding: 12px 20px;
     font-size: 13px;
     font-weight: 500;
-    color: #777;
+    color: var(--text-secondary);
     text-decoration: none;
     border-bottom: 2px solid transparent;
-    transition: all .15s;
+    transition: all var(--ease);
     white-space: nowrap;
 }
-.ct-nav-tab:hover { color: #ccc; background: rgba(255,255,255,.02); }
-.ct-nav-tab.active { color: #D4AF37; border-bottom-color: #D4AF37; font-weight: 600; }
+.ct-nav-tab:hover { color: var(--text); background: rgba(255,255,255,.02); }
+.ct-nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 
 /* ---- Form card ---- */
 .ct-form-card {
-    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
-    border: 1px solid #1c1c1c;
-    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 24px;
     margin-bottom: 24px;
 }
 .ct-form-title {
     font-size: 14px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     margin-bottom: 18px;
     display: flex;
     align-items: center;
@@ -64,30 +66,30 @@
 .ct-field label {
     font-size: 10px;
     font-weight: 600;
-    color: #555;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: .7px;
 }
 .ct-field input,
 .ct-field textarea {
-    background: #0a0a0a;
-    border: 1px solid #222;
-    color: #ddd;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
     padding: 10px 14px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     font-size: 13px;
     font-family: inherit;
-    transition: border-color .15s;
+    transition: border-color var(--ease);
     resize: vertical;
 }
 .ct-field input:focus,
 .ct-field textarea:focus {
-    border-color: #D4AF37;
+    border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+    box-shadow: 0 0 0 2px var(--accent-muted);
 }
 .ct-field input::placeholder,
-.ct-field textarea::placeholder { color: #444; }
+.ct-field textarea::placeholder { color: var(--text-tertiary); }
 .ct-form-actions {
     display: flex;
     align-items: center;
@@ -96,10 +98,10 @@
 .ct-btn-add {
     height: 38px;
     padding: 0 22px;
-    background: #D4AF37;
+    background: var(--accent);
     color: #000;
     border: none;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
@@ -107,27 +109,27 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: all .15s;
+    transition: all var(--ease);
 }
-.ct-btn-add:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
+.ct-btn-add:hover { filter: brightness(1.12); box-shadow: 0 2px 12px var(--accent-glow); }
 .ct-form-status {
     font-size: 12px;
-    color: #666;
+    color: var(--text-tertiary);
 }
-.ct-form-status.is-error { color: #f87171; }
-.ct-form-status.is-ok { color: #34d399; }
+.ct-form-status.is-error { color: var(--red); }
+.ct-form-status.is-ok { color: var(--green); }
 
 /* ---- List section ---- */
 .ct-list-card {
-    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
-    border: 1px solid #1c1c1c;
-    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 24px;
 }
 .ct-list-title {
     font-size: 14px;
     font-weight: 700;
-    color: #e0e0e0;
+    color: var(--text);
     margin-bottom: 16px;
     display: flex;
     align-items: center;
@@ -136,10 +138,10 @@
 .ct-list-title .ct-count {
     font-size: 11px;
     font-weight: 600;
-    color: #888;
+    color: var(--text-secondary);
     background: rgba(255,255,255,.05);
     padding: 2px 10px;
-    border-radius: 12px;
+    border-radius: var(--r-pill);
 }
 
 /* ---- Type cards ---- */
@@ -149,25 +151,25 @@
     gap: 10px;
 }
 .ct-type-card {
-    background: #0c0c0c;
-    border: 1px solid #1a1a1a;
-    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
     padding: 16px 20px;
-    transition: all .15s;
+    transition: all var(--ease);
     display: flex;
     align-items: flex-start;
     gap: 14px;
 }
-.ct-type-card:hover { border-color: #282828; background: #0e0e0e; }
+.ct-type-card:hover { border-color: var(--border-hover); background: var(--bg-surface); }
 .ct-type-icon {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
-    background: rgba(212,175,55,.08);
+    border-radius: var(--r-sm);
+    background: var(--accent-muted);
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    color: #D4AF37;
+    color: var(--accent);
 }
 .ct-type-body { flex: 1; min-width: 0; }
 .ct-type-top {
@@ -180,22 +182,22 @@
 .ct-type-name {
     font-size: 14px;
     font-weight: 700;
-    color: #f0f0f0;
+    color: var(--text);
     letter-spacing: -.1px;
 }
 .ct-type-badge {
     font-size: 10px;
     font-weight: 600;
-    color: #666;
+    color: var(--text-tertiary);
     background: rgba(255,255,255,.04);
     padding: 3px 10px;
-    border-radius: 12px;
+    border-radius: var(--r-pill);
     white-space: nowrap;
     flex-shrink: 0;
 }
 .ct-type-desc {
     font-size: 12px;
-    color: #777;
+    color: var(--text-secondary);
     line-height: 1.5;
     margin-bottom: 10px;
 }
@@ -207,9 +209,9 @@
     height: 28px;
     padding: 0 12px;
     background: transparent;
-    border: 1px solid #2a2a2a;
-    border-radius: 7px;
-    color: #aaa;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--r-xs);
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
@@ -217,16 +219,16 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: all .12s;
+    transition: all var(--ease);
 }
-.ct-btn-edit:hover { border-color: #D4AF37; color: #D4AF37; background: rgba(212,175,55,.06); }
+.ct-btn-edit:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-muted); }
 .ct-btn-delete {
     height: 28px;
     padding: 0 12px;
     background: transparent;
-    border: 1px solid rgba(239,68,68,.2);
-    border-radius: 7px;
-    color: #ef4444;
+    border: 1px solid var(--red-muted);
+    border-radius: var(--r-xs);
+    color: var(--red);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
@@ -234,22 +236,22 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: all .12s;
+    transition: all var(--ease);
 }
-.ct-btn-delete:hover { background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.4); }
+.ct-btn-delete:hover { background: var(--red-muted); border-color: var(--red); }
 
 /* ---- Edit form inline ---- */
 .ct-edit-form {
-    background: #111;
-    border: 1px solid rgba(212,175,55,.15);
-    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--accent-muted);
+    border-radius: var(--r-sm);
     padding: 16px;
     margin-top: 12px;
 }
 .ct-edit-title {
     font-size: 12px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     margin-bottom: 12px;
     text-transform: uppercase;
     letter-spacing: .5px;
@@ -266,38 +268,38 @@
 .ct-btn-save {
     height: 32px;
     padding: 0 16px;
-    background: #D4AF37;
+    background: var(--accent);
     color: #000;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
-    transition: all .12s;
+    transition: all var(--ease);
 }
 .ct-btn-save:hover { filter: brightness(1.1); }
 .ct-btn-cancel {
     height: 32px;
     padding: 0 16px;
     background: transparent;
-    border: 1px solid #2a2a2a;
-    border-radius: 8px;
-    color: #888;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--r-sm);
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     font-family: inherit;
-    transition: all .12s;
+    transition: all var(--ease);
 }
-.ct-btn-cancel:hover { border-color: #444; color: #ccc; }
+.ct-btn-cancel:hover { border-color: var(--text-tertiary); color: var(--text); }
 
 /* Empty / loading */
-.ct-empty { font-size: 13px; color: #555; text-align: center; padding: 30px 0; }
+.ct-empty { font-size: 13px; color: var(--text-tertiary); text-align: center; padding: 30px 0; }
 
 /* ---- Mobile ---- */
 @media (max-width: 640px) {
-    .ct-form-card, .ct-list-card { padding: 16px; border-radius: 12px; }
+    .ct-form-card, .ct-list-card { padding: 16px; border-radius: var(--r-md); }
     .ct-form-grid { grid-template-columns: 1fr; }
     .ct-type-card { padding: 14px 16px; gap: 10px; }
     .ct-type-icon { width: 34px; height: 34px; border-radius: 8px; }

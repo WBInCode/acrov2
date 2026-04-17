@@ -1,17 +1,19 @@
 @extends('layouts.app')
 @section('header', 'Płatności')
+@section('breadcrumb-parent', auth()->user()->role === 'msc_admin' || auth()->user()->role === 'msc_moderator' ? 'Zarządzanie' : 'Mój profil')
+@section('breadcrumb-parent-url', '/dashboard')
 
 @push('styles')
 <style>
 /* ================================================
-   Payments — Premium Dark Theme
+   Payments — Design System
    ================================================ */
 .pay-page { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
 .pay-card {
-    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
-    border: 1px solid #1c1c1c;
-    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 22px 24px;
 }
 .pay-card-hd {
@@ -25,7 +27,7 @@
 .pay-title {
     font-size: 15px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     margin: 0;
     display: flex;
     align-items: center;
@@ -34,39 +36,39 @@
 .pay-title svg { opacity: .7; flex-shrink: 0; }
 
 /* ---- Mode toggle ---- */
-.pay-mode { display: flex; gap: 4px; background: #0a0a0a; border-radius: 10px; padding: 3px; }
+.pay-mode { display: flex; gap: 4px; background: var(--bg); border-radius: var(--r-sm); padding: 3px; }
 .pay-mode-btn {
     padding: 7px 18px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     border: none;
     background: transparent;
-    color: #666;
+    color: var(--text-tertiary);
     font-size: 12px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--ease);
 }
-.pay-mode-btn:hover { color: #aaa; }
-.pay-mode-btn.active { background: #D4AF37; color: #000; }
+.pay-mode-btn:hover { color: var(--text-secondary); }
+.pay-mode-btn.active { background: var(--accent); color: #000; }
 
 /* ---- Tabs ---- */
-.pay-tabs { display: flex; gap: 2px; background: #0a0a0a; border-radius: 10px; padding: 3px; }
+.pay-tabs { display: flex; gap: 2px; background: var(--bg); border-radius: var(--r-sm); padding: 3px; }
 .pay-tab {
     padding: 6px 16px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     border: none;
     background: transparent;
-    color: #555;
+    color: var(--text-tertiary);
     font-size: 11px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--ease);
     white-space: nowrap;
 }
-.pay-tab:hover { color: #999; }
-.pay-tab.active { background: rgba(212,175,55,.12); color: #D4AF37; }
+.pay-tab:hover { color: var(--text-secondary); }
+.pay-tab.active { background: var(--accent-muted); color: var(--accent); }
 
 /* ---- Form grid ---- */
 .pay-form-grid {
@@ -80,7 +82,7 @@
     display: block;
     font-size: 10px;
     font-weight: 600;
-    color: #555;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: .7px;
     margin-bottom: 5px;
@@ -90,19 +92,19 @@
 .pay-field textarea {
     width: 100%;
     padding: 9px 12px;
-    border-radius: 10px;
-    border: 1px solid #222;
-    background: #0a0a0a;
-    color: #ddd;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     font-size: 13px;
     font-family: inherit;
-    transition: border-color .15s;
+    transition: border-color var(--ease);
     box-sizing: border-box;
 }
 .pay-field input:focus, .pay-field select:focus {
-    border-color: #D4AF37;
+    border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+    box-shadow: 0 0 0 2px var(--accent-muted);
 }
 .pay-field input[type="file"] {
     display: none;
@@ -110,22 +112,22 @@
 
 /* Custom file upload zone */
 .pay-upload-zone {
-    border: 2px dashed #2a2a2a;
-    border-radius: 12px;
+    border: 2px dashed var(--border-hover);
+    border-radius: var(--r-md);
     padding: 24px 16px;
     text-align: center;
     cursor: pointer;
-    transition: all .2s;
-    background: #0a0a0a;
+    transition: all var(--ease);
+    background: var(--bg);
     position: relative;
 }
 .pay-upload-zone:hover, .pay-upload-zone.dragover {
-    border-color: #D4AF37;
-    background: rgba(212,175,55,.03);
+    border-color: var(--accent);
+    background: var(--accent-muted);
 }
 .pay-upload-zone.has-file {
-    border-color: #34d399;
-    background: rgba(16,185,129,.03);
+    border-color: var(--green);
+    background: var(--green-muted);
 }
 .pay-upload-icon {
     display: flex;
@@ -133,31 +135,31 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border-radius: 12px;
-    background: rgba(212,175,55,.08);
+    border-radius: var(--r-md);
+    background: var(--accent-muted);
     margin: 0 auto 10px;
-    color: #D4AF37;
-    transition: all .2s;
+    color: var(--accent);
+    transition: all var(--ease);
 }
 .pay-upload-zone.has-file .pay-upload-icon {
-    background: rgba(16,185,129,.1);
-    color: #34d399;
+    background: var(--green-muted);
+    color: var(--green);
 }
 .pay-upload-text {
     font-size: 13px;
-    color: #777;
+    color: var(--text-secondary);
     line-height: 1.5;
 }
 .pay-upload-text strong {
-    color: #D4AF37;
+    color: var(--accent);
     font-weight: 600;
 }
 .pay-upload-zone.has-file .pay-upload-text strong {
-    color: #34d399;
+    color: var(--green);
 }
 .pay-upload-hint {
     font-size: 11px;
-    color: #444;
+    color: var(--text-tertiary);
     margin-top: 4px;
 }
 .pay-upload-file-info {
@@ -173,7 +175,7 @@
 .pay-upload-zone.has-file .pay-upload-file-info { display: flex; }
 .pay-file-name {
     font-size: 12px;
-    color: #ccc;
+    color: var(--text);
     flex: 1;
     min-width: 0;
     white-space: nowrap;
@@ -182,19 +184,19 @@
 }
 .pay-file-size {
     font-size: 11px;
-    color: #555;
+    color: var(--text-tertiary);
     flex-shrink: 0;
 }
 .pay-file-remove {
     background: none;
     border: none;
-    color: #666;
+    color: var(--text-tertiary);
     cursor: pointer;
     padding: 2px;
-    transition: color .12s;
+    transition: color var(--ease);
     flex-shrink: 0;
 }
-.pay-file-remove:hover { color: #f87171; }
+.pay-file-remove:hover { color: var(--red); }
 
 /* Upload form card enhanced */
 .pay-upload-card {
@@ -207,7 +209,7 @@
     top: 0; left: 0;
     width: 100%;
     height: 3px;
-    background: linear-gradient(90deg, #D4AF37, #f59e0b, #D4AF37);
+    background: linear-gradient(90deg, var(--accent), #f59e0b, var(--accent));
     opacity: .5;
 }
 
@@ -218,9 +220,9 @@
     gap: 12px;
 }
 .pay-stat-card {
-    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
-    border: 1px solid #1c1c1c;
-    border-radius: 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
     padding: 16px 18px;
     display: flex;
     align-items: center;
@@ -229,16 +231,16 @@
 .pay-stat-icon {
     width: 38px;
     height: 38px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     display: grid;
     place-items: center;
     flex-shrink: 0;
 }
-.pay-stat-icon.gold { background: rgba(212,175,55,.1); color: #D4AF37; }
-.pay-stat-icon.red { background: rgba(239,68,68,.1); color: #f87171; }
-.pay-stat-icon.green { background: rgba(16,185,129,.1); color: #34d399; }
-.pay-stat-val { font-size: 20px; font-weight: 800; color: #f0f0f0; letter-spacing: -.5px; }
-.pay-stat-label { font-size: 11px; color: #666; margin-top: 1px; }
+.pay-stat-icon.gold { background: var(--accent-muted); color: var(--accent); }
+.pay-stat-icon.red { background: var(--red-muted); color: var(--red); }
+.pay-stat-icon.green { background: var(--green-muted); color: var(--green); }
+.pay-stat-val { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: -.5px; }
+.pay-stat-label { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
 
 /* File preview in admin confirmations */
 .pay-file-preview {
@@ -246,14 +248,14 @@
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    background: rgba(96,165,250,.05);
+    background: var(--blue-muted);
     border: 1px solid rgba(96,165,250,.12);
-    border-radius: 8px;
-    color: #60a5fa;
+    border-radius: var(--r-sm);
+    color: var(--blue);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: all .12s;
+    transition: all var(--ease);
     text-decoration: none;
 }
 .pay-file-preview:hover { background: rgba(96,165,250,.1); border-color: rgba(96,165,250,.25); }
@@ -268,24 +270,24 @@
     flex-direction: column;
     gap: 4px;
     padding: 8px;
-    border-radius: 10px;
-    border: 1px solid #1a1a1a;
-    background: #0a0a0a;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
 }
 .pay-member-check {
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 5px 8px;
-    border-radius: 7px;
+    border-radius: var(--r-xs);
     font-size: 12px;
-    color: #ccc;
+    color: var(--text);
     cursor: pointer;
-    transition: background .1s;
+    transition: background var(--ease);
 }
 .pay-member-check:hover { background: rgba(255,255,255,.03); }
-.pay-member-check input[type="checkbox"] { accent-color: #D4AF37; }
-.pay-member-check small { color: #555; }
+.pay-member-check input[type="checkbox"] { accent-color: var(--accent); }
+.pay-member-check small { color: var(--text-tertiary); }
 
 /* ---- Filters ---- */
 .pay-filters {
@@ -295,17 +297,81 @@
     margin-bottom: 14px;
     flex-wrap: wrap;
 }
-.pay-filters input {
+.pay-filters input, .pay-filters select {
     padding: 8px 12px;
-    border-radius: 10px;
-    border: 1px solid #222;
-    background: #0a0a0a;
-    color: #ddd;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     font-size: 12px;
     font-family: inherit;
     min-width: 220px;
+    transition: border-color var(--ease);
 }
-.pay-filters input:focus { border-color: #D4AF37; outline: none; }
+.pay-filters input:focus, .pay-filters select:focus { border-color: var(--accent); outline: none; }
+
+/* ---- Date filter row ---- */
+.pay-date-filters {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+.pay-date-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--ease);
+    white-space: nowrap;
+}
+.pay-date-chip:hover { border-color: var(--border-hover); color: var(--text); background: var(--bg-hover); }
+.pay-date-chip.active { background: var(--accent-muted); border-color: var(--accent); color: var(--accent); }
+.pay-date-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    margin: 0 4px;
+    flex-shrink: 0;
+}
+.pay-date-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.pay-date-input {
+    padding: 6px 10px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 11px;
+    font-family: inherit;
+    transition: border-color var(--ease);
+    width: 130px;
+    color-scheme: dark;
+}
+.pay-date-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-muted); }
+.pay-date-input::-webkit-calendar-picker-indicator {
+    filter: invert(0.7) sepia(1) saturate(3) hue-rotate(10deg);
+    cursor: pointer;
+}
+.pay-date-label {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
 
 /* ---- Buttons ---- */
 .pay-btn {
@@ -314,37 +380,37 @@
     gap: 5px;
     height: 34px;
     padding: 0 16px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     border: none;
     font-size: 12px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--ease);
     white-space: nowrap;
 }
-.pay-btn-gold { background: #D4AF37; color: #000; }
-.pay-btn-gold:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
-.pay-btn-ghost { background: rgba(255,255,255,.04); color: #888; border: 1px solid #222; }
-.pay-btn-ghost:hover { border-color: #444; color: #ddd; }
-.pay-btn-sm { height: 28px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
-.pay-btn-approve { background: rgba(34,197,94,.08); color: #4ade80; border: 1px solid rgba(34,197,94,.2); }
+.pay-btn-gold { background: var(--accent); color: #000; }
+.pay-btn-gold:hover { filter: brightness(1.12); box-shadow: 0 2px 12px var(--accent-glow); }
+.pay-btn-ghost { background: rgba(255,255,255,.04); color: var(--text-secondary); border: 1px solid var(--border); }
+.pay-btn-ghost:hover { border-color: var(--text-tertiary); color: var(--text); }
+.pay-btn-sm { height: 28px; padding: 0 10px; font-size: 11px; border-radius: var(--r-xs); }
+.pay-btn-approve { background: var(--green-muted); color: var(--green); border: 1px solid rgba(34,197,94,.2); }
 .pay-btn-approve:hover { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.35); }
-.pay-btn-danger { background: rgba(239,68,68,.06); color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+.pay-btn-danger { background: var(--red-muted); color: var(--red); border: 1px solid rgba(239,68,68,.2); }
 .pay-btn-danger:hover { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); }
-.pay-btn-view { background: rgba(96,165,250,.06); color: #60a5fa; border: 1px solid rgba(96,165,250,.2); }
+.pay-btn-view { background: var(--blue-muted); color: var(--blue); border: 1px solid rgba(96,165,250,.2); }
 .pay-btn-view:hover { background: rgba(96,165,250,.12); border-color: rgba(96,165,250,.35); }
 
 /* ---- Payment items ---- */
 .pay-list { display: flex; flex-direction: column; gap: 8px; }
 .pay-item {
-    background: #111;
-    border: 1px solid #1a1a1a;
-    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
     padding: 16px 18px;
-    transition: border-color .15s;
+    transition: border-color var(--ease);
 }
-.pay-item:hover { border-color: #252525; }
+.pay-item:hover { border-color: var(--border-hover); }
 .pay-item-hd {
     display: flex;
     justify-content: space-between;
@@ -352,15 +418,15 @@
     gap: 12px;
     margin-bottom: 6px;
 }
-.pay-user { font-weight: 700; font-size: 14px; color: #eee; }
-.pay-user-email { font-size: 12px; color: #555; margin-left: 4px; }
-.pay-amount { font-weight: 700; font-size: 15px; color: #D4AF37; white-space: nowrap; }
+.pay-user { font-weight: 700; font-size: 14px; color: var(--text); }
+.pay-user-email { font-size: 12px; color: var(--text-tertiary); margin-left: 4px; }
+.pay-amount { font-weight: 700; font-size: 15px; color: var(--accent); white-space: nowrap; }
 .pay-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
     font-size: 12px;
-    color: #555;
+    color: var(--text-tertiary);
     margin-bottom: 6px;
     align-items: center;
 }
@@ -375,28 +441,28 @@
     text-transform: uppercase;
     letter-spacing: .5px;
 }
-.pay-status-pending { background: rgba(245,158,11,.1); color: #f59e0b; }
-.pay-status-paid { background: rgba(34,197,94,.1); color: #4ade80; }
-.pay-status-overdue { background: rgba(239,68,68,.1); color: #f87171; }
-.pay-status-approved { background: rgba(34,197,94,.1); color: #4ade80; }
-.pay-status-rejected { background: rgba(239,68,68,.1); color: #f87171; }
-.pay-desc { font-size: 12px; color: #666; margin-top: 4px; }
-.pay-note { font-size: 12px; color: #888; margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.02); border-left: 3px solid #D4AF37; }
+.pay-status-pending { background: var(--yellow-muted); color: var(--yellow); }
+.pay-status-paid { background: var(--green-muted); color: var(--green); }
+.pay-status-overdue { background: var(--red-muted); color: var(--red); }
+.pay-status-approved { background: var(--green-muted); color: var(--green); }
+.pay-status-rejected { background: var(--red-muted); color: var(--red); }
+.pay-desc { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+.pay-note { font-size: 12px; color: var(--text-secondary); margin-top: 6px; padding: 8px 12px; border-radius: var(--r-sm); background: rgba(255,255,255,.02); border-left: 3px solid var(--accent); }
 .pay-item-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
 /* ---- Status bar ---- */
 .pay-flash {
     padding: 10px 16px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     font-size: 13px;
     font-weight: 600;
     display: none;
 }
-.pay-flash.success { background: rgba(34,197,94,.08); color: #4ade80; border: 1px solid rgba(34,197,94,.15); display: block; }
-.pay-flash.error { background: rgba(239,68,68,.08); color: #f87171; border: 1px solid rgba(239,68,68,.15); display: block; }
-.pay-inline-status { font-size: 12px; color: #888; }
-.pay-muted { color: #444; font-size: 13px; padding: 20px 0; text-align: center; }
-.pay-error-text { color: #f87171; font-size: 13px; padding: 20px 0; text-align: center; }
+.pay-flash.success { background: var(--green-muted); color: var(--green); border: 1px solid rgba(34,197,94,.15); display: block; }
+.pay-flash.error { background: var(--red-muted); color: var(--red); border: 1px solid rgba(239,68,68,.15); display: block; }
+.pay-inline-status { font-size: 12px; color: var(--text-secondary); }
+.pay-muted { color: var(--text-tertiary); font-size: 13px; padding: 20px 0; text-align: center; }
+.pay-error-text { color: var(--red); font-size: 13px; padding: 20px 0; text-align: center; }
 
 /* ---- Mobile ---- */
 @media (max-width: 768px) {
@@ -407,6 +473,10 @@
     .pay-amount { font-size: 14px; }
     .pay-filters { flex-direction: column; }
     .pay-filters input { min-width: 100%; }
+    .pay-date-filters { gap: 4px; }
+    .pay-date-chip { padding: 5px 10px; font-size: 10px; }
+    .pay-date-range { flex-wrap: wrap; gap: 4px; }
+    .pay-date-input { width: 110px; }
 }
 @media (max-width: 480px) {
     .pay-mode-btn { padding: 6px 12px; font-size: 11px; }
@@ -494,6 +564,20 @@
                 <button type="button" class="pay-tab pay-gen-tab active" data-status="">Wszystkie</button>
                 <button type="button" class="pay-tab pay-gen-tab" data-status="pending">Nieopłacone</button>
                 <button type="button" class="pay-tab pay-gen-tab" data-status="paid">Opłacone</button>
+            </div>
+        </div>
+        <div class="pay-date-filters" id="gen-date-filters">
+            <button type="button" class="pay-date-chip active" data-period="all">Wszystko</button>
+            <button type="button" class="pay-date-chip" data-period="7">7 dni</button>
+            <button type="button" class="pay-date-chip" data-period="30">30 dni</button>
+            <button type="button" class="pay-date-chip" data-period="60">60 dni</button>
+            <button type="button" class="pay-date-chip" data-period="90">90 dni</button>
+            <div class="pay-date-sep"></div>
+            <div class="pay-date-range">
+                <span class="pay-date-label">Od</span>
+                <input type="date" class="pay-date-input" id="gen-date-from">
+                <span class="pay-date-label">Do</span>
+                <input type="date" class="pay-date-input" id="gen-date-to">
             </div>
         </div>
         <div class="pay-filters">
@@ -682,6 +766,8 @@
         let genMode = 'single';
         let genStatusFilter = '';
         let genSearchFilter = '';
+        let genDateFrom = '';
+        let genDateTo = '';
         let allGenPayments = [];
         let confTab = 'pending';
 
@@ -780,6 +866,12 @@
                     (p.user_email && p.user_email.toLowerCase().includes(s))
                 );
             }
+            if (genDateFrom) {
+                data = data.filter(p => p.created_at && p.created_at.slice(0, 10) >= genDateFrom);
+            }
+            if (genDateTo) {
+                data = data.filter(p => p.created_at && p.created_at.slice(0, 10) <= genDateTo);
+            }
             if (!data.length) {
                 list.innerHTML = '<p class="pay-muted">Brak płatności.</p>';
                 return;
@@ -830,6 +922,45 @@
         document.getElementById('gen-filter-reset')?.addEventListener('click', () => {
             document.getElementById('gen-filter-search').value = '';
             genSearchFilter = '';
+            renderGenerated();
+        });
+
+        // --- Date period chips ---
+        document.querySelectorAll('#gen-date-filters .pay-date-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('#gen-date-filters .pay-date-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const period = chip.dataset.period;
+                const dateFrom = document.getElementById('gen-date-from');
+                const dateTo = document.getElementById('gen-date-to');
+                if (period === 'all') {
+                    genDateFrom = '';
+                    genDateTo = '';
+                    dateFrom.value = '';
+                    dateTo.value = '';
+                } else {
+                    const days = parseInt(period);
+                    const now = new Date();
+                    const from = new Date(now);
+                    from.setDate(from.getDate() - days);
+                    genDateFrom = from.toISOString().slice(0, 10);
+                    genDateTo = now.toISOString().slice(0, 10);
+                    dateFrom.value = genDateFrom;
+                    dateTo.value = genDateTo;
+                }
+                renderGenerated();
+            });
+        });
+
+        // --- Custom date range ---
+        document.getElementById('gen-date-from')?.addEventListener('change', function() {
+            genDateFrom = this.value;
+            document.querySelectorAll('#gen-date-filters .pay-date-chip').forEach(c => c.classList.remove('active'));
+            renderGenerated();
+        });
+        document.getElementById('gen-date-to')?.addEventListener('change', function() {
+            genDateTo = this.value;
+            document.querySelectorAll('#gen-date-filters .pay-date-chip').forEach(c => c.classList.remove('active'));
             renderGenerated();
         });
 

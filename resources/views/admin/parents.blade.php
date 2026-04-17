@@ -1,6 +1,52 @@
 @extends('layouts.app')
 
 @section('header', 'Rodzice')
+@section('breadcrumb-parent', 'Zawodnicy')
+@section('breadcrumb-parent-url', '/admin/children')
+
+@push('styles')
+<style>
+.pr-page { max-width:1100px; margin:0 auto; }
+.pr-toolbar { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+.pr-input { flex:1; min-width:200px; padding:10px 14px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--bg); color:var(--text); font-size:14px; font-family:inherit; transition:border-color var(--ease); }
+.pr-input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-muted); }
+.pr-muted { color:var(--text-secondary); text-align:center; padding:40px 0; }
+.pr-list { display:flex; flex-direction:column; gap:16px; }
+
+.pr-card { background:var(--bg-elevated); border:1px solid var(--border); border-radius:var(--r-md); overflow:hidden; transition:border-color var(--ease); }
+.pr-card:hover { border-color:var(--accent); }
+.pr-card-head { display:flex; align-items:center; gap:14px; padding:16px 20px; cursor:pointer; }
+.pr-avatar { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#a07c1c); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; color:#000; flex-shrink:0; }
+.pr-info { flex:1; min-width:0; }
+.pr-name { font-weight:600; font-size:15px; color:var(--text); }
+.pr-meta { font-size:12px; color:var(--text-secondary); margin-top:2px; display:flex; gap:16px; flex-wrap:wrap; }
+.pr-badge { background:var(--accent-muted); color:var(--accent); padding:2px 10px; border-radius:var(--r-pill); font-size:12px; font-weight:600; flex-shrink:0; }
+.pr-toggle { color:var(--text-secondary); font-size:20px; transition:transform var(--ease); padding:4px; }
+.pr-card.open .pr-toggle { transform:rotate(180deg); }
+
+.pr-children { display:none; padding:0 20px 16px; border-top:1px solid var(--border); }
+.pr-card.open .pr-children { display:block; }
+.pr-children-title { font-size:12px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px; margin:12px 0 8px; }
+.pr-child-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--border); }
+.pr-child-row:last-child { border-bottom:none; }
+.pr-child-avatar { width:32px; height:32px; border-radius:50%; background:var(--bg-surface); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--accent); flex-shrink:0; }
+.pr-child-info { flex:1; min-width:0; }
+.pr-child-name { font-size:14px; color:var(--text); }
+.pr-child-name a { color:var(--accent); text-decoration:none; }
+.pr-child-name a:hover { text-decoration:underline; }
+.pr-child-age { font-size:12px; color:var(--text-secondary); }
+.pr-child-groups { display:flex; gap:6px; flex-wrap:wrap; }
+.pr-group-pill { font-size:11px; padding:2px 8px; border-radius:var(--r-sm); background:var(--accent-muted); color:var(--accent); border:1px solid rgba(212,175,55,.2); }
+.pr-empty-children { color:var(--text-tertiary); font-size:13px; padding:8px 0; }
+.pr-count { color:var(--text-secondary); font-size:13px; margin-bottom:8px; }
+
+@media(max-width:640px){
+    .pr-card-head { padding:12px 14px; }
+    .pr-meta { flex-direction:column; gap:2px; }
+    .pr-child-row { flex-wrap:wrap; }
+}
+</style>
+@endpush
 
 @section('content')
 <div class="pr-page">
@@ -12,48 +58,6 @@
         <p class="pr-muted">Ładowanie…</p>
     </div>
 </div>
-
-<style>
-.pr-page { max-width:1100px; margin:0 auto; }
-.pr-toolbar { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
-.pr-input { flex:1; min-width:200px; padding:10px 14px; border:1px solid #333; border-radius:8px; background:#1a1a1a; color:#f0f0f0; font-size:14px; }
-.pr-input:focus { outline:none; border-color:#D4AF37; }
-.pr-muted { color:#888; text-align:center; padding:40px 0; }
-.pr-list { display:flex; flex-direction:column; gap:16px; }
-
-.pr-card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; overflow:hidden; transition:border-color .2s; }
-.pr-card:hover { border-color:#D4AF37; }
-.pr-card-head { display:flex; align-items:center; gap:14px; padding:16px 20px; cursor:pointer; }
-.pr-avatar { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#D4AF37,#a07c1c); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; color:#000; flex-shrink:0; }
-.pr-info { flex:1; min-width:0; }
-.pr-name { font-weight:600; font-size:15px; color:#f0f0f0; }
-.pr-meta { font-size:12px; color:#888; margin-top:2px; display:flex; gap:16px; flex-wrap:wrap; }
-.pr-badge { background:#D4AF3722; color:#D4AF37; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; flex-shrink:0; }
-.pr-toggle { color:#888; font-size:20px; transition:transform .2s; padding:4px; }
-.pr-card.open .pr-toggle { transform:rotate(180deg); }
-
-.pr-children { display:none; padding:0 20px 16px; border-top:1px solid #2a2a2a; }
-.pr-card.open .pr-children { display:block; }
-.pr-children-title { font-size:12px; color:#888; text-transform:uppercase; letter-spacing:1px; margin:12px 0 8px; }
-.pr-child-row { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid #1f1f1f; }
-.pr-child-row:last-child { border-bottom:none; }
-.pr-child-avatar { width:32px; height:32px; border-radius:50%; background:#2a2a2a; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:#D4AF37; flex-shrink:0; }
-.pr-child-info { flex:1; min-width:0; }
-.pr-child-name { font-size:14px; color:#f0f0f0; }
-.pr-child-name a { color:#D4AF37; text-decoration:none; }
-.pr-child-name a:hover { text-decoration:underline; }
-.pr-child-age { font-size:12px; color:#888; }
-.pr-child-groups { display:flex; gap:6px; flex-wrap:wrap; }
-.pr-group-pill { font-size:11px; padding:2px 8px; border-radius:8px; background:#D4AF3715; color:#D4AF37; border:1px solid #D4AF3733; }
-.pr-empty-children { color:#666; font-size:13px; padding:8px 0; }
-.pr-count { color:#888; font-size:13px; margin-bottom:8px; }
-
-@media(max-width:640px){
-    .pr-card-head { padding:12px 14px; }
-    .pr-meta { flex-direction:column; gap:2px; }
-    .pr-child-row { flex-wrap:wrap; }
-}
-</style>
 @endsection
 
 @push('scripts')

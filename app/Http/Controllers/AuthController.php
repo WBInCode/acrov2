@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use App\Models\User;
+use App\Mail\NewRegistrationMail;
 use Illuminate\Validation\Rules;
 
 class AuthController extends Controller
@@ -60,6 +62,21 @@ class AuthController extends Controller
             'role' => 'msc_user',
             'is_active' => false, // Require approval
         ]);
+
+        // Email notification to admins
+        try {
+            $admins = User::where('role', 'msc_admin')->where('is_active', true)->get();
+            $registeredName = trim($request->first_name . ' ' . $request->last_name);
+            foreach ($admins as $admin) {
+                Mail::to($admin->email)->send(new NewRegistrationMail(
+                    $registeredName,
+                    $request->email,
+                    url('/approvals')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (new registration): ' . $e->getMessage());
+        }
 
         // We don't auto-login pending users
         return response()->json([

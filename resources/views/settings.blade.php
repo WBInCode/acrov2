@@ -1,31 +1,33 @@
 @extends('layouts.app')
 @section('header', auth()->user()->role === 'msc_admin' ? 'Ustawienia' : 'Moje Konto')
+@section('breadcrumb-parent', 'Mój profil')
+@section('breadcrumb-parent-url', '/dashboard')
 
 @push('styles')
 <style>
 /* ================================================
-   Settings — Premium Dark Theme
+   Settings — Design System
    ================================================ */
 .set-page { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 
 .set-card {
-    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
-    border: 1px solid #1c1c1c;
-    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 22px 24px;
 }
 .set-card-hd { margin-bottom: 14px; }
 .set-title {
     font-size: 15px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     margin: 0 0 3px;
     display: flex;
     align-items: center;
     gap: 8px;
 }
 .set-title svg { opacity: .7; flex-shrink: 0; }
-.set-desc { font-size: 12px; color: #555; margin: 0; }
+.set-desc { font-size: 12px; color: var(--text-tertiary); margin: 0; }
 
 /* ---- Profile header ---- */
 .set-profile {
@@ -34,24 +36,24 @@
     gap: 14px;
     margin-bottom: 18px;
     padding-bottom: 16px;
-    border-bottom: 1px solid #1a1a1a;
+    border-bottom: 1px solid var(--border);
 }
 .set-avatar {
     width: 50px;
     height: 50px;
-    border-radius: 14px;
-    background: rgba(212,175,55,.12);
+    border-radius: var(--r-lg);
+    background: var(--accent-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 17px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     flex-shrink: 0;
     letter-spacing: .5px;
 }
-.set-profile-details h3 { margin: 0; font-size: 15px; font-weight: 700; color: #f0f0f0; }
-.set-profile-details p { margin: 2px 0 4px; font-size: 12px; color: #555; }
+.set-profile-details h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.set-profile-details p { margin: 2px 0 4px; font-size: 12px; color: var(--text-tertiary); }
 .set-role {
     display: inline-block;
     font-size: 10px;
@@ -59,9 +61,9 @@
     text-transform: uppercase;
     letter-spacing: .7px;
     padding: 2px 10px;
-    border-radius: 7px;
-    background: rgba(212,175,55,.1);
-    color: #D4AF37;
+    border-radius: var(--r-xs);
+    background: var(--accent-muted);
+    color: var(--accent);
 }
 
 /* ---- Form fields ---- */
@@ -70,7 +72,7 @@
     display: block;
     font-size: 10px;
     font-weight: 600;
-    color: #555;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: .7px;
     margin-bottom: 5px;
@@ -78,21 +80,21 @@
 .set-input, .set-select {
     width: 100%;
     padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid #222;
-    background: #0a0a0a;
-    color: #ddd;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     font-size: 13px;
     font-family: inherit;
-    transition: border-color .15s;
+    transition: border-color var(--ease);
     box-sizing: border-box;
 }
 .set-input:focus, .set-select:focus {
-    border-color: #D4AF37;
+    border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+    box-shadow: 0 0 0 2px var(--accent-muted);
 }
-.set-help { font-size: 11px; color: #444; margin-top: 4px; }
+.set-help { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
 
 /* ---- Buttons ---- */
 .set-btn {
@@ -101,27 +103,27 @@
     gap: 5px;
     height: 36px;
     padding: 0 18px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     border: none;
     font-size: 12px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--ease);
     white-space: nowrap;
 }
-.set-btn-gold { background: #D4AF37; color: #000; }
-.set-btn-gold:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
-.set-btn-ghost { background: rgba(255,255,255,.04); color: #888; border: 1px solid #222; }
-.set-btn-ghost:hover { border-color: #444; color: #ddd; }
-.set-btn-sm { height: 28px; padding: 0 10px; font-size: 11px; border-radius: 7px; }
-.set-btn-danger { background: rgba(239,68,68,.06); color: #f87171; border: 1px solid rgba(239,68,68,.2); }
+.set-btn-gold { background: var(--accent); color: #000; }
+.set-btn-gold:hover { filter: brightness(1.12); box-shadow: 0 2px 12px var(--accent-glow); }
+.set-btn-ghost { background: rgba(255,255,255,.04); color: var(--text-secondary); border: 1px solid var(--border); }
+.set-btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+.set-btn-sm { height: 28px; padding: 0 10px; font-size: 11px; border-radius: var(--r-xs); }
+.set-btn-danger { background: var(--red-muted); color: var(--red); border: 1px solid rgba(239,68,68,.2); }
 .set-btn-danger:hover { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); }
 
 .set-actions { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
-.set-status { font-size: 12px; color: #555; }
-.set-status.msc-text-error { color: #f87171; }
-.set-status.msc-text-success { color: #4ade80; }
+.set-status { font-size: 12px; color: var(--text-tertiary); }
+.set-status.msc-text-error { color: var(--red); }
+.set-status.msc-text-success { color: var(--green); }
 
 /* ---- Children ---- */
 .set-children-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
@@ -130,34 +132,34 @@
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    background: #111;
-    border: 1px solid #1a1a1a;
-    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
     padding: 12px 14px;
-    transition: border-color .15s;
+    transition: border-color var(--ease);
 }
-.set-child-card:hover { border-color: #252525; }
+.set-child-card:hover { border-color: var(--border-hover); }
 .set-child-info { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 0; }
 .set-child-avatar {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
-    background: rgba(212,175,55,.12);
+    border-radius: var(--r-sm);
+    background: var(--accent-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     flex-shrink: 0;
 }
-.set-child-name { font-weight: 700; font-size: 13px; color: #eee; }
-.set-child-meta { font-size: 11px; color: #555; display: flex; gap: 8px; margin-top: 2px; }
+.set-child-name { font-weight: 700; font-size: 13px; color: var(--text); }
+.set-child-meta { font-size: 11px; color: var(--text-tertiary); display: flex; gap: 8px; margin-top: 2px; }
 .set-child-meta svg { vertical-align: -1px; margin-right: 2px; }
-.set-child-notes { font-size: 11px; color: #444; margin-top: 2px; }
-.set-child-empty { text-align: center; color: #444; padding: 24px; font-size: 13px; }
+.set-child-notes { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.set-child-empty { text-align: center; color: var(--text-tertiary); padding: 24px; font-size: 13px; }
 
-.set-add-title { font-size: 12px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
+.set-add-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
 .set-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 160px;
@@ -182,7 +184,7 @@
     <div class="set-card">
         <div class="set-card-hd">
             <h2 class="set-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 Mój profil
             </h2>
             <p class="set-desc">Twoje dane osobowe i kontaktowe</p>
@@ -222,7 +224,7 @@
     <div class="set-card">
         <div class="set-card-hd">
             <h2 class="set-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
                 Zmiana hasła
             </h2>
             <p class="set-desc">Aktualizuj swoje hasło logowania</p>
@@ -252,7 +254,7 @@
     <div class="set-card">
         <div class="set-card-hd">
             <h2 class="set-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
                 Moi zawodnicy
             </h2>
             <p class="set-desc">Dodawaj i zarządzaj profilami zawodników powiązanymi z Twoim kontem</p>
@@ -297,7 +299,7 @@
     <div class="set-card">
         <div class="set-card-hd">
             <h2 class="set-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
                 Ustawienia systemu
             </h2>
             <p class="set-desc">Konfiguracja systemu (tylko admin)</p>

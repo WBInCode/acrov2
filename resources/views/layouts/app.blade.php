@@ -11,7 +11,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Assets -->
+    <!-- Design System (v3) -->
+    <link rel="stylesheet" href="{{ asset('assets/design-system.css') }}?v={{ filemtime(public_path('assets/design-system.css')) }}">
+    <!-- Legacy compat -->
     <link rel="stylesheet" href="{{ asset('assets/dashboard-v2.css') }}?v={{ filemtime(public_path('assets/dashboard-v2.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/schedule-new.css') }}?v={{ filemtime(public_path('assets/schedule-new.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/notifications.css') }}">
@@ -31,8 +33,17 @@
 
         <main class="main">
             <header class="topbar">
-                <h1 class="topbar-title">@yield('header', 'Pulpit')</h1>
+                <div class="topbar-left">
+                    <nav class="topbar-breadcrumb">
+                        @hasSection('breadcrumb-parent')
+                            <a href="@yield('breadcrumb-parent-url', '/dashboard')" class="tb-parent">@yield('breadcrumb-parent')</a>
+                            <span class="tb-sep">›</span>
+                        @endif
+                        <span class="tb-current">@yield('header', 'Pulpit')</span>
+                    </nav>
+                </div>
                 <div class="topbar-actions">
+                    @yield('topbar-actions')
                     <div class="topbar-user">
                         <div class="avatar">{{ substr(Auth::user()->first_name, 0, 1) }}{{ substr(Auth::user()->last_name, 0, 1) }}</div>
                         <span class="topbar-name">{{ Auth::user()->first_name }}</span>

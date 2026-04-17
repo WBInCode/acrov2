@@ -7,7 +7,9 @@ use App\Models\Enrollment;
 use App\Models\ChildEnrollment;
 use App\Models\User;
 use App\Models\Child;
+use App\Mail\ChildEnrolledMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class GroupsController extends Controller
 {
@@ -270,6 +272,25 @@ class GroupsController extends Controller
                     'enrolled_at' => now(),
                 ]
             );
+        }
+
+        // Email notification
+        try {
+            $group = Group::with('classType')->find($groupId);
+            $parent = User::find($validated['athlete_id']);
+            if ($parent && $parent->email) {
+                $childName = $childId ? (Child::find($childId)->full_name ?? 'Uczestnik') : trim(($parent->first_name ?? '') . ' ' . ($parent->last_name ?? ''));
+                $groupName = $group->name ?? 'Grupa';
+                $classTypeName = $group->classType->name ?? '';
+                Mail::to($parent->email)->send(new ChildEnrolledMail(
+                    $childName,
+                    $groupName,
+                    $classTypeName,
+                    url('/schedule')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (addMember): ' . $e->getMessage());
         }
 
         return response()->json(['success' => true]);

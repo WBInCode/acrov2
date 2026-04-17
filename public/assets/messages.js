@@ -404,12 +404,16 @@
   }
   function openBroadcast(){
     if(document.querySelector('.msc-msg-compose')){ document.querySelector('.msc-msg-compose').remove(); }
+    list.innerHTML = '';
     const wrap = document.createElement('div'); wrap.className='msc-msg-compose';
     wrap.innerHTML = ''+
       '<form class="msc-msg-form" autocomplete="off">'
       + '<div class="msc-grid-2 msc-bc-layout">'
       +   '<div class="msc-box msc-bc-box">'
       +     '<div class="msc-box-head">Odbiorcy</div>'
+      +     '<div class="msc-row msc-bc-group-row" style="margin-bottom:4px">'
+      +       '<select class="msc-bc-group-select" style="width:100%;padding:8px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:inherit;cursor:pointer"><option value="">— Wybierz grupę aby zaznaczyć —</option></select>'
+      +     '</div>'
       +     '<div class="msc-row"><input type="text" placeholder="Szukaj uczestników..." class="msc-bc-search" aria-label="Szukaj uczestników"></div>'
       +     '<div class="msc-row msc-bc-toolbar"><div><span class="msc-bc-count">0 zaznaczonych</span></div><div><a href="#" class="msc-link msc-bc-all">Zaznacz wszystkich</a> • <a href="#" class="msc-link msc-bc-none">Odznacz wszystkich</a></div></div>'
       +     '<div class="msc-row"><div class="msc-bc-recipients"></div></div>'
@@ -425,8 +429,48 @@
       + '</form>';
     const host = document.querySelector('.msc-msg-shell') || document.body; host.appendChild(wrap);
     const form = wrap.querySelector('form'); const search = wrap.querySelector('.msc-bc-search'); const listbox = wrap.querySelector('.msc-bc-recipients'); const subj = wrap.querySelector('.msc-bc-subject'); const body = wrap.querySelector('.msc-bc-body'); const email = wrap.querySelector('.msc-bc-email'); const cancel = wrap.querySelector('[data-cancel]'); const countEl = wrap.querySelector('.msc-bc-count'); const selAll = wrap.querySelector('.msc-bc-all'); const noneAll = wrap.querySelector('.msc-bc-none');
+    const groupSelect = wrap.querySelector('.msc-bc-group-select');
     let t=null;
+    let groupsData = [];
     function updateCount(){ const n = listbox.querySelectorAll('input[type="checkbox"]:checked').length; if(countEl) countEl.textContent = n+ (n===1?' zaznaczony':' zaznaczonych'); }
+
+    // Load groups for the dropdown
+    api('messages/groups')
+      .then(function(groups){
+        groupsData = groups || [];
+        groups.forEach(function(g){
+          const opt = document.createElement('option');
+          opt.value = g.id;
+          opt.textContent = (g.class_type_name ? g.class_type_name + ' · ' : '') + g.name + ' (' + g.member_count + ' os.)';
+          groupSelect.appendChild(opt);
+        });
+      })
+      .catch(function(){});
+
+    // When group is selected, check its members in the list
+    groupSelect.addEventListener('change', function(){
+      const gid = parseInt(groupSelect.value, 10);
+      if(!gid){ return; }
+      const group = groupsData.find(function(g){ return g.id === gid; });
+      if(!group || !group.members) return;
+      const memberIds = group.members.map(function(m){ return String(m.id); });
+      // First uncheck all
+      listbox.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+        cb.checked = false;
+        var row = cb.closest('.msc-bc-item');
+        if(row) row.classList.remove('checked');
+      });
+      // Check matching
+      listbox.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
+        if(memberIds.indexOf(cb.value) !== -1){
+          cb.checked = true;
+          var row = cb.closest('.msc-bc-item');
+          if(row) row.classList.add('checked');
+        }
+      });
+      updateCount();
+    });
+
     function loadParticipants(q){
       setStatus('Ładowanie uczestników...');
       const qs=new URLSearchParams(); qs.set('type','participant'); if(q) qs.set('s',q); qs.set('limit','80');

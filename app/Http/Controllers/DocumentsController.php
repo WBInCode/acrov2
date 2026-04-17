@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\DocumentSubmission;
+use App\Models\User;
+use App\Mail\NewDocumentMail;
+use App\Mail\DocumentReviewedMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentsController extends Controller
@@ -176,6 +180,23 @@ class DocumentsController extends Controller
 
         $doc = Document::create($data);
 
+        // Email notification to all active users
+        try {
+            $activeUsers = User::where('is_active', true)->where('id', '!=', $user->id)->get();
+            foreach ($activeUsers as $activeUser) {
+                try {
+                    Mail::to($activeUser->email)->send(new NewDocumentMail(
+                        $request->title,
+                        url('/documents')
+                    ));
+                } catch (\Throwable $e) {
+                    \Log::error('Email notification failed (new document to ' . $activeUser->email . '): ' . $e->getMessage());
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (new document): ' . $e->getMessage());
+        }
+
         return response()->json(['success' => true, 'message' => 'Dokument utworzony.', 'id' => $doc->id]);
     }
 
@@ -287,6 +308,22 @@ class DocumentsController extends Controller
             'reviewed_at' => now(),
             'note'        => $request->note,
         ]);
+
+        // Email notification to document submitter
+        try {
+            $submitter = User::find($sub->user_id);
+            $document = Document::find($sub->document_id);
+            if ($submitter && $submitter->email) {
+                Mail::to($submitter->email)->send(new DocumentReviewedMail(
+                    $document->title ?? 'Dokument',
+                    $request->status,
+                    $request->note,
+                    url('/documents')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (document reviewed): ' . $e->getMessage());
+        }
 
         return response()->json(['success' => true, 'message' => $request->status === 'approved' ? 'Zaakceptowano.' : 'Odrzucono.']);
     }

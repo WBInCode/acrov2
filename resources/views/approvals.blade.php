@@ -1,5 +1,95 @@
 @extends('layouts.app')
 @section('header', 'Zarządzanie użytkownikami')
+@section('breadcrumb-parent', 'Zarządzanie')
+@section('breadcrumb-parent-url', '/dashboard')
+
+@push('styles')
+<style>
+.usr-page { max-width: 1000px; margin: 0 auto; }
+.usr-section { margin-bottom: 32px; }
+.usr-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+.usr-section-title { font-size: 17px; font-weight: 700; color: var(--text); margin: 0; display: flex; align-items: center; gap: 8px; }
+.usr-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.usr-dot-warn { background: var(--yellow); }
+.usr-dot-ok { background: var(--green); }
+.usr-count { font-size: 12px; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: var(--r-sm); font-weight: 600; color: var(--text-secondary); }
+.usr-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.usr-search { flex: 1; min-width: 200px; padding: 8px 14px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; transition: border-color var(--ease); }
+.usr-search:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-muted); }
+.usr-search::placeholder { color: var(--text-tertiary); }
+.usr-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.usr-filter-btn { padding: 5px 14px; border-radius: var(--r-pill); border: 1px solid var(--border); background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 12px; transition: all var(--ease); font-family: inherit; }
+.usr-filter-btn:hover { border-color: var(--border-hover); color: var(--text); }
+.usr-filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.usr-list { display: flex; flex-direction: column; gap: 8px; }
+.usr-empty { text-align: center; color: var(--text-tertiary); padding: 28px; font-size: 14px; }
+
+/* User card */
+.usr-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: all var(--ease); }
+.usr-card:hover { border-color: var(--border-hover); background: var(--bg-surface); }
+.usr-card.pending { border-left: 3px solid var(--yellow); }
+.usr-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
+.usr-avatar.admin { background: var(--red-muted); color: var(--red); }
+.usr-avatar.moderator { background: var(--blue-muted); color: var(--blue); }
+.usr-avatar.user { background: var(--accent-muted); color: var(--accent); }
+.usr-info { flex: 1; min-width: 0; }
+.usr-name { font-weight: 600; font-size: 14px; color: var(--text); }
+.usr-name a { color: inherit; text-decoration: none; }
+.usr-name a:hover { text-decoration: underline; }
+.usr-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.usr-role-pill { display: inline-block; padding: 2px 10px; border-radius: var(--r-sm); font-size: 11px; font-weight: 600; }
+.usr-role-pill.admin { background: var(--red-muted); color: var(--red); }
+.usr-role-pill.moderator { background: var(--blue-muted); color: var(--blue); }
+.usr-role-pill.user { background: var(--accent-muted); color: var(--accent); }
+.usr-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+.usr-btn { padding: 7px 16px; border-radius: var(--r-sm); border: none; cursor: pointer; font-size: 12px; font-weight: 600; transition: all var(--ease); white-space: nowrap; font-family: inherit; }
+.usr-btn-accent { background: var(--accent); color: #000; }
+.usr-btn-accent:hover { filter: brightness(1.1); }
+.usr-btn-ghost { background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--border); }
+.usr-btn-ghost:hover { background: rgba(255,255,255,.12); color: var(--text); }
+.usr-btn-success { background: var(--green-muted); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+.usr-btn-success:hover { background: rgba(34,197,94,.25); }
+.usr-btn-danger { background: var(--red-muted); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+.usr-btn-danger:hover:not(:disabled) { background: rgba(239,68,68,.25); }
+.usr-btn-danger:disabled { opacity: .4; cursor: not-allowed; }
+.usr-btn-sm { padding: 5px 12px; font-size: 11px; }
+
+/* Modals */
+.usr-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.usr-modal { background: var(--bg-elevated); border-radius: var(--r-lg); width: 100%; max-width: 520px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+.usr-modal-sm { max-width: 400px; }
+.usr-modal-header { padding: 20px 24px 14px; display: flex; justify-content: space-between; align-items: center; }
+.usr-modal-header h3 { font-size: 17px; font-weight: 700; color: var(--text); margin: 0; }
+.usr-modal-close { background: none; border: none; color: var(--text-secondary); font-size: 22px; cursor: pointer; padding: 0 4px; }
+.usr-modal-close:hover { color: var(--text); }
+.usr-modal form, .usr-role-options, .usr-role-user, #usr-danger-body { padding: 0 24px 20px; }
+.usr-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.usr-field { margin-bottom: 12px; }
+.usr-field label { display: block; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
+.usr-field input, .usr-field select { width: 100%; padding: 8px 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; font-family: inherit; box-sizing: border-box; transition: border-color var(--ease); }
+.usr-field input:focus, .usr-field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-muted); }
+.usr-form-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 24px 20px; }
+.usr-role-user { font-size: 14px; color: var(--text); margin-bottom: 12px; padding-top: 0; }
+.usr-role-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--border); cursor: pointer; transition: all var(--ease); margin-bottom: 8px; }
+.usr-role-opt:hover { background: var(--bg-hover); border-color: var(--border-hover); }
+.usr-role-opt.current { border-color: var(--accent); background: var(--accent-muted); }
+.usr-role-opt-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.usr-role-opt-info { flex: 1; }
+.usr-role-opt-name { font-weight: 600; font-size: 13px; color: var(--text); }
+.usr-role-opt-desc { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+#usr-danger-body { font-size: 13px; color: var(--text); line-height: 1.5; }
+#usr-danger-body strong { color: var(--red); }
+.usr-danger-timer { font-size: 12px; color: var(--text-tertiary); padding: 0 24px 8px; }
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+    .usr-card { flex-wrap: wrap; }
+    .usr-actions { width: 100%; justify-content: flex-end; }
+    .usr-form-grid { grid-template-columns: 1fr; }
+    .usr-toolbar { flex-direction: column; }
+}
+</style>
+@endpush
 
 @section('content')
 <div class="usr-page">
@@ -122,88 +212,6 @@
     </div>
 </div>
 
-<style>
-.usr-page { max-width: 1000px; margin: 0 auto; }
-.usr-section { margin-bottom: 32px; }
-.usr-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-.usr-section-title { font-size: 17px; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
-.usr-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.usr-dot-warn { background: #facc15; }
-.usr-dot-ok { background: #4ade80; }
-.usr-count { font-size: 12px; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 10px; font-weight: 600; color: #aaa; }
-.usr-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-.usr-search { flex: 1; min-width: 200px; padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #fff; font-size: 13px; }
-.usr-search::placeholder { color: #666; }
-.usr-filters { display: flex; gap: 6px; flex-wrap: wrap; }
-.usr-filter-btn { padding: 5px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: transparent; color: #aaa; cursor: pointer; font-size: 12px; transition: all .2s; }
-.usr-filter-btn.active { background: var(--accent, #D4AF37); color: #000; border-color: var(--accent); font-weight: 600; }
-.usr-list { display: flex; flex-direction: column; gap: 8px; }
-.usr-empty { text-align: center; color: #666; padding: 28px; font-size: 14px; }
-
-/* User card */
-.usr-card { background: rgba(255,255,255,.04); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; transition: background .15s; }
-.usr-card:hover { background: rgba(255,255,255,.06); }
-.usr-card.pending { border-left: 3px solid #facc15; }
-.usr-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex-shrink: 0; }
-.usr-avatar.admin { background: rgba(239,68,68,.2); color: #f87171; }
-.usr-avatar.moderator { background: rgba(59,130,246,.2); color: #60a5fa; }
-.usr-avatar.user { background: rgba(212,175,55,.2); color: #D4AF37; }
-.usr-info { flex: 1; min-width: 0; }
-.usr-name { font-weight: 600; font-size: 14px; color: #fff; }
-.usr-name a { color: inherit; text-decoration: none; }
-.usr-name a:hover { text-decoration: underline; }
-.usr-meta { font-size: 12px; color: #888; margin-top: 2px; }
-.usr-role-pill { display: inline-block; padding: 2px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; }
-.usr-role-pill.admin { background: rgba(239,68,68,.15); color: #f87171; }
-.usr-role-pill.moderator { background: rgba(59,130,246,.15); color: #60a5fa; }
-.usr-role-pill.user { background: rgba(212,175,55,.15); color: #D4AF37; }
-.usr-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
-.usr-btn { padding: 7px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; transition: all .15s; white-space: nowrap; }
-.usr-btn-accent { background: var(--accent, #D4AF37); color: #000; }
-.usr-btn-accent:hover { filter: brightness(1.1); }
-.usr-btn-ghost { background: rgba(255,255,255,.08); color: #ccc; border: 1px solid rgba(255,255,255,.1); }
-.usr-btn-ghost:hover { background: rgba(255,255,255,.12); color: #fff; }
-.usr-btn-success { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
-.usr-btn-success:hover { background: rgba(34,197,94,.25); }
-.usr-btn-danger { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
-.usr-btn-danger:hover:not(:disabled) { background: rgba(239,68,68,.25); }
-.usr-btn-danger:disabled { opacity: .4; cursor: not-allowed; }
-.usr-btn-sm { padding: 5px 12px; font-size: 11px; }
-
-/* Modals */
-.usr-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px; }
-.usr-modal { background: #1a1a1f; border-radius: 16px; width: 100%; max-width: 520px; box-shadow: 0 24px 64px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.08); }
-.usr-modal-sm { max-width: 400px; }
-.usr-modal-header { padding: 20px 24px 14px; display: flex; justify-content: space-between; align-items: center; }
-.usr-modal-header h3 { font-size: 17px; font-weight: 700; color: #fff; margin: 0; }
-.usr-modal-close { background: none; border: none; color: #999; font-size: 22px; cursor: pointer; padding: 0 4px; }
-.usr-modal-close:hover { color: #fff; }
-.usr-modal form, .usr-role-options, .usr-role-user, #usr-danger-body { padding: 0 24px 20px; }
-.usr-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.usr-field { margin-bottom: 12px; }
-.usr-field label { display: block; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: .3px; margin-bottom: 4px; }
-.usr-field input, .usr-field select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: #fff; font-size: 13px; }
-.usr-form-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 24px 20px; }
-.usr-role-user { font-size: 14px; color: #ccc; margin-bottom: 12px; padding-top: 0; }
-.usr-role-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); cursor: pointer; transition: all .15s; margin-bottom: 8px; }
-.usr-role-opt:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.15); }
-.usr-role-opt.current { border-color: var(--accent, #D4AF37); background: rgba(212,175,55,.06); }
-.usr-role-opt-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
-.usr-role-opt-info { flex: 1; }
-.usr-role-opt-name { font-weight: 600; font-size: 13px; color: #fff; }
-.usr-role-opt-desc { font-size: 11px; color: #888; margin-top: 1px; }
-#usr-danger-body { font-size: 13px; color: #ccc; line-height: 1.5; }
-#usr-danger-body strong { color: #f87171; }
-.usr-danger-timer { font-size: 12px; color: #666; padding: 0 24px 8px; }
-.hidden { display: none !important; }
-
-@media (max-width: 640px) {
-    .usr-card { flex-wrap: wrap; }
-    .usr-actions { width: 100%; justify-content: flex-end; }
-    .usr-form-grid { grid-template-columns: 1fr; }
-    .usr-toolbar { flex-direction: column; }
-}
-</style>
 @endsection
 
 @push('scripts')

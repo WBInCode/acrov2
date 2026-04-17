@@ -8,8 +8,10 @@ use App\Models\ChildAttendance;
 use App\Models\User;
 use App\Models\Group;
 use App\Models\TrainingSession;
+use App\Mail\ChildEnrolledMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 
 class ChildrenController extends Controller
 {
@@ -275,6 +277,23 @@ class ChildrenController extends Controller
             ['child_id' => $child->id, 'group_id' => $request->group_id],
             ['is_active' => true, 'enrolled_at' => now()->toDateString()]
         );
+
+        // Email notification to parent
+        try {
+            $group = Group::with('classType')->find($request->group_id);
+            $parent = $child->parent;
+            if ($parent && $parent->email) {
+                Mail::to($parent->email)->send(new ChildEnrolledMail(
+                    $child->full_name ?? ($child->first_name . ' ' . $child->last_name),
+                    $group->name ?? 'Grupa',
+                    $group->classType->name ?? '',
+                    url('/schedule')
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (enroll child): ' . $e->getMessage());
+        }
+
         return response()->json(['success' => true, 'message' => 'Zapisano do grupy.']);
     }
 

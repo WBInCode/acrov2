@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Mail\NewMessageMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class MessagesController extends Controller
 {
@@ -64,7 +66,25 @@ class MessagesController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        
+
+        // Email notification to recipient
+        try {
+            $recipient = User::find($validated['recipient_id']);
+            $sender = auth()->user();
+            if ($recipient && $recipient->email) {
+                $senderName = trim(($sender->first_name ?? '') . ' ' . ($sender->last_name ?? '')) ?: $sender->email;
+                $url = url('/messages');
+                Mail::to($recipient->email)->send(new NewMessageMail(
+                    $senderName,
+                    $validated['subject'] ?? '(bez tematu)',
+                    $validated['body'],
+                    $url
+                ));
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Email notification failed (new message): ' . $e->getMessage());
+        }
+
         return response()->json(['success' => true, 'id' => $id]);
     }
 
@@ -100,7 +120,27 @@ class MessagesController extends Controller
             ]);
             $count++;
         }
-        
+
+        // Email notifications to all recipients
+        $sender = auth()->user();
+        $senderName = trim(($sender->first_name ?? '') . ' ' . ($sender->last_name ?? '')) ?: $sender->email;
+        $url = url('/messages');
+        $recipients = User::whereIn('id', $validated['recipient_ids'])->get();
+        foreach ($recipients as $recipient) {
+            try {
+                if ($recipient->email) {
+                    Mail::to($recipient->email)->send(new NewMessageMail(
+                        $senderName,
+                        $validated['subject'] ?? '(bez tematu)',
+                        $validated['body'],
+                        $url
+                    ));
+                }
+            } catch (\Throwable $e) {
+                \Log::error('Email notification failed (broadcast to ' . $recipient->email . '): ' . $e->getMessage());
+            }
+        }
+
         return response()->json(['success' => true, 'count' => $count]);
     }
 
@@ -272,5 +312,74 @@ class MessagesController extends Controller
         DB::table('messages')->where('id', $id)->delete();
         
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Pobierz grupy z członkami (do wysyłki masowej)
+     * Tylko admin/moderator
+     */
+    public function getGroups()
+    {
+        if (!auth()->user()->isModerator()) {
+            return response()->json(['message' => 'Brak uprawnień.'], 403);
+        }
+
+        $groups = DB::table('groups')
+            ->leftJoin('class_types', 'groups.class_type_id', '=', 'class_types.id')
+            ->select('groups.id', 'groups.name', 'class_types.name as class_type_name')
+            ->orderBy('class_types.name')
+            ->orderBy('groups.name')
+            ->get();
+
+        foreach ($groups as $group) {
+            // Get enrolled users (direct enrollments)
+            $userIds = DB::table('enrollments')
+                ->where('group_id', $group->id)
+                ->where('is_active', true)
+                ->pluck('user_id')
+                ->toArray();
+
+            // Get parents of enrolled children
+            $parentIds = DB::table('child_enrollments')
+                ->join('children', 'child_enrollments.child_id', '=', 'children.id')
+                ->where('child_enrollments.group_id', $group->id)
+                ->where('child_enrollments.is_active', true)
+                ->whereNotNull('children.parent_id')
+                ->pluck('children.parent_id')
+                ->toArray();
+
+            // Get coaches
+            $coachIds = DB::table('group_coaches')
+                ->where('group_id', $group->id)
+                ->pluck('user_id')
+                ->toArray();
+
+            $allIds = array_values(array_unique(array_merge($userIds, $parentIds, $coachIds)));
+
+            // Remove current user from list
+            $allIds = array_filter($allIds, fn($id) => $id !== auth()->id());
+
+            $members = DB::table('users')
+                ->whereIn('id', $allIds)
+                ->select('id', 'first_name', 'last_name', 'email', 'role')
+                ->get()
+                ->map(function ($u) {
+                    return [
+                        'id' => $u->id,
+                        'display_name' => trim(($u->first_name ?? '') . ' ' . ($u->last_name ?? '')) ?: $u->email,
+                        'email' => $u->email,
+                        'role_label' => match($u->role) {
+                            'msc_admin' => 'Administrator',
+                            'msc_moderator' => 'Trener',
+                            default => 'Zawodnik',
+                        },
+                    ];
+                });
+
+            $group->member_count = count($members);
+            $group->members = $members->values();
+        }
+
+        return response()->json($groups);
     }
 }

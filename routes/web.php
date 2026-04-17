@@ -102,6 +102,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/messages', [App\Http\Controllers\MessagesController::class, 'send']);
         Route::post('/messages/broadcast', [App\Http\Controllers\MessagesController::class, 'broadcast']);
         Route::get('/messages/recipients', [App\Http\Controllers\MessagesController::class, 'getRecipients']);
+        Route::get('/messages/groups', [App\Http\Controllers\MessagesController::class, 'getGroups']);
         Route::get('/messages/{id}', [App\Http\Controllers\MessagesController::class, 'show'])->where('id', '[0-9]+');
         Route::patch('/messages/{id}/read', [App\Http\Controllers\MessagesController::class, 'markAsRead']);
         Route::delete('/messages/{id}', [App\Http\Controllers\MessagesController::class, 'destroy']);

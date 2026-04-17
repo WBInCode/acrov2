@@ -1,20 +1,22 @@
 @extends('layouts.app')
 @section('header', 'Wiadomości')
+@section('breadcrumb-parent', 'Komunikacja')
+@section('breadcrumb-parent-url', '/dashboard')
 
 @push('styles')
 <style>
 .msg-page { max-width: 960px; margin: 0 auto; }
 .msg-card {
-    background: linear-gradient(135deg, #131313 0%, #0f0f0f 100%);
-    border: 1px solid #1c1c1c;
-    border-radius: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 22px 24px;
 }
 .msc-msg-tabs {
     display: flex;
     gap: 2px;
-    background: #0a0a0a;
-    border-radius: 10px;
+    background: var(--bg);
+    border-radius: var(--r-sm);
     padding: 3px;
     margin-bottom: 18px;
     border-bottom: none;
@@ -22,24 +24,24 @@
 }
 .msc-msg-tab {
     padding: 8px 18px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     border: none;
     border-bottom: none;
     background: transparent;
-    color: #555;
+    color: var(--text-tertiary);
     font-size: 12px;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--ease);
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;
 }
-.msc-msg-tab:hover { color: #999; background: transparent; }
-.msc-msg-tab.active { background: rgba(212,175,55,.12); color: #D4AF37; border-bottom: none; }
-.msc-msg-tab-primary { color: #D4AF37; }
+.msc-msg-tab:hover { color: var(--text-secondary); background: transparent; }
+.msc-msg-tab.active { background: var(--accent-muted); color: var(--accent); border-bottom: none; }
+.msc-msg-tab-primary { color: var(--accent); }
 .msc-tab-icon { font-size: 14px; opacity: .6; width: auto; height: auto; }
 .msc-msg-tab.active .msc-tab-icon { opacity: 1; }
 .msc-tab-label { margin-left: 0; }
@@ -47,13 +49,13 @@
 .msc-msg-content { min-height: 300px; }
 .msc-msg-list { display: flex; flex-direction: column; gap: 8px; }
 .msc-msg-item {
-    background: #111;
-    border: 1px solid #1a1a1a;
-    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
     padding: 16px 18px;
-    transition: all .15s;
+    transition: all var(--ease);
 }
-.msc-msg-item:hover { border-color: #282828; background: #131313; }
+.msc-msg-item:hover { border-color: var(--border-hover); background: var(--bg-hover); }
 .msc-msg-item.msc-msg-read { opacity: 0.5; }
 .msc-msg-item-header {
     display: flex;
@@ -62,16 +64,16 @@
     gap: 10px;
     margin-bottom: 6px;
 }
-.msc-msg-subject { font-size: 14px; font-weight: 700; color: #f0f0f0; }
-.msc-msg-meta { font-size: 11px; color: #555; white-space: nowrap; }
-.msc-msg-body { font-size: 13px; color: #888; line-height: 1.6; }
+.msc-msg-subject { font-size: 14px; font-weight: 700; color: var(--text); }
+.msc-msg-meta { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+.msc-msg-body { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
 .msc-msg-read-badge {
     display: inline-block;
     font-size: 10px;
     padding: 1px 8px;
-    border-radius: 6px;
-    background: rgba(212,175,55,.1);
-    color: #D4AF37;
+    border-radius: var(--r-xs);
+    background: var(--accent-muted);
+    color: var(--accent);
     margin-left: 8px;
     vertical-align: middle;
     width: auto;
@@ -83,42 +85,42 @@
     align-items: center;
     gap: 4px;
     padding: 5px 12px;
-    border-radius: 8px;
-    border: 1px solid #222;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
     background: rgba(255,255,255,.03);
-    color: #888;
+    color: var(--text-secondary);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--ease);
     font-family: inherit;
     white-space: nowrap;
 }
-.msc-msg-action-btn:hover { border-color: #444; color: #ddd; background: rgba(255,255,255,.06); }
-.msc-msg-action-btn.msc-reply { border-color: rgba(212,175,55,.25); color: #D4AF37; background: rgba(212,175,55,.05); }
-.msc-msg-action-btn.msc-reply:hover { background: rgba(212,175,55,.1); border-color: rgba(212,175,55,.4); }
-.msc-msg-action-btn.msc-danger { border-color: rgba(239,68,68,.2); color: #f87171; background: rgba(239,68,68,.04); }
-.msc-msg-action-btn.msc-danger:hover { background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.35); }
+.msc-msg-action-btn:hover { border-color: var(--border-hover); color: var(--text); background: rgba(255,255,255,.06); }
+.msc-msg-action-btn.msc-reply { border-color: rgba(212,175,55,.25); color: var(--accent); background: rgba(212,175,55,.05); }
+.msc-msg-action-btn.msc-reply:hover { background: var(--accent-muted); border-color: rgba(212,175,55,.4); }
+.msc-msg-action-btn.msc-danger { border-color: var(--red-muted); color: var(--red); background: rgba(239,68,68,.04); }
+.msc-msg-action-btn.msc-danger:hover { background: var(--red-muted); border-color: rgba(239,68,68,.35); }
 .msc-msg-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 56px 20px;
-    color: #444;
+    color: var(--text-tertiary);
     text-align: center;
 }
 .msc-msg-empty-icon { font-size: 40px; margin-bottom: 12px; opacity: .35; }
 .msc-msg-empty p { font-size: 13px; }
-.msc-status { font-size: 12px; color: #555; padding: 6px 0; }
-.msc-error { color: #f87171; }
+.msc-status { font-size: 12px; color: var(--text-tertiary); padding: 6px 0; }
+.msc-error { color: var(--red); }
 .msc-msg-compose { padding: 4px 0; }
 .msc-msg-form { display: flex; flex-direction: column; gap: 14px; }
 .msc-form-group { display: flex; flex-direction: column; gap: 5px; }
 .msc-form-group label {
     font-size: 10px;
     font-weight: 600;
-    color: #555;
+    color: var(--text-tertiary);
     text-transform: uppercase;
     letter-spacing: .7px;
 }
@@ -131,13 +133,13 @@
 .msc-bc-body {
     width: 100%;
     padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid #222;
-    background: #0a0a0a;
-    color: #ddd;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     font-size: 13px;
     font-family: inherit;
-    transition: border-color .15s;
+    transition: border-color var(--ease);
     box-sizing: border-box;
 }
 .msc-msg-form input[type="text"]:focus,
@@ -146,48 +148,48 @@
 .msc-bc-search:focus,
 .msc-bc-subject:focus,
 .msc-bc-body:focus {
-    border-color: #D4AF37;
+    border-color: var(--accent);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(212,175,55,.1);
+    box-shadow: 0 0 0 2px var(--accent-muted);
 }
 .msc-msg-form textarea { min-height: 120px; resize: vertical; }
 .msc-form-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .msc-btn-cancel {
     height: 36px;
     padding: 0 18px;
-    border-radius: 10px;
-    border: 1px solid #222;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
     background: rgba(255,255,255,.04);
-    color: #888;
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
-    transition: all .15s;
+    transition: all var(--ease);
 }
-.msc-btn-cancel:hover { border-color: #444; color: #ddd; }
+.msc-btn-cancel:hover { border-color: var(--border-hover); color: var(--text); }
 .msc-btn-send {
     height: 36px;
     padding: 0 22px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     border: none;
-    background: #D4AF37;
+    background: var(--accent);
     color: #000;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
-    transition: all .15s;
+    transition: all var(--ease);
 }
-.msc-btn-send:hover { filter: brightness(1.12); box-shadow: 0 2px 12px rgba(212,175,55,.25); }
+.msc-btn-send:hover { filter: brightness(1.12); box-shadow: 0 2px 12px var(--accent-glow); }
 .msc-msg-quote {
-    background: #0e0e0e;
-    border-left: 3px solid #D4AF37;
-    border-radius: 0 10px 10px 0;
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
     padding: 12px 16px;
 }
-.msc-msg-quote-header { font-size: 11px; color: #D4AF37; font-weight: 600; margin-bottom: 4px; }
-.msc-msg-quote-body { font-size: 12px; color: #666; }
+.msc-msg-quote-header { font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+.msc-msg-quote-body { font-size: 12px; color: var(--text-tertiary); }
 .msc-recipient-search-wrap { position: relative; }
 .msc-recipient-dropdown {
     display: none;
@@ -195,10 +197,10 @@
     top: 100%;
     left: 0;
     right: 0;
-    background: #111;
-    border: 1px solid #222;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
     border-top: none;
-    border-radius: 0 0 10px 10px;
+    border-radius: 0 0 var(--r-sm) var(--r-sm);
     max-height: 220px;
     overflow-y: auto;
     z-index: 100;
@@ -212,62 +214,62 @@
     cursor: pointer;
     transition: background .1s;
 }
-.msc-dropdown-item:hover { background: rgba(255,255,255,.04); }
+.msc-dropdown-item:hover { background: var(--bg-hover); }
 .msc-user-avatar {
     width: 30px;
     height: 30px;
-    border-radius: 10px;
-    background: rgba(212,175,55,.12);
+    border-radius: var(--r-sm);
+    background: var(--accent-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 12px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     flex-shrink: 0;
 }
-.msc-user-name { font-size: 13px; color: #ddd; font-weight: 600; }
-.msc-user-role { font-size: 11px; color: #555; }
-.msc-dropdown-empty { padding: 14px; color: #444; font-size: 13px; text-align: center; }
-.msc-recipient-selected { border-color: #D4AF37 !important; }
+.msc-user-name { font-size: 13px; color: var(--text); font-weight: 600; }
+.msc-user-role { font-size: 11px; color: var(--text-tertiary); }
+.msc-dropdown-empty { padding: 14px; color: var(--text-tertiary); font-size: 13px; text-align: center; }
+.msc-recipient-selected { border-color: var(--accent) !important; }
 .msc-recipient-locked {
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 10px 14px;
-    background: #0e0e0e;
-    border: 1px solid #1c1c1c;
-    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
 }
 .msc-recipient-icon { font-size: 16px; }
-.msc-recipient-name { font-size: 13px; font-weight: 600; color: #ddd; }
+.msc-recipient-name { font-size: 13px; font-weight: 600; color: var(--text); }
 .msc-recipient-badge {
     font-size: 10px;
     padding: 2px 8px;
-    border-radius: 7px;
-    background: rgba(212,175,55,.1);
-    color: #D4AF37;
+    border-radius: var(--r-xs);
+    background: var(--accent-muted);
+    color: var(--accent);
     font-weight: 600;
 }
 .msc-bc-layout { display: flex; flex-direction: column; gap: 14px; }
 .msc-bc-box {
-    background: #0e0e0e;
-    border: 1px solid #1a1a1a;
-    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
     padding: 16px;
 }
 .msc-box-head {
     font-size: 13px;
     font-weight: 700;
-    color: #D4AF37;
+    color: var(--accent);
     margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 .msc-bc-toolbar { display: flex; justify-content: space-between; width: 100%; font-size: 12px; }
-.msc-bc-count { font-size: 12px; color: #555; }
-.msc-link { color: #D4AF37; cursor: pointer; font-size: 11px; text-decoration: none; }
+.msc-bc-count { font-size: 12px; color: var(--text-tertiary); }
+.msc-link { color: var(--accent); cursor: pointer; font-size: 11px; text-decoration: none; }
 .msc-link:hover { text-decoration: underline; }
 .msc-bc-recipients {
     display: flex;
@@ -281,16 +283,16 @@
     align-items: center;
     gap: 8px;
     padding: 7px 10px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     cursor: pointer;
     transition: background .1s;
     font-size: 12px;
-    color: #888;
+    color: var(--text-secondary);
 }
-.msc-bc-item:hover { background: rgba(255,255,255,.03); }
-.msc-bc-item.checked { background: rgba(212,175,55,.06); color: #ddd; }
+.msc-bc-item:hover { background: var(--bg-hover); }
+.msc-bc-item.checked { background: var(--accent-muted); color: var(--text); }
 .msc-bc-name { flex: 1; }
-.msc-bc-item input[type="checkbox"] { accent-color: #D4AF37; }
+.msc-bc-item input[type="checkbox"] { accent-color: var(--accent); }
 .msc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
 .msc-confirm-modal {
     position: fixed;
@@ -303,36 +305,36 @@
     backdrop-filter: blur(6px);
 }
 .msc-confirm-box {
-    background: #151515;
-    border: 1px solid #222;
-    border-radius: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 32px;
     max-width: 400px;
     width: calc(100% - 32px);
-    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    box-shadow: var(--shadow-lg);
     text-align: center;
 }
 .msc-confirm-icon { font-size: 32px; margin-bottom: 12px; }
-.msc-confirm-title { font-size: 16px; font-weight: 700; color: #f0f0f0; margin-bottom: 8px; }
-.msc-confirm-message { font-size: 13px; color: #666; margin-bottom: 20px; }
+.msc-confirm-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.msc-confirm-message { font-size: 13px; color: var(--text-tertiary); margin-bottom: 20px; }
 .msc-confirm-actions { display: flex; gap: 10px; justify-content: center; }
 .msc-confirm-btn {
     padding: 9px 22px;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     border: none;
     font-family: inherit;
-    transition: all .15s;
+    transition: all var(--ease);
 }
 .msc-confirm-btn-cancel {
     background: rgba(255,255,255,.04);
-    border: 1px solid #222;
-    color: #888;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
 }
-.msc-confirm-btn-cancel:hover { border-color: #444; color: #ddd; }
-.msc-confirm-btn-confirm { background: #D4AF37; color: #000; }
+.msc-confirm-btn-cancel:hover { border-color: var(--border-hover); color: var(--text); }
+.msc-confirm-btn-confirm { background: var(--accent); color: #000; }
 .msc-confirm-btn-confirm:hover { filter: brightness(1.12); }
 @media (max-width: 768px) {
     .msg-card { padding: 16px; }

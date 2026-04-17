@@ -30,7 +30,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Resetowanie hasła – Acroclinic Dziennik',
+            subject: 'Resetowanie hasła | Acroclinic',
         );
     }
 

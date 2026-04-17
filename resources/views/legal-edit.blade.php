@@ -1,170 +1,154 @@
 @extends('layouts.app')
 @section('header', 'Edycja stron prawnych')
+@section('breadcrumb-parent', 'Ustawienia')
+@section('breadcrumb-parent-url', '/settings')
 
-@section('content')
-<div class="msc-page-content">
-    <div class="msc-card" style="margin-bottom: 20px;">
-        <h3 style="margin: 0 0 15px; font-size: 1rem; color: var(--msc-gold);">Wybierz stronę do edycji</h3>
-        <div class="msc-legal-tabs">
-            <button type="button" class="msc-legal-tab active" data-slug="terms">📜 Regulamin</button>
-            <button type="button" class="msc-legal-tab" data-slug="privacy">🔒 Polityka Prywatności</button>
-        </div>
-    </div>
-
-    <div class="msc-card">
-        <form id="msc-legal-form">
-            <div class="msc-legal-field">
-                <label for="legal-title">Tytuł strony</label>
-                <input type="text" id="legal-title" name="title" placeholder="np. Regulamin Serwisu" required maxlength="200">
-            </div>
-            
-            <div class="msc-legal-field">
-                <label for="legal-content">Treść (HTML)</label>
-                <textarea id="legal-content" name="content" placeholder="<h2>1. Postanowienia ogólne</h2><p>...</p>" rows="20" required></textarea>
-            </div>
-            
-            <div class="msc-legal-actions">
-                <button type="submit" class="msc-btn-gold">💾 Zapisz zmiany</button>
-                <button type="button" id="msc-legal-preview" class="msc-btn-outline">👁️ Podgląd</button>
-                <span id="msc-legal-status" class="msc-status"></span>
-            </div>
-        </form>
-        
-        <div class="msc-legal-info" style="margin-top: 20px;">
-            <p style="color: #888; font-size: 0.85rem;">
-                <strong>Wskazówka:</strong> Możesz używać znaczników HTML jak: &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;a&gt; itp.
-            </p>
-        </div>
-    </div>
-</div>
-
-<!-- Preview modal -->
-<div id="msc-legal-preview-modal" class="msc-modal" style="display: none;">
-    <div class="msc-modal-content">
-        <div class="msc-modal-header">
-            <h3>Podgląd</h3>
-            <button type="button" class="msc-modal-close" id="msc-legal-preview-close">&times;</button>
-        </div>
-        <div class="msc-modal-body" id="msc-legal-preview-body"></div>
-    </div>
-</div>
-
+@push('styles')
 <style>
-.msc-legal-tabs {
+.legal-page { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+.legal-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 22px 24px;
+}
+.legal-card-title {
+    margin: 0 0 15px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+}
+.legal-tabs {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 }
-.msc-legal-tab {
+.legal-tab {
     padding: 12px 24px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: #ccc;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    color: var(--text-secondary);
     cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s;
+    font-size: 13px;
+    font-family: inherit;
+    transition: all var(--ease);
 }
-.msc-legal-tab:hover {
-    border-color: #444;
-    color: #fff;
+.legal-tab:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
 }
-.msc-legal-tab.active {
-    background: rgba(245, 158, 11, 0.1);
-    border-color: var(--msc-gold);
-    color: var(--msc-gold);
+.legal-tab.active {
+    background: var(--accent-muted);
+    border-color: var(--accent);
+    color: var(--accent);
     font-weight: 600;
 }
-.msc-legal-field {
+.legal-field {
     margin-bottom: 20px;
 }
-.msc-legal-field label {
+.legal-field label {
     display: block;
-    font-size: 0.75rem;
-    color: #aaa;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-tertiary);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: .7px;
     margin-bottom: 8px;
 }
-.msc-legal-field input[type="text"],
-.msc-legal-field textarea {
+.legal-field input[type="text"],
+.legal-field textarea {
     width: 100%;
     padding: 12px 15px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: #fff;
-    font-size: 0.9rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    color: var(--text);
+    font-size: 13px;
     font-family: 'Consolas', 'Monaco', monospace;
+    box-sizing: border-box;
+    transition: border-color var(--ease);
 }
-.msc-legal-field input[type="text"]:focus,
-.msc-legal-field textarea:focus {
-    border-color: var(--msc-gold);
+.legal-field input[type="text"]:focus,
+.legal-field textarea:focus {
+    border-color: var(--accent);
     outline: none;
+    box-shadow: 0 0 0 2px var(--accent-muted);
 }
-.msc-legal-field textarea {
+.legal-field textarea {
     resize: vertical;
     min-height: 300px;
 }
-.msc-legal-actions {
+.legal-actions {
     display: flex;
     align-items: center;
     gap: 15px;
     padding-top: 10px;
 }
-.msc-btn-gold {
-    background: #f59e0b !important;
-    background-color: #f59e0b !important;
-    color: #000 !important;
-    border: 2px solid #d97706 !important;
+.legal-btn-save {
+    background: var(--accent);
+    color: #000;
+    border: none;
     padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 600;
+    border-radius: var(--r-sm);
+    font-weight: 700;
+    font-family: inherit;
+    font-size: 13px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all var(--ease);
 }
-.msc-btn-gold:hover {
-    background: #d97706 !important;
-    background-color: #d97706 !important;
+.legal-btn-save:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 2px 12px var(--accent-glow);
 }
-.msc-btn-outline {
+.legal-btn-preview {
     background: transparent;
-    border: 1px solid #444;
-    color: #ccc;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
     padding: 12px 24px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     cursor: pointer;
-    transition: all 0.2s;
+    font-family: inherit;
+    font-size: 13px;
+    transition: all var(--ease);
 }
-.msc-btn-outline:hover {
-    border-color: var(--msc-gold);
-    color: var(--msc-gold);
+.legal-btn-preview:hover {
+    border-color: var(--accent);
+    color: var(--accent);
 }
-.msc-status {
-    font-size: 0.85rem;
-    color: #888;
+.legal-status {
+    font-size: 12px;
+    color: var(--text-secondary);
 }
-.msc-status.msc-error {
-    color: #ef4444;
+.legal-status.is-error {
+    color: var(--red);
 }
-.msc-status.msc-success {
-    color: #22c55e;
+.legal-status.is-success {
+    color: var(--green);
+}
+.legal-info {
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
 }
 
-/* Modal */
-.msc-modal {
+/* Preview Modal */
+.legal-modal {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
     z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
 }
-.msc-modal-content {
-    background: #0a0a0a;
-    border: 1px solid #333;
-    border-radius: 16px;
+.legal-modal-content {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     max-width: 900px;
     width: 100%;
     max-height: 90vh;
@@ -172,66 +156,102 @@
     display: flex;
     flex-direction: column;
 }
-.msc-modal-header {
+.legal-modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px 25px;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid var(--border);
 }
-.msc-modal-header h3 {
+.legal-modal-header h3 {
     margin: 0;
-    color: var(--msc-gold);
+    color: var(--accent);
+    font-size: 16px;
 }
-.msc-modal-close {
+.legal-modal-close {
     background: transparent;
     border: none;
-    color: #888;
-    font-size: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 24px;
     cursor: pointer;
+    transition: color var(--ease);
 }
-.msc-modal-close:hover {
-    color: #fff;
+.legal-modal-close:hover {
+    color: var(--text);
 }
-.msc-modal-body {
+.legal-modal-body {
     padding: 25px;
     overflow-y: auto;
     line-height: 1.8;
 }
-.msc-modal-body h2 {
-    color: #f59e0b;
+.legal-modal-body h2 {
+    color: var(--accent);
     font-size: 1.5rem;
     margin-top: 30px;
     margin-bottom: 15px;
 }
-.msc-modal-body h2:first-child {
-    margin-top: 0;
-}
-.msc-modal-body h3 {
-    color: #fbbf24;
-    font-size: 1.2rem;
-    margin-top: 20px;
-    margin-bottom: 10px;
-}
-.msc-modal-body p {
-    margin-bottom: 15px;
-    color: #ccc;
-}
-.msc-modal-body ul, .msc-modal-body ol {
-    margin-left: 25px;
-    margin-bottom: 15px;
-}
-.msc-modal-body li {
-    margin-bottom: 8px;
-    color: #ccc;
-}
-.msc-modal-body strong {
-    color: #fff;
-}
-.msc-modal-body a {
-    color: #fbbf24;
+.legal-modal-body h2:first-child { margin-top: 0; }
+.legal-modal-body h3 { color: var(--accent); font-size: 1.2rem; margin-top: 20px; margin-bottom: 10px; }
+.legal-modal-body p { margin-bottom: 15px; color: var(--text-secondary); }
+.legal-modal-body ul, .legal-modal-body ol { margin-left: 25px; margin-bottom: 15px; }
+.legal-modal-body li { margin-bottom: 8px; color: var(--text-secondary); }
+.legal-modal-body strong { color: var(--text); }
+.legal-modal-body a { color: var(--accent); }
+
+@media (max-width: 640px) {
+    .legal-card { padding: 16px; }
+    .legal-tabs { flex-direction: column; }
+    .legal-tab { text-align: center; }
+    .legal-actions { flex-wrap: wrap; }
 }
 </style>
+@endpush
+
+@section('content')
+<div class="legal-page">
+    <div class="legal-card">
+        <h3 class="legal-card-title">Wybierz stronę do edycji</h3>
+        <div class="legal-tabs">
+            <button type="button" class="legal-tab active" data-slug="terms">📜 Regulamin</button>
+            <button type="button" class="legal-tab" data-slug="privacy">🔒 Polityka Prywatności</button>
+        </div>
+    </div>
+
+    <div class="legal-card">
+        <form id="legal-form">
+            <div class="legal-field">
+                <label for="legal-title">Tytuł strony</label>
+                <input type="text" id="legal-title" name="title" placeholder="np. Regulamin Serwisu" required maxlength="200">
+            </div>
+            
+            <div class="legal-field">
+                <label for="legal-content">Treść (HTML)</label>
+                <textarea id="legal-content" name="content" placeholder="<h2>1. Postanowienia ogólne</h2><p>...</p>" rows="20" required></textarea>
+            </div>
+            
+            <div class="legal-actions">
+                <button type="submit" class="legal-btn-save">💾 Zapisz zmiany</button>
+                <button type="button" id="legal-preview-btn" class="legal-btn-preview">👁️ Podgląd</button>
+                <span id="legal-status" class="legal-status"></span>
+            </div>
+        </form>
+        
+        <div class="legal-info">
+            <strong>Wskazówka:</strong> Możesz używać znaczników HTML jak: &lt;h2&gt;, &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;, &lt;strong&gt;, &lt;a&gt; itp.
+        </div>
+    </div>
+</div>
+
+<!-- Preview modal -->
+<div id="legal-preview-modal" class="legal-modal" style="display: none;">
+    <div class="legal-modal-content">
+        <div class="legal-modal-header">
+            <h3>Podgląd</h3>
+            <button type="button" class="legal-modal-close" id="legal-preview-close">&times;</button>
+        </div>
+        <div class="legal-modal-body" id="legal-preview-body"></div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -242,19 +262,19 @@
     
     let currentSlug = 'terms';
     
-    const form = document.getElementById('msc-legal-form');
+    const form = document.getElementById('legal-form');
     const titleInput = document.getElementById('legal-title');
     const contentInput = document.getElementById('legal-content');
-    const statusEl = document.getElementById('msc-legal-status');
-    const tabs = document.querySelectorAll('.msc-legal-tab');
-    const previewBtn = document.getElementById('msc-legal-preview');
-    const previewModal = document.getElementById('msc-legal-preview-modal');
-    const previewBody = document.getElementById('msc-legal-preview-body');
-    const previewClose = document.getElementById('msc-legal-preview-close');
+    const statusEl = document.getElementById('legal-status');
+    const tabs = document.querySelectorAll('.legal-tab');
+    const previewBtn = document.getElementById('legal-preview-btn');
+    const previewModal = document.getElementById('legal-preview-modal');
+    const previewBody = document.getElementById('legal-preview-body');
+    const previewClose = document.getElementById('legal-preview-close');
     
     function setStatus(msg, type) {
         statusEl.textContent = msg;
-        statusEl.className = 'msc-status' + (type === 'error' ? ' msc-error' : (type === 'success' ? ' msc-success' : ''));
+        statusEl.className = 'legal-status' + (type === 'error' ? ' is-error' : (type === 'success' ? ' is-success' : ''));
     }
     
     async function loadPage(slug) {
@@ -328,7 +348,7 @@
     
     // Preview
     previewBtn.addEventListener('click', () => {
-        previewBody.innerHTML = contentInput.value || '<p style="color:#888;">Brak treści</p>';
+        previewBody.innerHTML = contentInput.value || '<p style="color:var(--text-secondary);">Brak treści</p>';
         previewModal.style.display = 'flex';
     });
     
@@ -338,6 +358,12 @@
     
     previewModal.addEventListener('click', e => {
         if (e.target === previewModal) {
+            previewModal.style.display = 'none';
+        }
+    });
+    
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && previewModal.style.display !== 'none') {
             previewModal.style.display = 'none';
         }
     });

@@ -40,17 +40,23 @@
             <a href="{{ url('/approvals') }}" class="{{ request()->is('approvals') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 <span>Rejestracje</span>
+                @php $pendingCount = \App\Models\User::where('is_active', false)->count(); @endphp
+                @if($pendingCount > 0)<span class="nav-badge">{{ $pendingCount }}</span>@endif
             </a>
             @endif
             @if(auth()->user()->role === 'msc_admin')
             <a href="{{ url('/payments') }}" class="{{ request()->is('payments') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                 <span>Płatności</span>
+                @php $pendingPay = \App\Models\PaymentConfirmation::where('status', 'pending')->count(); @endphp
+                @if($pendingPay > 0)<span class="nav-badge gold">{{ $pendingPay }}</span>@endif
             </a>
             @endif
             <a href="{{ url('/messages') }}" class="{{ request()->is('messages') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>Wiadomości</span>
+                @php $unread = \App\Models\Message::where('recipient_id', auth()->id())->whereNull('read_at')->count(); @endphp
+                @if($unread > 0)<span class="nav-badge">{{ $unread }}</span>@endif
             </a>
             <a href="{{ url('/documents') }}" class="{{ request()->is('documents') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -81,6 +87,8 @@
             <a href="{{ url('/messages') }}" class="{{ request()->is('messages') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>Wiadomości</span>
+                @php $unread = \App\Models\Message::where('recipient_id', auth()->id())->whereNull('read_at')->count(); @endphp
+                @if($unread > 0)<span class="nav-badge">{{ $unread }}</span>@endif
             </a>
             <a href="{{ url('/documents') }}" class="{{ request()->is('documents') ? 'active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -91,16 +99,30 @@
                 <span>Moje Konto</span>
             </a>
         @endif        
-        <div class="nav-footer">
-            <a href="{{ url('/regulamin') }}">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span>Regulamin</span>
-            </a>
-            <a href="{{ url('/polityka-prywatnosci') }}">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                <span>Prywatność</span>
-            </a>
-        </div>
     </nav>
+
+    {{-- User card at bottom of sidebar --}}
+    <div class="sidebar-user">
+        <div class="su-avatar">{{ substr(Auth::user()->first_name, 0, 1) }}{{ substr(Auth::user()->last_name, 0, 1) }}</div>
+        <div class="su-info">
+            <div class="su-name">{{ Auth::user()->first_name }} {{ Auth::user()->last_name }}</div>
+            <div class="su-role">
+                @if(Auth::user()->isAdmin()) Admin
+                @elseif(Auth::user()->isModerator()) Trener
+                @else Użytkownik @endif
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-footer">
+        <a href="{{ url('/regulamin') }}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Regulamin</span>
+        </a>
+        <a href="{{ url('/polityka-prywatnosci') }}">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Prywatność</span>
+        </a>
+    </div>
 </aside>
 
